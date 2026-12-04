@@ -1,0 +1,6 @@
+#!/bin/sh
+# Rejects AI co-author trailers: in this repo commits are authored only by the owner.
+if grep -qiE "co-authored-by:.*(claude|anthropic)|generated with.*claude|noreply@anthropic\.com" "$1"; then
+  echo "commit rejected: no Claude/Anthropic trailers in this repo (see AGENTS.md)" >&2
+  exit 1
+fi
