@@ -1,5 +1,6 @@
 ## General development conventions
 
+- **Code layout**: group by topic (`src/core/<topic>/`, `src/react/`). Interfaces, types and constants never live in logic files: each topic has its own `types/` and `constants/` folders, one file per concept in kebab-case, and logic files contain only functions. Private types are not exported from the barrel. Tests mirror the topic folders (`tests/core/<topic>/`).
 - **Branches**: `feature|fix|refactor|docs|chore/<description>`, in English, created from `dev`. `dev` and `main` are protected; everything goes in by pull request, even small changes.
 - **Commits**: Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`), in English, small and ordered: one logical step each. Authored only by the owner's account, with no `Co-Authored-By` and no "generated with" line. The `commit-msg` hook rejects them.
 - **Pull requests**: a clear description in English, one reviewable unit of work, merged by the owner.
