@@ -130,11 +130,10 @@ Commit message, and each branch is a small, reviewable unit (see "Proposed next 
 
 ## Risks and gaps found in the first review
 
-- Tracked docs under `agent-os/` still hold internal data (a teammate's machine, a local database name and path,
-  Prisma model names, the POS). They must be cleaned before they are committed (see the checklist).
-- The `commit-msg` hook lives in `.git/hooks` and is not versioned. Move it to a tracked folder and set
-  `core.hooksPath`, so it survives a clone.
-- `agent-os/config.yml` still says `profile: next-js` and points to a path outside the repo.
+- Resolved (2026-12-03): the tracked docs under `agent-os/` held internal data from the original project. They
+  were rewritten before the first commit.
+- Resolved: the `commit-msg` hook is versioned in `.githooks/` and enabled by `bun install` (`prepare`).
+- Resolved: `agent-os/config.yml` no longer points to another project.
 - Still missing from the phases: GitHub Actions CI (needed for npm provenance), an npm account with 2FA, the
   `"use client"` directive in the `tsup` build, `sideEffects` for the CSS, `LICENSE`, `files` in `package.json`,
   `SECURITY.md` and `CONTRIBUTING.md`.
