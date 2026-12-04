@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { detectPlatform, formatShortcut, getAriaKeyShortcuts, getKeyParts, parseKeys } from "../../src/core";
+import { detectPlatform, formatShortcut, getAriaKeyShortcuts, getKeyParts, parseKeys } from "../../../src/core";
 
 type Descriptor = PropertyDescriptor | undefined;
 

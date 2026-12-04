@@ -1,19 +1,11 @@
 import { getKeyAriaName, getKeyDisplay } from "./key-names";
 import { parseKeys } from "./parse-keys";
-import type { KeyCombo, ParsedShortcut } from "./parse-keys";
 import { detectPlatform } from "./platform";
-import type { Platform } from "./platform";
-
-export interface FormatOptions {
-  platform?: Platform | undefined; // default: detectPlatform()
-}
-
-interface ResolvedModifiers {
-  readonly ctrl: boolean;
-  readonly alt: boolean;
-  readonly shift: boolean;
-  readonly meta: boolean;
-}
+import type { FormatOptions } from "./types/format-options";
+import type { KeyCombo } from "./types/key-combo";
+import type { ParsedShortcut } from "./types/parsed-shortcut";
+import type { Platform } from "./types/platform";
+import type { ResolvedModifiers } from "./types/resolved-modifiers";
 
 function toParsed(keys: string | ParsedShortcut): ParsedShortcut {
   return typeof keys === "string" ? parseKeys(keys) : keys;

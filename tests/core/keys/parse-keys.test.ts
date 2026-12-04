@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { isShortcutParseError, parseKeys } from "../../src/core";
-import type { ParsedShortcut } from "../../src/core";
+import { isShortcutParseError, parseKeys } from "../../../src/core";
+import type { ParsedShortcut } from "../../../src/core";
 
 function norm(keys: string): string {
   return parseKeys(keys).normalized;

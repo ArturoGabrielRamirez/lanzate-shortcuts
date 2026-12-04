@@ -1,11 +1,5 @@
-/** "mac" shows ⌘ and resolves `mod` to Meta. "other" shows Ctrl and resolves `mod` to Control. */
-export type Platform = "mac" | "other";
-
-interface NavigatorLike {
-  readonly userAgentData?: { readonly platform?: string | undefined } | undefined;
-  readonly platform?: string | undefined;
-  readonly userAgent?: string | undefined;
-}
+import type { NavigatorLike } from "./types/navigator-like";
+import type { Platform } from "./types/platform";
 
 /**
  * Detects the platform. Returns "other" when there is no `navigator` (SSR). Pure and cheap; do not call it

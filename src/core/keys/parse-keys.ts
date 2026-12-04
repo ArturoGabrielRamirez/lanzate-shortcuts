@@ -1,31 +1,10 @@
-import { MODIFIER_ORDER, resolveModifierAlias, resolveNamedKey } from "./key-names";
-import type { ModifierName } from "./key-names";
-
-/** One combination: modifiers plus one key. `key` is canonical: lower-case single char or a named key. */
-export interface KeyCombo {
-  readonly mod: boolean; // unresolved; resolved against a Platform when matching or showing
-  readonly ctrl: boolean;
-  readonly alt: boolean;
-  readonly shift: boolean;
-  readonly meta: boolean;
-  readonly key: string; // e.g. "k", "/", "?", "escape", "arrowup", "f5", "space", "comma"
-}
-
-/**
- * Parsed shortcut. `steps` has exactly one element in 0.x ("always length 1 in 0.x"). It is already an array so
- * key sequences ("g i") can be added later without changing this type. Under `noUncheckedIndexedAccess`
- * `steps[0]` is `KeyCombo | undefined`: read it with a check.
- */
-export interface ParsedShortcut {
-  readonly steps: readonly KeyCombo[];
-  /** Canonical string, e.g. "mod+shift+k". Order: mod, ctrl, alt, shift, meta, key. Used for conflicts. */
-  readonly normalized: string;
-}
-
-/** Error thrown by `parseKeys` (and by `register` for an invalid string). `name` is "ShortcutParseError". */
-export type ShortcutParseError = Error & { readonly name: "ShortcutParseError" };
-
-const PARSE_ERROR_NAME = "ShortcutParseError";
+import { MODIFIER_ORDER } from "./constants/modifier-order";
+import { PARSE_ERROR_NAME } from "./constants/parse-error-name";
+import { resolveModifierAlias, resolveNamedKey } from "./key-names";
+import type { KeyCombo } from "./types/key-combo";
+import type { ModifierName } from "./types/modifier-name";
+import type { ParsedShortcut } from "./types/parsed-shortcut";
+import type { ShortcutParseError } from "./types/shortcut-parse-error";
 
 /** Internal. Builds the error without a class: a plain `Error` with a fixed `name`. */
 export function createShortcutParseError(message: string): ShortcutParseError {

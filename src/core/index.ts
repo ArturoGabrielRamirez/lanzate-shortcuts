@@ -1,8 +1,10 @@
 // Framework-agnostic core: registry, scopes and key engine.
 // Rule: nothing in `src/core` may import React (enforced by ESLint).
-export { parseKeys, isShortcutParseError } from "./parse-keys";
-export type { KeyCombo, ParsedShortcut, ShortcutParseError } from "./parse-keys";
-export { detectPlatform } from "./platform";
-export type { Platform } from "./platform";
-export { formatShortcut, getKeyParts, getAriaKeyShortcuts } from "./format-keys";
-export type { FormatOptions } from "./format-keys";
+export { parseKeys, isShortcutParseError } from "./keys/parse-keys";
+export type { KeyCombo } from "./keys/types/key-combo";
+export type { ParsedShortcut } from "./keys/types/parsed-shortcut";
+export type { ShortcutParseError } from "./keys/types/shortcut-parse-error";
+export { detectPlatform } from "./keys/platform";
+export type { Platform } from "./keys/types/platform";
+export { formatShortcut, getKeyParts, getAriaKeyShortcuts } from "./keys/format-keys";
+export type { FormatOptions } from "./keys/types/format-options";
