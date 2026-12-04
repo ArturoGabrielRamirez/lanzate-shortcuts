@@ -1,11 +1,11 @@
 ## General development conventions
 
-- **Consistent Project Structure**: Organize files and directories in a predictable, logical structure that team members can navigate easily
-- **Clear Documentation**: Maintain up-to-date README files with setup instructions, architecture overview, and contribution guidelines
-- **Version Control Best Practices**: Use clear commit messages, feature branches, and meaningful pull/merge requests with descriptions
-- **Environment Configuration**: Use environment variables for configuration; never commit secrets or API keys to version control
-- **Dependency Management**: Keep dependencies up-to-date and minimal; document why major dependencies are used
-- **Code Review Process**: Establish a consistent code review process with clear expectations for reviewers and authors
-- **Testing Requirements**: Define what level of testing is required before merging (unit tests, integration tests, etc.)
-- **Feature Flags**: Use feature flags for incomplete features rather than long-lived feature branches
-- **Changelog Maintenance**: Keep a changelog or release notes to track significant changes and improvements
+- **Branches**: `feature|fix|refactor|docs|chore/<description>`, in English, created from `dev`. `dev` and `main` are protected; everything goes in by pull request, even small changes.
+- **Commits**: Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`), in English, small and ordered: one logical step each. Authored only by the owner's account, with no `Co-Authored-By` and no "generated with" line. The `commit-msg` hook rejects them.
+- **Pull requests**: a clear description in English, one reviewable unit of work, merged by the owner.
+- **Documentation**: keep `README.md` and `README.es.md` in step. Decisions live in `agent-os/plan.md` and in each spec.
+- **Dependencies**: keep them minimal and justified. The core has zero runtime dependencies. React is a peer dependency, never bundled.
+- **Public API and semver**: any change to an export, a signature, a CSS variable, a `data-*` attribute or an `ls-*` class is public. Stay on `0.x` until the API is stable, and note breaking changes in `CHANGELOG.md`.
+- **Privacy**: never publish Lanzate source copied as is, internal routes, table or model names, prices, customer or store data, personal data, keys or internal URLs. Demo data is invented. The brand name may appear.
+- **Secrets**: never commit `.env*` files, tokens or keys.
+- **Before opening a pull request**: `bun run typecheck`, `bun run lint`, `bun run format:check`, `bun test` and, if packaging changed, `bun run build` and `bun run check:package` pass.

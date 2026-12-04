@@ -1,10 +1,13 @@
-## Coding style best practices
+## Coding style
 
-- **Consistent Naming Conventions**: Establish and follow naming conventions for variables, functions, classes, and files across the codebase
-- **Automated Formatting**: Maintain consistent code style (indenting, line breaks, etc.)
-- **Meaningful Names**: Choose descriptive names that reveal intent; avoid abbreviations and single-letter variables except in narrow contexts
-- **Small, Focused Functions**: Keep functions small and focused on a single task for better readability and testability
-- **Consistent Indentation**: Use consistent indentation (spaces or tabs) and configure your editor/linter to enforce it
-- **Remove Dead Code**: Delete unused code, commented-out blocks, and imports rather than leaving them as clutter
-- **Backward compatibility only when required:** Unless specifically instructed otherwise, assume you do not need to write additional code logic to handle backward compatibility.
-- **DRY Principle**: Avoid duplication by extracting common logic into reusable functions or modules
+- **Functions, never classes**: enforced by ESLint. Use plain functions, closures and factory functions.
+- **Strict TypeScript**: no `any` without a comment explaining why. Prefer `unknown` and narrowing.
+- **Consistent naming**: files in kebab-case, types and components in PascalCase, functions and variables in camelCase.
+- **Meaningful names**: descriptive names that reveal intent; avoid abbreviations and single-letter variables except in narrow contexts.
+- **Small, focused functions**: one task each, for readability and testability.
+- **Automated formatting**: Prettier decides. Run `bun run format` and do not argue style in reviews.
+- **Remove dead code**: delete unused code, commented-out blocks and imports.
+- **No backward-compatibility code unless required**: before 1.0 the API may change; record breaking changes in the changelog instead of keeping old paths alive.
+- **DRY, but not early**: extract shared logic once there are two real uses.
+- **Public surface is deliberate**: export only what is meant to be public, from the entry points.
+- **English everywhere**: code, comments, docs, commits and branch names.
