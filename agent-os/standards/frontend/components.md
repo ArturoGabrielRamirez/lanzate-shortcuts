@@ -1,219 +1,62 @@
-# Next.js React Components
+# React components in the library
 
 ## Overview
 
-Next.js 13+ introduces React Server Components (RSC) as the default, fundamentally changing how we build UIs. Server Components render on the server and send HTML to the client, while Client Components add interactivity.
+The library ships plain React components and hooks. They run in any React 18 or 19 setup (Next, Vite, Remix), so they never assume a framework, a router or a data layer. The framework-agnostic logic lives in `src/core`; components live in `src/react` and only adapt it.
 
-**Why this matters**: Server Components reduce JavaScript bundle size, enable direct data fetching, and keep sensitive code on the server. Understanding when to use each type is critical for building performant Next.js applications.
+**Why this matters**: users style, translate and compose these components inside apps we know nothing about. Small, predictable, headless components are easier to adopt and to override.
 
-## Core Principles
+## Core principles
 
-- **Server Components First**: Always use Server Components by default - only use Client Components when needed
-- **shadcn/ui Components**: Always use shadcn/ui components instead of creating custom UI components
-- **Props in /types**: Never define component props interfaces in the component file itself
-- **No useEffect for Data**: Server Components fetch data directly with async/await - no useEffect needed
-- **useTransition Pattern**: Client components use `useTransition` + Server Action + Toast for mutations
+- **Core has no React**: logic that does not need React goes in `src/core`. `src/react` imports the core, never the other way round.
+- **Client entry**: `src/react` is built with a `"use client"` banner. Do not add the directive file by file.
+- **Headless first**: a component renders the minimum markup and exposes `data-slot`, `data-mode` and `ls-*` classes. Visual choices belong to the theme.
+- **No framework imports**: no `next/*`, no `next-intl`, no router. Text comes through props or an optional `resolveLabel`.
+- **Props types**: export a named `...Props` type next to the component, and export it from the entry point if users may need it.
+- **Forward what users expect**: accept `className` and spread the remaining props on the root element. Forward `ref` where the element is focusable or measurable.
+- **Functions, never classes**.
 
-## When to Use Each Type
+## Key patterns
 
-### Server Components (Default)
+### 1. A component is a thin layer over a hook or the core
 
-Use for components that don't need interactivity:
+```tsx
+// src/react/shortcut-hint.tsx
+import type { ShortcutHintProps } from "./types";
 
-✅ **Use Server Components for**:
-- Fetching data from databases or APIs
-- Rendering static content
-- Accessing backend resources (filesystem, environment variables)
-- Keeping sensitive code on server (API keys, secrets)
-- Reducing client JavaScript bundle size
-
-```typescript
-// ✅ Server Component - No "use client" directive needed
-// features/posts/components/PostList.tsx
-import { getPosts } from '../data/getPosts.data';
-
-export async function PostList() {
-  // Direct data fetching - no useEffect needed
-  const posts = await getPosts();
-
+export function ShortcutHint({ keys, className, ...rest }: ShortcutHintProps) {
   return (
-    <div>
-      {posts.map(post => (
-        <PostCard key={post.id} post={post} />
-      ))}
-    </div>
+    <kbd data-slot="hint" className={cn("ls-kbd", className)} {...rest}>
+      {keys}
+    </kbd>
   );
 }
 ```
 
-### Client Components
+The component does not decide colors, sizes or breakpoints. Those come from `--ls-*` variables and the `data-*` attributes.
 
-Only use when you need browser-specific features:
+### 2. Effects clean up after themselves
 
-✅ **Use Client Components for**:
-- Event listeners (`onClick`, `onChange`, `onSubmit`, etc.)
-- React Hooks (`useState`, `useEffect`, `useTransition`, etc.)
-- Browser APIs (`localStorage`, `window`, `document`)
-- Custom hooks
-- Context providers and consumers
+Every listener, registration and timer created in an effect is removed in its cleanup. A hook that registers a shortcut unregisters it on unmount and when its inputs change. Keep handlers fresh through a ref, so a new callback does not re-register the shortcut.
 
-```typescript
-// ✅ Client Component - Needs "use client" directive
-// features/posts/components/DeletePostButton.tsx
-"use client";
+### 3. Nothing browser-only during render
 
-import { useTransition } from 'react';
-import { deletePost } from '../actions/deletePost';
+Do not read `window`, `document`, `navigator` or storage while rendering. Read them in an effect, or behind an SSR-safe helper, so the first client render matches the server render. For persisted state, start from a stable default and apply the stored value after mount.
 
-export function DeletePostButton({ postId }: DeletePostButtonProps) {
-  const [isPending, startTransition] = useTransition();
+### 4. Disabled means absent
 
-  const handleClick = () => {
-    startTransition(async () => {
-      await deletePost(postId);
-    });
-  };
+When a mode is `disabled`, the component renders nothing and leaves no attributes, listeners or empty wrappers in the DOM.
 
-  return (
-    <button onClick={handleClick} disabled={isPending}>
-      {isPending ? 'Deleting...' : 'Delete'}
-    </button>
-  );
-}
-```
+### 5. Controlled and uncontrolled
 
-## Key Patterns
+For state users may want to own (such as the hint mode), accept an optional controlled value and change callback, and fall back to internal state.
 
-### 1. Props Interfaces Always in /types
+## Common pitfalls
 
-Never define component props in the component file. Always define them in the feature's types directory.
-
-```typescript
-// ❌ Incorrect - Props in component file
-// features/posts/components/PostCard.tsx
-interface PostCardProps { ... } // NO!
-
-// ✅ Correct - Props in types directory
-// features/posts/types/post.ts
-export interface PostCardProps {
-  post: Post;
-  showActions?: boolean;
-}
-
-// features/posts/components/PostCard.tsx
-import type { PostCardProps } from '../types/post';
-
-export function PostCard({ post, showActions = true }: PostCardProps) {
-  // ...
-}
-```
-
-### 2. Server Components Fetch Data Directly
-
-No `useEffect`, no loading states - just async/await.
-
-```typescript
-// ✅ Correct - Direct fetch in Server Component
-export async function PostPage({ params }: PostPageProps) {
-  const post = await getPostByIdData(params.id);
-
-  if (!post) {
-    return <div>Post no encontrado</div>;
-  }
-
-  return <PostDetail post={post} />;
-}
-
-// ❌ Incorrect - Don't use useEffect
-export function PostPage() {
-  const [post, setPost] = useState(null);
-  useEffect(() => { /* DON'T DO THIS */ }, []);
-}
-```
-
-### 3. Client Components: useTransition Pattern
-
-The standard pattern for mutations in Client Components:
-
-```typescript
-"use client";
-
-import { useTransition } from 'react';
-import { useToast } from '@/features/shadcn/ui/use-toast';
-import { createPost } from '../actions/createPost';
-
-export function CreatePostForm() {
-  const [isPending, startTransition] = useTransition();
-  const { toast } = useToast();
-
-  const handleSubmit = (formData: FormData) => {
-    startTransition(async () => {
-      const result = await createPost(formData);
-
-      if (result.hasError) {
-        toast({ title: 'Error', description: result.message, variant: 'destructive' });
-      } else {
-        toast({ title: 'Éxito', description: result.message });
-      }
-    });
-  };
-
-  return (
-    <form action={handleSubmit}>
-      <Button type="submit" disabled={isPending}>
-        {isPending ? 'Creando...' : 'Crear'}
-      </Button>
-    </form>
-  );
-}
-```
-
-### 4. Always Use shadcn/ui Components
-
-Don't create custom buttons, inputs, cards, etc. Use shadcn/ui components and extend them if needed.
-
-```typescript
-// ✅ Correct - Using shadcn/ui
-import { Button } from '@/features/shadcn/ui/button';
-import { Card, CardHeader, CardTitle, CardContent } from '@/features/shadcn/ui/card';
-
-export function MyComponent() {
-  return (
-    <Card>
-      <CardHeader><CardTitle>Title</CardTitle></CardHeader>
-      <CardContent>
-        <Button variant="destructive">Delete</Button>
-      </CardContent>
-    </Card>
-  );
-}
-```
-
-### 5. Composing Server and Client Components
-
-Server Components can import Client Components, but not vice versa. Use composition to minimize client JavaScript.
-
-```typescript
-// Server Component wraps Client Component
-export async function PostPage({ params }: PostPageProps) {
-  const post = await getPostByIdData(params.id);
-
-  return (
-    <article>
-      <h1>{post.title}</h1>
-      <DeletePostButton postId={post.id} /> {/* Only this needs client JS */}
-    </article>
-  );
-}
-```
-
-## Common Pitfalls
-
-- **Using "use client" by Default**: Don't mark components as client unless they need interactivity
-- **useEffect for Data Fetching**: Use Server Components with async/await instead
-- **Props in Component Files**: Always define props interfaces in /types directory
-- **Creating Custom UI**: Use shadcn/ui components instead of building from scratch
-- **Forgetting useTransition**: Always wrap async calls in Client Components with useTransition
-- **Missing Error Handling**: Always handle both success and error cases in form submissions
-
-For complete code examples, see [components-examples.md](./components-examples.md)
+- **Importing React into `src/core`**: ESLint blocks it; do not work around it.
+- **Reading browser APIs at render time**: breaks SSR and causes hydration mismatches.
+- **Hard-coded visuals**: colors, sizes and `hidden lg:inline-flex`-style breakpoints belong to the theme or to configuration, not to the component.
+- **Stale closures in handlers**: use a ref for the latest handler.
+- **Leaking registrations**: always return a cleanup.
+- **Requiring Tailwind**: components must work with plain CSS.
+- **Public surface by accident**: anything exported from an entry point is public API and follows semver.
