@@ -8,3 +8,4 @@ export { detectPlatform } from "./keys/platform";
 export type { Platform } from "./keys/types/platform";
 export { formatShortcut, getKeyParts, getAriaKeyShortcuts } from "./keys/format-keys";
 export type { FormatOptions } from "./keys/types/format-options";
+export type { ShortcutKeyEvent } from "./keys/types/shortcut-key-event";
