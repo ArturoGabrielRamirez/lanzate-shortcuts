@@ -168,18 +168,19 @@ Commit message, and each branch is a small, reviewable unit (see "Proposed next 
 
 ## To adapt in the copied toolkit
 
-The `feature-*` agents and `agent-os/standards` come from Lanzate: they are in Spanish and mention Prisma,
-`*.dbtest.ts`, the admin's global components, es/en texts and `agent-os/refactor-log.md`. Before first use:
+The `feature-*` agents and `agent-os/standards` came from another project. Status (2026-12-03):
 
-- [ ] Translate everything to English (agents, skill, commands, standards, templates).
-- [ ] Remove Prisma, database and admin-UI references from `feature-implementer`, `feature-tester`,
-      `feature-plan-writer`, `feature-plan-reviewer`, `feature-code-reviewer`.
-- [ ] `feature-pipeline/SKILL.md` (mentions Prisma).
-- [ ] `agent-os/standards/*`: drop Lanzate specifics; add public-API and semver rules.
-- [ ] `.claude/commands/audit.md` (reviews `app/` and `prisma/`).
-- [x] Remove internal data from `agent-os/standards/feature-pipeline.md` and `agent-os/audit-template.md`: both rewritten in English for a library (done 2026-12-03).
-- [x] Fix `agent-os/config.yml` (done 2026-12-03).
-- [ ] `agent-os/standards/frontend/*` and `global/tech-stack.md` are still generic Next/web examples: adapt them to a React library (fill in the stack, drop server-component examples).
-- [ ] The `.claude` agents still use the Spanish report format (`LISTO`, `Estado:`) and must match the English one in `feature-pipeline.md`.
-- [ ] No template may add a signature or a `Co-Authored-By` trailer.
-- [ ] Add a "privacy check" step (see "Privacy and brand") to the plan reviewer and the code reviewer.
+- [x] Translate everything to English (agents, skill, commands, standards, templates).
+- [x] Remove Prisma, database and admin-UI references from the five `feature-*` agents.
+- [x] `feature-pipeline/SKILL.md` rewritten: branch and pull request flow, no attribution trailer, Sonnet by default.
+- [x] `agent-os/standards/*`: tech stack filled in, component, styling, testing, accessibility and global
+      standards adapted to a plain React library, with public-API and semver rules.
+- [x] `.claude/commands/audit.md` now reviews `src/` and packaging against `dev`.
+- [x] Remove internal data from `agent-os/standards/feature-pipeline.md` and `agent-os/audit-template.md`.
+- [x] Fix `agent-os/config.yml`.
+- [x] The `.claude` agents use the same English report format as `agent-os/standards/feature-pipeline.md`.
+- [x] No template adds a signature or a `Co-Authored-By` trailer.
+- [x] A privacy check is part of the plan reviewer and the code reviewer.
+- [ ] Decide whether to publish `.claude/` now that it is cleaned (D3). It stays ignored until then.
+- [ ] Remaining generic Agent OS files in `.claude/` (`agent-os/*` agents and commands) are in English but unused;
+      remove them or adapt them if the flow ever needs them.
