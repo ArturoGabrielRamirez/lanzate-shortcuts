@@ -27,8 +27,20 @@ export default defineConfig(
         {
           patterns: [
             {
-              group: ["react", "react/*", "react-dom", "react-dom/*", "**/react", "**/react/*"],
+              group: [
+                "react",
+                "react/*",
+                "react-*",
+                "@testing-library/react",
+                "@types/react",
+                "**/react",
+                "**/react/*",
+              ],
               message: "src/core must not import React. Put React code in src/react.",
+            },
+            {
+              group: ["next", "next/*", "next-intl", "next-intl/*"],
+              message: "The library must not depend on Next or next-intl (see AGENTS.md).",
             },
           ],
         },
