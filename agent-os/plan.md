@@ -154,6 +154,18 @@ Commit message, and each branch is a small, reviewable unit (see "Proposed next 
 - Nothing from B1 to D5 is open anymore. Decide when needed: the `lanzate` organization (later), and whether
   `.claude/` is published once cleaned (D3).
 
+## Phase 1 notes (2026-12-03)
+
+- TypeScript is pinned to 6.x. `tsup` generates declarations through the TypeScript compiler API, which TypeScript 7
+  does not ship. Revisit when `tsup` supports it or the build moves to another tool.
+- `package.json` has `"private": true` on purpose, so nothing is published by accident. Remove it in phase 5.
+- The `"use client"` banner is only on the `react` entry; `tsup`'s `treeshake` option is off because it drops the
+  directive.
+- The `commit-msg` hook is now versioned in `.githooks/`. `bun install` enables it through the `prepare` script (`bun run setup:hooks` does the same by hand).
+- Prettier is in (its own commit). `publint` and `@arethetypeswrong/cli` run with `bun run check:package`.
+- `engines.node` is `>=22`. CI should run on Node 22 and 24 (phase 5).
+- Copyright holder in `LICENSE` is the author only. Confirm with the co-founder before `0.1.0`.
+
 ## To adapt in the copied toolkit
 
 The `feature-*` agents and `agent-os/standards` come from Lanzate: they are in Spanish and mention Prisma,

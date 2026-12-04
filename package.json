@@ -1,0 +1,98 @@
+{
+  "name": "lanzate-shortcuts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Keyboard shortcuts for React: one registry for handlers, inline hints and a contextual bar.",
+  "keywords": [
+    "keyboard",
+    "shortcuts",
+    "hotkeys",
+    "react",
+    "accessibility"
+  ],
+  "homepage": "https://github.com/ArturoGabrielRamirez/lanzate-shortcuts#readme",
+  "bugs": "https://github.com/ArturoGabrielRamirez/lanzate-shortcuts/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ArturoGabrielRamirez/lanzate-shortcuts.git"
+  },
+  "license": "MIT",
+  "author": "Arturo Gabriel Ramirez (Made by Lanzate)",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "README.es.md",
+    "LICENSE"
+  ],
+  "main": "./dist/core/index.cjs",
+  "module": "./dist/core/index.js",
+  "types": "./dist/core/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/core/index.d.ts",
+        "default": "./dist/core/index.js"
+      },
+      "require": {
+        "types": "./dist/core/index.d.cts",
+        "default": "./dist/core/index.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react/index.d.ts",
+        "default": "./dist/react/index.js"
+      },
+      "require": {
+        "types": "./dist/react/index.d.cts",
+        "default": "./dist/react/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "clean": "bun -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "bun run clean && tsup",
+    "test": "bun test",
+    "lint": "eslint .",
+    "prepare": "git config core.hooksPath .githooks || exit 0",
+    "setup:hooks": "git config core.hooksPath .githooks",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:package": "publint && attw --pack . --profile node16",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@eslint/js": "^10.0.1",
+    "@happy-dom/global-registrator": "^21.0.4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/bun": "^1.4.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^6",
+    "typescript-eslint": "^8.74.0"
+  }
+}
