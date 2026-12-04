@@ -1,0 +1,61 @@
+{
+  "name": "lanzate-shortcuts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Keyboard shortcuts for React: one registry for handlers, inline hints and a contextual bar.",
+  "keywords": ["keyboard", "shortcuts", "hotkeys", "react", "accessibility"],
+  "homepage": "https://github.com/ArturoGabrielRamirez/lanzate-shortcuts#readme",
+  "bugs": "https://github.com/ArturoGabrielRamirez/lanzate-shortcuts/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ArturoGabrielRamirez/lanzate-shortcuts.git"
+  },
+  "license": "MIT",
+  "author": "Arturo Gabriel Ramirez (Made by Lanzate)",
+  "type": "module",
+  "sideEffects": ["**/*.css"],
+  "files": ["dist", "README.md", "README.es.md", "LICENSE"],
+  "main": "./dist/core/index.cjs",
+  "module": "./dist/core/index.js",
+  "types": "./dist/core/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/core/index.d.ts",
+        "default": "./dist/core/index.js"
+      },
+      "require": {
+        "types": "./dist/core/index.d.cts",
+        "default": "./dist/core/index.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react/index.d.ts",
+        "default": "./dist/react/index.js"
+      },
+      "require": {
+        "types": "./dist/react/index.d.cts",
+        "default": "./dist/react/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
