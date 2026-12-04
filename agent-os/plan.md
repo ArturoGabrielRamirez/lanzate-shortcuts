@@ -161,7 +161,7 @@ Commit message, and each branch is a small, reviewable unit (see "Proposed next 
 - `package.json` has `"private": true` on purpose, so nothing is published by accident. Remove it in phase 5.
 - The `"use client"` banner is only on the `react` entry; `tsup`'s `treeshake` option is off because it drops the
   directive.
-- The `commit-msg` hook is now versioned in `.githooks/`. Run `bun run setup:hooks` once after cloning.
+- The `commit-msg` hook is now versioned in `.githooks/`. `bun install` enables it through the `prepare` script (`bun run setup:hooks` does the same by hand).
 - Prettier is in (its own commit). `publint` and `@arethetypeswrong/cli` run with `bun run check:package`.
 - `engines.node` is `>=22`. CI should run on Node 22 and 24 (phase 5).
 - Copyright holder in `LICENSE` is the author only. Confirm with the co-founder before `0.1.0`.

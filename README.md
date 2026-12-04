@@ -38,8 +38,7 @@ bun add lanzate-shortcuts
 Requirements: [Bun](https://bun.sh) and Node 22 or newer.
 
 ```bash
-bun install
-bun run setup:hooks   # enables the commit-msg hook in .githooks
+bun install   # also enables the commit-msg hook (.githooks)
 bun test              # tests (happy-dom)
 bun run typecheck
 bun run lint

@@ -70,6 +70,7 @@
     "build": "bun run clean && tsup",
     "test": "bun test",
     "lint": "eslint .",
+    "prepare": "git config core.hooksPath .githooks || exit 0",
     "setup:hooks": "git config core.hooksPath .githooks",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
