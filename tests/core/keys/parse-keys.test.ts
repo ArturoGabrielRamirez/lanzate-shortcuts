@@ -275,7 +275,16 @@ describe("parseKeys: rejections (spec 4.1)", () => {
   });
 
   test("every message quotes the input exactly", () => {
-    for (const input of ["", "mod++k", "shift", "ctrl+ctrl+k", "mod+ctrl+k", "mod+foo", "g i", "mod+,"]) {
+    for (const input of [
+      "",
+      "mod++k",
+      "shift",
+      "ctrl+ctrl+k",
+      "mod+ctrl+k",
+      "mod+foo",
+      "g i",
+      "mod+,",
+    ]) {
       expect(messageOf(input)).toContain(JSON.stringify(input));
     }
   });
@@ -338,7 +347,9 @@ describe("isShortcutParseError", () => {
   });
 
   test("is true for an error from another realm (a plain object carrying the name)", () => {
-    expect(isShortcutParseError({ name: "ShortcutParseError", message: "from an iframe" })).toBe(true);
+    expect(isShortcutParseError({ name: "ShortcutParseError", message: "from an iframe" })).toBe(
+      true,
+    );
   });
 
   test("is false for other errors", () => {

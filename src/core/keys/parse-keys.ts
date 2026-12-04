@@ -39,7 +39,10 @@ function parseKeyPart(input: string, raw: string): string {
     fail(input, 'a bare "," is not allowed; write "comma" instead (for example "mod+comma").');
   }
   if (key.includes(",")) {
-    fail(input, 'a "," separates alternatives, which are not supported; key sequences are not supported yet.');
+    fail(
+      input,
+      'a "," separates alternatives, which are not supported; key sequences are not supported yet.',
+    );
   }
   if (isSingleChar(key)) return key;
 
