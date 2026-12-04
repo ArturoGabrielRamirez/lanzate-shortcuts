@@ -21,6 +21,9 @@ mode). Installed with `bun add lanzate-shortcuts`. It is the source of truth: La
 - **No dependency on Next or `next-intl`** inside the library (plain React). Text comes in through props or the
   optional `resolveLabel`.
 - **Functions, never classes.**
+- **Types and constants live apart from logic**: group code by topic (`src/core/keys/`, `src/core/registry/`,
+  `src/react/`); each topic has its own `types/` and `constants/` folders, one file per concept in kebab-case, and
+  logic files contain only functions. Private types are not exported from the barrel.
 - **Before implementing**: analyze, propose a branch and wait for the owner's OK. Ask instead of guessing.
 - Branches in English and descriptive, with a `fix|feature|refactor/` prefix (to confirm, plan D2).
 

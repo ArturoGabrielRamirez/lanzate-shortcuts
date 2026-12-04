@@ -18,7 +18,7 @@ before starting if it is still unanswered, instead of using the default silently
 
 ## Stage 1: key strings (parse, normalize, display, ARIA)
 
-Status: pending
+Status: ready for manual QA
 Branch: `feature/key-parser`
 Depends on: none
 Preconditions: none
@@ -26,16 +26,17 @@ Goal: turn a key string into a parsed, canonical shortcut and into display and A
 
 Tasks:
 
-- [ ] `src/core/key-names.ts`: canonical names (including `plus` and `comma`), aliases, display labels, ARIA names, `event.key` and `event.code` tables (the symbol-to-code table is for `matchBy: "code"` only)
-- [ ] `src/core/parse-keys.ts`: `KeyCombo`, `ParsedShortcut` (`steps: readonly KeyCombo[]`), `parseKeys`, `isShortcutParseError`, `ShortcutParseError` type, internal builder function (an `Error` with `name`, no class); the `"mod+,"` message suggests `comma`
-- [ ] `src/core/platform.ts`: `Platform`, `detectPlatform` (guards `navigator`, uses `||` between sources)
-- [ ] `src/core/format-keys.ts`: `FormatOptions`, `getKeyParts`, `formatShortcut`, `getAriaKeyShortcuts` (all take `FormatOptions`)
-- [ ] `src/core/index.ts`: export the above
+- [x] `src/core/keys/key-names.ts`: lookup functions only; the tables (canonical names including `plus` and `comma`, aliases, display labels, ARIA names, `event.key` and `event.code`, symbol-to-code for `matchBy: "code"` only) live in `src/core/keys/constants/` (`modifier-order.ts`, `modifier-aliases.ts`, `named-keys.ts`, `key-aliases.ts`, `symbol-codes.ts`, `function-key-pattern.ts`, `parse-error-name.ts`)
+- [x] `src/core/keys/parse-keys.ts`: `parseKeys`, `isShortcutParseError`, internal builder function (an `Error` with `name`, no class); the `"mod+,"` message suggests `comma`
+- [x] `src/core/keys/platform.ts`: `detectPlatform` (type `Platform` in `types/platform.ts`) (guards `navigator`, uses `||` between sources)
+- [x] `src/core/keys/format-keys.ts`: `getKeyParts`, `formatShortcut`, `getAriaKeyShortcuts` (all take `FormatOptions`)
+- [x] `src/core/keys/types/`: one file per type (`key-combo.ts`, `parsed-shortcut.ts`, `shortcut-parse-error.ts`, `format-options.ts`, `platform.ts`, `navigator-like.ts`, `resolved-modifiers.ts`, `named-key.ts`, `modifier-name.ts`); private ones are not exported from the barrel
+- [x] `src/core/index.ts`: export the above
 
 Done criteria: every rejection in spec 4.1 throws a readable message; `mod` resolves only at format time; importing
 the core touches no global; all option fields are typed `?: T | undefined`.
 
-Stage tests: `tests/core/parse-keys.test.ts`, `tests/core/format-keys.test.ts` (no DOM).
+Stage tests: `tests/core/keys/parse-keys.test.ts`, `tests/core/keys/format-keys.test.ts` (no DOM).
 
 Manual check:
 
@@ -61,8 +62,8 @@ Goal: decide, for one event and one parsed shortcut, whether the keys match and 
 
 Tasks:
 
-- [ ] `src/core/match-event.ts`: `ShortcutKeyEvent` type (no DOM types, `target: unknown`, optional `stopPropagation`), `matchesEvent(parsed, event, {platform, matchBy})` following spec 4.3 (IME, modifiers, AltGraph, shifted-symbol rule, key by `event.key`, key by `event.code`; no `event.code` use when matching by key; no Alt fallback; repeat is **not** handled here)
-- [ ] `src/core/focus.ts`: `isEditableTarget(event)`, `isInsideSelector(event, selectors, onInvalid)` following spec 4.4 (composed path, duck typing, text-like input types only)
+- [ ] `src/core/keys/match-event.ts`: `ShortcutKeyEvent` type (no DOM types, `target: unknown`, optional `stopPropagation`), `matchesEvent(parsed, event, {platform, matchBy})` following spec 4.3 (IME, modifiers, AltGraph, shifted-symbol rule, key by `event.key`, key by `event.code`; no `event.code` use when matching by key; no Alt fallback; repeat is **not** handled here)
+- [ ] `src/core/keys/focus.ts`: `isEditableTarget(event)`, `isInsideSelector(event, selectors, onInvalid)` following spec 4.4 (composed path, duck typing, text-like input types only)
 - [ ] `src/core/index.ts`: export `ShortcutKeyEvent` (the matcher and focus functions stay internal)
 - [ ] `tests/helpers/key-event.ts`: a small event factory (written together with the tests by `feature-tester`)
 
@@ -71,7 +72,7 @@ US, AZERTY and QWERTZ; `"shift+/"` does not match where `event.key` is `?`; `mat
 the position table with a clear message (the check lives in key parsing or registration, see spec 4.3 rule 6; the
 function that maps keys to codes exposes it).
 
-Stage tests: `tests/core/match-event.test.ts` (no DOM), `tests/core/focus.test.ts` (opt-in DOM). Cases in spec 10.
+Stage tests: `tests/core/keys/match-event.test.ts` (no DOM), `tests/core/keys/focus.test.ts` (opt-in DOM). Cases in spec 10.
 
 Manual check: none beyond `bun test`; no visible behavior yet.
 
@@ -91,15 +92,15 @@ Goal: a persisted, SSR-safe store for `bar | inline | disabled` with swappable s
 
 Tasks:
 
-- [ ] `src/core/hint-mode-store.ts`: `HINT_MODES`, `HintMode`, `isHintMode`, `HintModeStore`, `HintModeStoreOptions`, `createHintModeStore` (spec 4.8)
-- [ ] `src/core/hint-mode-storage.ts`: `HintModeStorage`, `createLocalStorageAdapter`, `createMemoryStorage`
+- [ ] `src/core/hint-mode/hint-mode-store.ts`: `HINT_MODES`, `HintMode`, `isHintMode`, `HintModeStore`, `HintModeStoreOptions`, `createHintModeStore` (spec 4.8)
+- [ ] `src/core/hint-mode/hint-mode-storage.ts`: `HintModeStorage`, `createLocalStorageAdapter`, `createMemoryStorage`
 - [ ] `src/core/index.ts`: export the above
 
 Done criteria: first state is always the default; `hydrate()` idempotent; a thrown storage never propagates.
 
-Stage tests: `tests/core/hint-mode-store.test.ts` (no DOM; local storage adapter tested with a stubbed `globalThis.localStorage`).
+Stage tests: `tests/core/hint-mode/hint-mode-store.test.ts` (no DOM; local storage adapter tested with a stubbed `globalThis.localStorage`).
 
-Manual check: `bun test tests/core/hint-mode-store.test.ts` is green.
+Manual check: `bun test tests/core/hint-mode/hint-mode-store.test.ts` is green.
 
 Commits:
 
@@ -119,12 +120,12 @@ dispatch an event, with no DOM listener yet.
 
 Tasks:
 
-- [ ] `src/core/warnings.ts`: `ShortcutWarning`, `isDevelopment` (literal `process.env.NODE_ENV` in try/catch with a module-local `declare const process`, no optional chaining), `createWarner(options)` with de-duplication (spec 4.9)
-- [ ] `src/core/scope-stack.ts`: token-based push/pop, `GLOBAL_SCOPE`, `exclusive`, reachable-scope walk (spec 4.6)
-- [ ] `src/core/conflicts.ts`: resolved-signature comparison (with `matchBy`), pair de-duplication, warning text (spec 4.5)
-- [ ] `src/core/active-shortcuts.ts`: reachable, shadowing and coverage rules for `getActiveShortcuts` (spec 4.10)
-- [ ] `src/core/registry.ts`: `createShortcutRegistry`, entries (with `ignoreWhenFocusWithin`, `preventDefault`, `allowRepeat`), `ShortcutHandle.update` (no-op when nothing changes, `undefined` resets to default), cached snapshots, `subscribe`, `dispatch` (repeat consumed without running the handler), `getLabel`, `getPlatform`, `hintMode`, `dispose`; keep the file under about 300 lines
-- [ ] `src/core/default-registry.ts`: `getDefaultShortcutRegistry` stored on `globalThis[Symbol.for("lanzate-shortcuts/default-registry/v1")]`; the doc comment says it cannot be configured
+- [ ] `src/core/registry/warnings.ts`: `ShortcutWarning`, `isDevelopment` (literal `process.env.NODE_ENV` in try/catch with a module-local `declare const process`, no optional chaining), `createWarner(options)` with de-duplication (spec 4.9)
+- [ ] `src/core/registry/scope-stack.ts`: token-based push/pop, `GLOBAL_SCOPE`, `exclusive`, reachable-scope walk (spec 4.6)
+- [ ] `src/core/registry/conflicts.ts`: resolved-signature comparison (with `matchBy`), pair de-duplication, warning text (spec 4.5)
+- [ ] `src/core/registry/active-shortcuts.ts`: reachable, shadowing and coverage rules for `getActiveShortcuts` (spec 4.10)
+- [ ] `src/core/registry/registry.ts`: `createShortcutRegistry`, entries (with `ignoreWhenFocusWithin`, `preventDefault`, `allowRepeat`), `ShortcutHandle.update` (no-op when nothing changes, `undefined` resets to default), cached snapshots, `subscribe`, `dispatch` (repeat consumed without running the handler), `getLabel`, `getPlatform`, `hintMode`, `dispose`; keep the file under about 300 lines
+- [ ] `src/core/registry/default-registry.ts`: `getDefaultShortcutRegistry` stored on `globalThis[Symbol.for("lanzate-shortcuts/default-registry/v1")]`; the doc comment says it cannot be configured
 - [ ] `src/core/index.ts`: export the registry API and types (`ShortcutRegistry` with `dispatch`, `ShortcutPatch`, `GLOBAL_SCOPE`, `PushScopeOptions`, ...)
 
 Done criteria: `dispatch` implements fall-through, last-registered-wins, exclusive scopes, repeat consumption and focus
@@ -132,8 +133,8 @@ rules; snapshots are referentially stable between mutations; `getActiveShortcuts
 unreachable entries; registry is attachable to a listener through an internal `onFirstRegister` / `onEmpty` hook
 (unused until stage 5).
 
-Stage tests: `tests/core/registry.test.ts`, `tests/core/scope-stack.test.ts`, `tests/core/active-shortcuts.test.ts`,
-`tests/core/dev-detection.test.ts` (no DOM, events are plain objects). Cases in spec 10.
+Stage tests: `tests/core/registry/registry.test.ts`, `tests/core/registry/scope-stack.test.ts`, `tests/core/registry/active-shortcuts.test.ts`,
+`tests/core/registry/dev-detection.test.ts` (no DOM, events are plain objects). Cases in spec 10.
 
 Manual check:
 
@@ -162,15 +163,15 @@ Goal: one `keydown` listener per page that feeds every registry, attached only w
 
 Tasks:
 
-- [ ] `src/core/listener.ts`: `attachDispatcher` / detach, global state under `Symbol.for("lanzate-shortcuts/listener/v1")`, `defaultPrevented` skip, attach-order dispatch (spec 4.7)
-- [ ] `src/core/registry.ts`: call attach on first registration and detach on last unregister and on `dispose`
+- [ ] `src/core/registry/listener.ts`: `attachDispatcher` / detach, global state under `Symbol.for("lanzate-shortcuts/listener/v1")`, `defaultPrevented` skip, attach-order dispatch (spec 4.7)
+- [ ] `src/core/registry/registry.ts`: call attach on first registration and detach on last unregister and on `dispose`
 - [ ] `src/core/index.ts`: nothing new is public in this stage
 
 Done criteria: no `document` access at import; two registries share one listener; removing the last shortcut removes
 the listener; behavior without `document` is a no-op; a held key does not re-trigger the browser default for a matched
 shortcut.
 
-Stage tests: `tests/core/listener.test.ts` (opt-in DOM; counts `addEventListener`/`removeEventListener` calls; real `KeyboardEvent`s).
+Stage tests: `tests/core/registry/listener.test.ts` (opt-in DOM; counts `addEventListener`/`removeEventListener` calls; real `KeyboardEvent`s).
 
 Manual check:
 

@@ -54,7 +54,9 @@ Every agent ends with this block, in this order:
   - strict TypeScript;
   - the core (`src/core`) never imports React; React code lives in `src/react`;
   - public exports go through the package `exports` map only;
-  - files in kebab-case; types next to the code that owns them.
+  - files in kebab-case; interfaces, types and constants never live in logic files:
+    group code by topic (`src/core/<topic>/`), and give each topic its own `types/` and `constants/` folders, one
+    file per concept, kebab-case; logic files contain only functions (same for `src/react`).
 - **Public API:** every change to an export, a hook signature, a CSS variable, a `data-*` attribute or an `ls-*`
   class is a public change. Flag it in the report, and follow semver (`0.x` until the API is stable).
 - **Styling:** follow the layers in `agent-os/plan.md`. Visual values come from `--ls-*` variables generated from
