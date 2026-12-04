@@ -134,9 +134,10 @@ Commit message, and each branch is a small, reviewable unit (see "Proposed next 
   were rewritten before the first commit.
 - Resolved: the `commit-msg` hook is versioned in `.githooks/` and enabled by `bun install` (`prepare`).
 - Resolved: `agent-os/config.yml` no longer points to another project.
-- Still missing from the phases: GitHub Actions CI (needed for npm provenance), an npm account with 2FA, the
-  `"use client"` directive in the `tsup` build, `sideEffects` for the CSS, `LICENSE`, `files` in `package.json`,
-  `SECURITY.md` and `CONTRIBUTING.md`.
+- Done in phase 1: `LICENSE`, `files` and `sideEffects` in `package.json`, the `"use client"` banner on the React
+  entry.
+- Still missing from the phases: GitHub Actions CI (needed for npm provenance), an npm account with 2FA,
+  `SECURITY.md`, `CONTRIBUTING.md` and `CHANGELOG.md`.
 - The core is the delicate part: keyboard layouts, IME, focus and scope conflicts need real tests.
 
 ## Proposed next step
