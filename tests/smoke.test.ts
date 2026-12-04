@@ -1,6 +1,9 @@
-import { describe, expect, test } from "bun:test";
+import { cleanupDom } from "./dom";
+import { afterAll, describe, expect, test } from "bun:test";
 import * as core from "../src/core";
 import * as react from "../src/react";
+
+afterAll(cleanupDom);
 
 describe("package entry points", () => {
   test("core and react entry points load", () => {
