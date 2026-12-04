@@ -18,7 +18,7 @@ before starting if it is still unanswered, instead of using the default silently
 
 ## Stage 1: key strings (parse, normalize, display, ARIA)
 
-Status: pending
+Status: ready for manual QA
 Branch: `feature/key-parser`
 Depends on: none
 Preconditions: none
@@ -26,11 +26,11 @@ Goal: turn a key string into a parsed, canonical shortcut and into display and A
 
 Tasks:
 
-- [ ] `src/core/key-names.ts`: canonical names (including `plus` and `comma`), aliases, display labels, ARIA names, `event.key` and `event.code` tables (the symbol-to-code table is for `matchBy: "code"` only)
-- [ ] `src/core/parse-keys.ts`: `KeyCombo`, `ParsedShortcut` (`steps: readonly KeyCombo[]`), `parseKeys`, `isShortcutParseError`, `ShortcutParseError` type, internal builder function (an `Error` with `name`, no class); the `"mod+,"` message suggests `comma`
-- [ ] `src/core/platform.ts`: `Platform`, `detectPlatform` (guards `navigator`, uses `||` between sources)
-- [ ] `src/core/format-keys.ts`: `FormatOptions`, `getKeyParts`, `formatShortcut`, `getAriaKeyShortcuts` (all take `FormatOptions`)
-- [ ] `src/core/index.ts`: export the above
+- [x] `src/core/key-names.ts`: canonical names (including `plus` and `comma`), aliases, display labels, ARIA names, `event.key` and `event.code` tables (the symbol-to-code table is for `matchBy: "code"` only)
+- [x] `src/core/parse-keys.ts`: `KeyCombo`, `ParsedShortcut` (`steps: readonly KeyCombo[]`), `parseKeys`, `isShortcutParseError`, `ShortcutParseError` type, internal builder function (an `Error` with `name`, no class); the `"mod+,"` message suggests `comma`
+- [x] `src/core/platform.ts`: `Platform`, `detectPlatform` (guards `navigator`, uses `||` between sources)
+- [x] `src/core/format-keys.ts`: `FormatOptions`, `getKeyParts`, `formatShortcut`, `getAriaKeyShortcuts` (all take `FormatOptions`)
+- [x] `src/core/index.ts`: export the above
 
 Done criteria: every rejection in spec 4.1 throws a readable message; `mod` resolves only at format time; importing
 the core touches no global; all option fields are typed `?: T | undefined`.

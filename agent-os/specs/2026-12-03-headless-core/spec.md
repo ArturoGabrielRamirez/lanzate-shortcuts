@@ -377,7 +377,8 @@ key      = one printable char | named key
 - `formatShortcut` joins the parts: Mac with no separator (`⌘K`), others with `+` (`Ctrl+K`).
 - `getAriaKeyShortcuts` returns the ARIA string with resolved names (`Meta+K`, `Control+Shift+K`, `Escape`,
   `ArrowUp`, `Space`, `Meta+,`): `ctrl` -> `Control`, single letters upper-case, in the order Control, Alt, Shift,
-  Meta, key. Its second argument is `FormatOptions` (platform), the same as the other two.
+  Meta, key. Its second argument is `FormatOptions` (platform), the same as the other two. The `plus` key is named
+  `Plus` in ARIA (as WAI-ARIA `aria-keyshortcuts` specifies, since `+` is the separator); its display stays `+`.
 - Because `ShortcutEntry.parsed` is public, phase 3 components call these with `registry.getPlatform()` or the React
   `usePlatform()`.
 
