@@ -30,8 +30,8 @@ The repo is a skeleton (phase 1). Verified by reading the files; there are no ca
 | Two separate tsup configs (core entry; react entry with `"use client"` banner and `treeshake` off) | `tsup.config.ts:10-22` | Each entry bundles its own copy of any shared module, so `src/react` importing `src/core` duplicates core code in the react bundle. Handled by versioned process-global singletons (section 8) and proved by a dist-level test in stage 6 (section 10). A concrete fallback exists if that test fails (section 5) |
 | `exports` map: `.` (core) and `./react` | `package.json` | None. No new subpath |
 | `scripts` | `package.json` | Stage 6 adds one script, `test:dist` (build, then run `tests/dist`). No dependency |
-| `core-env.test.ts` asserts the core loads with no DOM (`typeof document === "undefined"`) | `tests/core-env.test.ts:3-8` | Must keep passing: nothing in core touches `document`, `window`, `navigator` or `localStorage` at import time. New DOM tests must call `cleanupDom` in `afterAll` so no DOM leaks into this file |
-| Opt-in DOM helper (`cleanupDom`) | `tests/dom.ts` | Reused by listener and React tests |
+| `core-env.test.ts` asserts the core loads with no DOM (`typeof document === "undefined"`) | `tests/core-env.test.ts:3-8` | Must keep passing: nothing in core touches `document`, `window`, `navigator` or `localStorage` at import time. New DOM tests must call `setupDom` in `beforeAll` and `cleanupDom` in `afterAll` so no DOM leaks into this file |
+| Opt-in DOM helper (`setupDom`, `cleanupDom`) | `tests/dom.ts` | Reused by listener and React tests |
 | `smoke.test.ts` loads both entries with a DOM | `tests/smoke.test.ts` | Must keep passing |
 | `react` is an optional peer (`^18.2.0 \|\| ^19.0.0`) | `package.json` peerDependencies | None. Hooks use only APIs present in 18 (`useSyncExternalStore`, `useEffect`, `useRef`, `useContext`) |
 
@@ -388,8 +388,11 @@ key      = one printable char | named key
 (4.6), so a held key can still be swallowed. Order of checks for one entry (all pure, no DOM access except through the
 event):
 
-1. **IME and dead keys**: never match when `event.isComposing`, `event.keyCode === 229`, or
-   `event.key` is `"Process"`, `"Dead"` or `"Unidentified"`.
+1. **IME, dead keys and malformed events**: never match when `event.key` is not a string (some extensions and
+   autofill dispatch events without it), `event.isComposing`, `event.keyCode === 229`, or `event.key` is `"Process"`.
+   When `matchBy` is `"key"`, also never match when `event.key` is `"Dead"` or `"Unidentified"`. With
+   `matchBy: "code"` those two are allowed, because `event.code` is still reliable (on macOS Option+E, I, N, U and
+   backtick report `Dead`, and rule 7 recommends `matchBy: "code"` for Alt shortcuts).
 2. **Modifiers**. Resolve `mod` with the registry platform, then compare `ctrl`, `alt`, `meta` exactly with the event
    flags. **AltGraph**: if `event.getModifierState?.("AltGraph")` is true, the event's `ctrlKey` and `altKey` are
    treated as `false` (Windows reports AltGr as Ctrl+Alt) and `event.key` is trusted as is.
@@ -710,7 +713,8 @@ section 2).
 | Caps Lock on (`event.key` `"K"`) | Matches `"k"`; Shift read from `shiftKey` | 4.3 rule 5 |
 | macOS Option changes `event.key` | `matchBy: "key"` does not match `"alt+k"`; documented: use `matchBy: "code"` | 4.3 rule 7 |
 | AltGr on Windows (Ctrl+Alt) | `ctrlKey`/`altKey` ignored when AltGraph is active | 4.3 rule 2 |
-| IME composition, dead keys | Never match | 4.3 rule 1 |
+| IME composition | Never match | 4.3 rule 1 |
+| Dead or unknown `event.key` | Never matches with `matchBy: "key"`; allowed with `matchBy: "code"` (macOS Alt+letter) | 4.3 rule 1 |
 | Typing in text-like input, textarea, select, contenteditable | Skipped unless `enableInInputs` | 4.4 |
 | Focus on checkbox, radio, button, range, ... | Shortcuts fire | 4.4 (Q4) |
 | Focus inside shadow DOM | `composedPath()[0]` is used | 4.4 |
@@ -732,7 +736,7 @@ section 2).
 ## 10. Tests
 
 Run with `bun test`; core tests import no DOM (so they prove the SSR-safe path); tests that need `document` import
-`cleanupDom` from `tests/dom.ts` first and call `afterAll(cleanupDom)` (so `core-env.test.ts` never sees a leftover
+`setupDom` and `cleanupDom` from `tests/dom.ts` and call `beforeAll(setupDom)` and `afterAll(cleanupDom)` (so `core-env.test.ts` never sees a leftover
 DOM). Events in core tests are plain objects that satisfy `ShortcutKeyEvent` (helper `tests/helpers/key-event.ts`);
 integration tests also use real `KeyboardEvent`s from the DOM test environment.
 
