@@ -3,7 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "description": "Keyboard shortcuts for React: one registry for handlers, inline hints and a contextual bar.",
-  "keywords": ["keyboard", "shortcuts", "hotkeys", "react", "accessibility"],
+  "keywords": [
+    "keyboard",
+    "shortcuts",
+    "hotkeys",
+    "react",
+    "accessibility"
+  ],
   "homepage": "https://github.com/ArturoGabrielRamirez/lanzate-shortcuts#readme",
   "bugs": "https://github.com/ArturoGabrielRamirez/lanzate-shortcuts/issues",
   "repository": {
@@ -13,8 +19,15 @@
   "license": "MIT",
   "author": "Arturo Gabriel Ramirez (Made by Lanzate)",
   "type": "module",
-  "sideEffects": ["**/*.css"],
-  "files": ["dist", "README.md", "README.es.md", "LICENSE"],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "README.es.md",
+    "LICENSE"
+  ],
   "main": "./dist/core/index.cjs",
   "module": "./dist/core/index.js",
   "types": "./dist/core/index.d.ts",
@@ -45,7 +58,7 @@
     "node": ">=22"
   },
   "peerDependencies": {
-    "react": ">=18"
+    "react": "^19.3.1"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -53,9 +66,15 @@
     }
   },
   "scripts": {
+    "clean": "bun -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "bun run clean && tsup",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "typescript": "^7.0.2"
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "react-dom": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^6"
   }
 }
