@@ -73,9 +73,11 @@
     "setup:hooks": "git config core.hooksPath .githooks",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "check:package": "publint && attw --pack . --profile node16",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@eslint/js": "^10.0.1",
     "@happy-dom/global-registrator": "^21.0.4",
     "@testing-library/dom": "^10.4.2",
@@ -85,6 +87,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^10.16.0",
     "prettier": "^3.10.2",
+    "publint": "^0.3.25",
     "react-dom": "^19.3.1",
     "tsup": "^9.0.0",
     "typescript": "^6",
