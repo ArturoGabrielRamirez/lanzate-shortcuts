@@ -3,10 +3,10 @@ import { parseKeys } from "../../../src/core";
 import { matchesEvent } from "../../../src/core/keys/match-event";
 import { assertMatchableByCode } from "../../../src/core/keys/assert-matchable-by-code";
 import { isShortcutParseError } from "../../../src/core";
-import { createKeyEvent, type KeyEventInit } from "../../helpers/key-event";
-
-type Platform = "mac" | "other";
-type MatchBy = "key" | "code";
+import type { Platform } from "../../../src/core";
+import type { MatchBy } from "../../../src/core/keys/types/match-by";
+import { createKeyEvent } from "../../helpers/key-event";
+import type { KeyEventInit } from "../../helpers/types/key-event-init";
 
 function matches(
   keys: string,

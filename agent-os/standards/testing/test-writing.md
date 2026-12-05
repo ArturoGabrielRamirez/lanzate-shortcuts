@@ -6,6 +6,7 @@ Tests run with `bun test` (`bun:test`) and live in `tests/`. For this library th
 - **Cover the edge cases that define the library**: repeated registration, key repeat, unmount during a key press, several scopes and conflicts, non-QWERTY layouts (`event.key` vs `event.code`), IME composition, typing in inputs, cleanup of listeners, and SSR-safe behavior.
 - **Core tests need no DOM**: do not import `tests/dom.ts`. They should run the way they would in plain Node or on a server. `tests/core-env.test.ts` guards this.
 - **DOM and React tests opt in**: import `{ setupDom, cleanupDom }` from `tests/dom.ts` and call `beforeAll(setupDom)` and `afterAll(cleanupDom)`. Bun runs all files in one process and caches modules, so every DOM file registers the DOM itself and removes it when it finishes. Use `@testing-library/react` for hooks and components.
+- **Test helpers follow the layout rule**: interfaces and types used by a helper live in `tests/helpers/types/`, one file per concept, never inside the helper. Import library types instead of redefining them in tests; one-line local aliases of a test file may stay in it.
 - **Test public API, not internals**: import from the entry points a user would import from, and assert the `data-*` and `aria-*` attributes that are part of the contract.
 - **Clear test names**: describe the situation and the expected result.
 - **Isolated and fast**: no network, no real timers where fake ones work, no shared state between tests. Unit tests run in milliseconds.

@@ -1,26 +1,5 @@
-import type { ShortcutKeyEvent } from "../../src/core";
-
-/** Fields a test may set; everything else gets a neutral default (a plain "a" press with no modifiers). */
-export interface KeyEventInit {
-  key?: string;
-  code?: string;
-  ctrlKey?: boolean;
-  altKey?: boolean;
-  shiftKey?: boolean;
-  metaKey?: boolean;
-  repeat?: boolean;
-  isComposing?: boolean;
-  keyCode?: number;
-  defaultPrevented?: boolean;
-  target?: unknown;
-  composedPath?: () => readonly unknown[];
-  altGraph?: boolean;
-}
-
-export interface TestKeyEvent extends ShortcutKeyEvent {
-  /** Number of `preventDefault()` calls. */
-  readonly preventDefaultCalls: number;
-}
+import type { KeyEventInit } from "./types/key-event-init";
+import type { TestKeyEvent } from "./types/test-key-event";
 
 /** A plain object that satisfies `ShortcutKeyEvent`. Needs no DOM, so core tests run the way they would on a server. */
 export function createKeyEvent(init: KeyEventInit = {}): TestKeyEvent {
