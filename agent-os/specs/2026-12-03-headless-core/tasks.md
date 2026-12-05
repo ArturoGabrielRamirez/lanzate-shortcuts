@@ -159,7 +159,7 @@ Commits:
 
 ## Stage 5: shared document listener
 
-Status: pending
+Status: ready for manual QA
 Branch: `feature/document-listener`
 Depends on: stage 4
 Preconditions: none
@@ -167,10 +167,10 @@ Goal: one `keydown` listener per page that feeds every registry, attached only w
 
 Tasks:
 
-- [ ] `src/core/registry/listener.ts`: `attachDispatcher` / detach, global state under `Symbol.for("lanzate-shortcuts/listener/v1")`, `defaultPrevented` skip, attach-order dispatch (spec 4.7)
-- [ ] `src/core/registry/registry.ts`: call attach on first registration and detach on last unregister and on `dispose`
+- [x] `src/core/registry/listener.ts`: `attachDispatcher` / detach, global state under `Symbol.for("lanzate-shortcuts/listener/v1")`, `defaultPrevented` skip, attach-order dispatch (spec 4.7)
+- [x] `src/core/registry/registry.ts`: call attach on first registration and detach on last unregister and on `dispose`
 - Note (stage 4 review): both `createShortcutRegistry` and the default registry must go through `createRegistryWithHooks` with the listener's attach/detach hooks. `unregister` calls `onEmpty` before notifying subscribers.
-- [ ] `src/core/index.ts`: nothing new is public in this stage
+- [x] `src/core/index.ts`: nothing new is public in this stage
 
 Done criteria: no `document` access at import; two registries share one listener; removing the last shortcut removes
 the listener; behavior without `document` is a no-op; a held key does not re-trigger the browser default for a matched
