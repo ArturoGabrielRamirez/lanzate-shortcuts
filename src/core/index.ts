@@ -9,3 +9,8 @@ export type { Platform } from "./keys/types/platform";
 export { formatShortcut, getKeyParts, getAriaKeyShortcuts } from "./keys/format-keys";
 export type { FormatOptions } from "./keys/types/format-options";
 export type { ShortcutKeyEvent } from "./keys/types/shortcut-key-event";
+export { HINT_MODES } from "./hint-mode/constants/hint-modes";
+export { isHintMode } from "./hint-mode/is-hint-mode";
+export { createLocalStorageAdapter, createMemoryStorage } from "./hint-mode/hint-mode-storage";
+export type { HintMode } from "./hint-mode/types/hint-mode";
+export type { HintModeStorage } from "./hint-mode/types/hint-mode-storage";
