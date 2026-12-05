@@ -84,7 +84,7 @@ Commits:
 
 ## Stage 3: hint mode store and storage
 
-Status: pending
+Status: ready for manual QA
 Branch: `feature/hint-mode-store`
 Depends on: none (independent of stages 1 and 2; may merge in any order after the skeleton)
 Preconditions: none
@@ -92,9 +92,9 @@ Goal: a persisted, SSR-safe store for `bar | inline | disabled` with swappable s
 
 Tasks:
 
-- [ ] `src/core/hint-mode/hint-mode-store.ts`: `HINT_MODES`, `HintMode`, `isHintMode`, `HintModeStore`, `HintModeStoreOptions`, `createHintModeStore` (spec 4.8)
-- [ ] `src/core/hint-mode/hint-mode-storage.ts`: `HintModeStorage`, `createLocalStorageAdapter`, `createMemoryStorage`
-- [ ] `src/core/index.ts`: export the above
+- [x] `src/core/hint-mode/hint-mode-store.ts`: `createHintModeStore` (spec 4.8); `HINT_MODES` lives in `constants/hint-modes.ts` (also `default-hint-mode.ts`, `default-storage-key.ts`), `isHintMode` in `is-hint-mode.ts`, and `HintMode`, `HintModeStore`, `HintModeStoreOptions` in `types/`
+- [x] `src/core/hint-mode/hint-mode-storage.ts`: `createLocalStorageAdapter`, `createMemoryStorage` (`HintModeStorage` in `types/hint-mode-storage.ts`; private `StorageLike` in `types/storage-like.ts`)
+- [x] `src/core/index.ts`: export the above
 
 Done criteria: first state is always the default; `hydrate()` idempotent; a thrown storage never propagates.
 
