@@ -191,7 +191,7 @@ Commits:
 
 ## Stage 6: React foundation and the shared-core build proof
 
-Status: pending
+Status: ready for manual QA
 Branch: `feature/react-registry-context`
 Depends on: stage 5
 Preconditions: none. The tsup fallback is only taken if the dist-level test fails; the owner is told before it is
@@ -201,12 +201,12 @@ listener.
 
 Tasks:
 
-- [ ] `src/react/registry-context.tsx`: `ShortcutProvider`, `ShortcutProviderProps`, `useShortcutRegistry`
-- [ ] `src/react/index.ts`: export the above
-- [ ] `package.json`: add script `"test:dist": "bun run build && bun test tests/dist"` (scripts only)
-- [ ] `tests/dist/shared-core.test.ts` (written with the stage tests): imports `dist/core` (ESM and CJS) and `dist/react`; asserts the react entry's default registry is the core's, that registries created from each entry attach **one** `keydown` listener, and that only the react bundle starts with `"use client"`; skips with a visible message when `dist/` is missing
+- [x] `src/react/registry-context.tsx`: `ShortcutProvider`, `ShortcutProviderProps`, `useShortcutRegistry`
+- [x] `src/react/index.ts`: export the above
+- [x] `package.json`: add script `"test:dist": "bun run build && bun test tests/dist"` (scripts only)
+- [x] `tests/dist/shared-core.test.ts` (written with the stage tests): imports `dist/core` (ESM and CJS) and `dist/react`; asserts the react entry's default registry is the core's, that registries created from each entry attach **one** `keydown` listener, and that only the react bundle starts with `"use client"`; skips with a visible message when `dist/` is missing
 - [ ] If and only if that test fails: apply the concrete fallback from spec section 5 in `tsup.config.ts` (esbuild plugin that marks `src/core` imports in the react config as external `lanzate-shortcuts`), then re-run the dist test, `bun run check:package` and inspect the `.d.ts`
-- [ ] Informal bundle size check of the core (gzip) noted in the review
+- [x] Informal bundle size check of the core (gzip) noted in the review (about 8.1 KB gzip for `dist/core/index.js`)
 
 Done criteria: dist-level test green; `bun run build` and `bun run check:package` clean; `"use client"` still on the
 react bundle only.
