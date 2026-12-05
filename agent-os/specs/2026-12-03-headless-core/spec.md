@@ -560,8 +560,8 @@ function isDevelopment(): boolean {
   rewrite it, so the shipped file keeps the literal.
 - Output goes through `onWarning` or `globalThis.console?.warn`. Nothing is printed when warnings are off.
 - Not a build-time constant for the library itself, but consumer bundlers fold `process.env.NODE_ENV` and drop the
-  warning branches in production. Verified by hand on Vite and Next in the stage 4 manual check. Still pending the
-  owner's confirmation (Q3, section 11).
+  warning branches in production. Verified by hand on Vite and Next in the stage 4 manual check. Confirmed by the owner (Q3,
+  section 11).
 
 ### 4.10 Registry listing and subscription
 
@@ -600,7 +600,7 @@ function isDevelopment(): boolean {
 - Unmount mid-press: cleanup unregisters synchronously; a later `keydown` cannot reach the handler because matching
   reads live entries. A handler already executing finishes normally.
 - Invalid `keys` throws from the effect (a programmer error, surfaced by the nearest error boundary), with the
-  `ShortcutParseError` message. The owner has not decided whether a typo should rather warn and skip (Q5, section 11).
+  `ShortcutParseError` message. The owner confirmed throwing (Q5, section 11).
 - Registry comes from `useShortcutRegistry()`.
 - Closest existing analog for the ref-latest-handler pattern: `useEffectEvent`-style patterns in React docs; the repo
   has no hook yet.
@@ -745,7 +745,7 @@ integration tests also use real `KeyboardEvent`s from the DOM test environment.
 | 1 keys | `tests/core/keys/parse-keys.test.ts`: aliases, case, whitespace, canonical order, every rejection, sequence message, `plus`, `comma`, `"mod+,"` (rejected with the hint), `"mod+comma"`, `"mod+plus"`, `"mod+."`, `"mod+["`, `"?"`, `"shift+/"`, `"shift+1"`, `isShortcutParseError`; `tests/core/keys/format-keys.test.ts`: Mac vs other parts, joins, `mod` resolution, ARIA strings (including `comma`), `detectPlatform` with a stubbed `navigator` including an empty `userAgentData.platform` falling back to `navigator.platform` |
 | 2 matcher | `tests/core/keys/match-event.test.ts`: `"?"` matches on US (`key "?"`, shift true), AZERTY and QWERTZ; `"!"`; `"shift+/"` does **not** match on US and does match on a layout where `key` is `/` with Shift; `"shift+1"` matches on AZERTY and not on US; digit row AZERTY and `y/z` QWERTZ with `key` vs `code`; Dvorak; Caps Lock (`key "K"`); `matchBy: "code"` with a symbol table entry, and a clear error for a symbol outside it; macOS: `"alt+k"` with `matchBy: "key"` does not match `˚`, `matchBy: "code"` does; AZERTY on Mac `matchBy: "code"` (`Alt+A` has `code KeyQ`); AltGraph; IME (`isComposing`, 229, `Dead`); `mod` per platform. `tests/core/keys/focus.test.ts` (DOM): text/search/number/password inputs block, checkbox/radio/button/range do not, textarea/select/contenteditable block, `enableInInputs`, `ignoreWhenFocusWithin`, bad selector, shadow DOM |
 | 3 hint mode | `tests/core/hint-mode/hint-mode-store.test.ts`: default, hydrate, garbage value, throwing storage, `setMode` before `hydrate`, swappable storage, notifications, server mode, custom key |
-| 4 registry | `tests/core/registry/registry.test.ts`: register/unregister/update, last wins, order kept on update, no-op update does not notify, warning once with both names, warning when `update({enabled:true})` creates a conflict, no warning for `key` vs `code` versions (highest `order` wins), silent when `warnings:false`, disabled entries, listing and cached snapshots, subscribe, `resolveLabel`, `dispose`, `getDefaultShortcutRegistry` identity, handler that unregisters another shortcut, handler that throws leaves the registry usable, **repeat**: a held matched shortcut calls `preventDefault` without running the handler, `allowRepeat` runs it, a non-matching repeat is not consumed. `tests/core/registry/scope-stack.test.ts`: fall-through, nested, same scope twice, global unpoppable, **exclusive** with a match, exclusive without a match (returns `false`), exclusive not on top, exclusive popped twice (StrictMode order), `getActiveScopes` reflecting it. `tests/core/registry/active-shortcuts.test.ts`: same combination in two scopes lists only the higher one; exclusive hides lower scopes; coverage rule (`ignoreWhenFocusWithin`, `enableInInputs`) keeps the lower entry listed; disabled excluded. `tests/core/registry/dev-detection.test.ts`: `isDevelopment` with `NODE_ENV` set to `development`, `production`, unset, and `process` removed from `globalThis` |
+| 4 registry | `tests/core/registry/registry-*.test.ts`: register/unregister/update, last wins, order kept on update, no-op update does not notify, warning once with both names, warning when `update({enabled:true})` creates a conflict, no warning for `key` vs `code` versions (highest `order` wins), silent when `warnings:false`, disabled entries, listing and cached snapshots, subscribe, `resolveLabel`, `dispose`, `getDefaultShortcutRegistry` identity, handler that unregisters another shortcut, handler that throws leaves the registry usable, **repeat**: a held matched shortcut calls `preventDefault` without running the handler, `allowRepeat` runs it, a non-matching repeat is not consumed. `tests/core/registry/scope-stack.test.ts`: fall-through, nested, same scope twice, global unpoppable, **exclusive** with a match, exclusive without a match (returns `false`), exclusive not on top, exclusive popped twice (StrictMode order), `getActiveScopes` reflecting it. `tests/core/registry/active-shortcuts.test.ts`: same combination in two scopes lists only the higher one; exclusive hides lower scopes; coverage rule (`ignoreWhenFocusWithin`, `enableInInputs`) keeps the lower entry listed; disabled excluded. `tests/core/registry/dev-detection.test.ts`: `isDevelopment` with `NODE_ENV` set to `development`, `production`, unset, and `process` removed from `globalThis` |
 | 5 listener | `tests/core/registry/listener.test.ts` (DOM): one `document` listener for many registries, attach on first/detach on last, first consumer wins across registries, `defaultPrevented` skipped, `preventDefault` default and opt-out, repeat still prevented, no listener without `document`, a real `KeyboardEvent` end to end |
 | 6 shared build | `tests/dist/shared-core.test.ts` (reads `dist/`, skipped when absent, run by `bun run test:dist`): the ESM core and the ESM react entry see **the same** default registry (`useShortcutRegistry()` rendered with `renderToString` equals `getDefaultShortcutRegistry()` from `dist/core`); creating registries from each entry and registering one shortcut in each adds **one** `keydown` listener (counted on `document.addEventListener`); the CJS core and the ESM core also share it (`Symbol.for("lanzate-shortcuts/listener/v1")`); `dist/react/index.js` starts with `"use client"` and `dist/core` does not. Plus `tests/react/registry-context.test.tsx`: provider isolation, default fallback |
 | 7 React registration | `tests/react/use-shortcut.test.tsx` (DOM, Testing Library): register on mount, unregister on unmount, latest handler without re-registering, option updates, StrictMode, unmount mid-press, scope hook with modal-like **exclusive** behavior, nested components (children register before parents, so the parent wins the same combination; changing `keys` re-registers and can flip the winner), registration plus no-op update notifies once, invalid keys error, two React roots on one page (one listener, unmount of one keeps the other) |
@@ -760,7 +760,7 @@ run `build` when a stage touches them).
 | # | Decision | |
 |---|---|---|
 | T1 | Option names: `label`, `scope`, `enabled`, `matchBy: "key" \| "code"`, `enableInInputs`, `ignoreWhenFocusWithin`, `preventDefault`, `allowRepeat`. `matchBy` instead of a boolean `useCode` so a third mode can be added later | ✅ |
-| T2 | `label` is optional (unlabeled shortcuts register and match but have no hint text) | ❓ pending owner confirmation, recommendation: yes (Q6) |
+| T2 | `label` is optional (unlabeled shortcuts register and match but have no hint text) | ✅ owner decision (answered 2026-12-04), see Q6 |
 | T3 | `register` returns a handle with `update`; `keys` are immutable per registration; `update` is a no-op when nothing changed | ✅ keeps `order` stable across re-renders |
 | T4 | Custom `ShortcutKeyEvent` structural type instead of `KeyboardEvent`, with `target: unknown` and no DOM types, so the core compiles on Node-only `lib` | ✅ |
 | T5 | `dispatch` and `ShortcutKeyEvent` are public (owner decision) | ✅ |
@@ -777,24 +777,17 @@ run `build` when a stage touches them).
 | T16 | Key repeat of a matched shortcut without `allowRepeat` is consumed (`preventDefault`, no handler) | ✅ finding 10 |
 | T17 | Optional options typed `?: T \| undefined`; `undefined` means default | ✅ finding 13 |
 | T18 | Versioned `Symbol.for` keys, a dist-level test, and a concrete tsup fallback (section 5) | ✅ finding 11 |
-| T19 | No Alt fallback by `event.code` when matching by key; Alt shortcuts with letters or digits use `matchBy: "code"` (finding 4) | ✅ follows Q1 principle; owner may veto (see Open questions, item 1) |
+| T19 | No Alt fallback by `event.code` when matching by key; Alt shortcuts with letters or digits use `matchBy: "code"` (finding 4) | ✅ owner decision (answered 2026-12-04); follows the Q1 principle |
 | Q1 | Shifted symbols: no physical-position fallback. People register the symbol itself (`"?"`, `"!"`). For a single non-letter, non-digit key without `shift` in the combo, `shiftKey` is incidental. `matchBy: "code"` is the documented way to match by position. Added `comma`; dropped the Mac Alt fallback | ✅ owner decision |
 | Q2 | Modals: `pushScope(scope, { exclusive: true })` stops fall-through; `getActiveShortcuts` and `getActiveScopes` reflect it and hide shadowed same-combination shortcuts | ✅ owner decision |
-| Q3 | Dev detection: literal `process.env.NODE_ENV` guarded by try/catch with a module-local `declare const process`, plus the `warnings` option (4.9) | ❓ pending owner confirmation, recommendation: yes |
+| Q3 | Dev detection: literal `process.env.NODE_ENV` guarded by try/catch with a module-local `declare const process`, plus the `warnings` option (4.9) | ✅ owner decision (answered 2026-12-04) |
 | Q4 | Only text-like inputs block shortcuts; checkbox, radio, button, range, color, file, image, submit and reset do not. Textarea, select and contenteditable still block. This deliberately overrides the literal ✅ wording in `requirements.md`; that file is not edited by this plan (section 4.4 note) | ✅ owner decision |
-| Q5 | Invalid `keys` in `useShortcut`: Option A, throw from the effect (as written); Option B, dev warning and skip the registration. Recommendation: A (a typo fails loudly at first render; `register` throws either way) | ❓ pending |
-| Q6 | `label` optional (see T2) | ❓ pending, recommendation: yes. Flagging unlabeled entries is left to phase 3 components, no core warning |
+| Q5 | Invalid `keys` in `useShortcut`: Option A, throw from the effect (as written); Option B, dev warning and skip the registration. Chosen: A (a typo fails loudly at first render; `register` throws either way) | ✅ owner decision (answered 2026-12-04) |
+| Q6 | `label` optional (see T2) | ✅ owner decision (answered 2026-12-04). Flagging unlabeled entries is left to phase 3 components, no core warning |
 
-### Open questions (pending confirmation)
+### Open questions
 
-These were not answered by the owner. The spec applies the recommendation and the tasks mark the dependent stages.
-
-1. **T19, Alt fallback dropped.** The review's finding 4 offered "document `matchBy: "code"`" or "limit the fallback to
-   non-ASCII keys". The spec takes the first, which matches the Q1 principle (no position guessing). Recommendation:
-   keep.
-2. **Q3, dev detection** (4.9). Recommendation: the guarded literal `process.env.NODE_ENV` plus `warnings`.
-3. **Q5, invalid `keys` in the hook.** Recommendation: throw.
-4. **Q6 / T2, optional `label`.** Recommendation: yes, optional.
+None pending. T19, Q3, Q5 and Q6 were answered by the owner on 2026-12-04 and are recorded above.
 
 ## 12. Coordination with the plan
 
@@ -828,7 +821,7 @@ These were not answered by the owner. The spec applies the recommendation and th
 | 3 `,` unwritable | Added `comma` named key; `"mod+,"` is rejected with a message that suggests `comma`; parse tests added |
 | 4 Mac Alt fallback | Dropped; Alt shortcuts with letters or digits use `matchBy: "code"`; AZERTY-on-Mac test added; item 1 of Open questions |
 | 5 `steps` tuple | Now `readonly KeyCombo[]` (T15); `parsed` and `KeyCombo` stay public by owner decision |
-| 6 dev detection | Literal `process.env.NODE_ENV` in try/catch with a local `declare const process` (4.9); Q3 pending; Vite and Next check in the stage 4 manual check |
+| 6 dev detection | Literal `process.env.NODE_ENV` in try/catch with a local `declare const process` (4.9); Q3 confirmed; Vite and Next check in the stage 4 manual check |
 | 7 `getActiveShortcuts` | Reflects reachable scopes, shadowing and exclusivity, with a coverage rule for focus options (4.10); tests added |
 | 8 `exclusive` before decision | Q2 is now answered (✅), so `exclusive` stays in stage 4; tests for exclusive with and without a match, popped by StrictMode order, and under a non-top scope |
 | 9 Q1/Q4 preconditions | Q1 and Q4 answered; stage 2 states them as recorded preconditions; the Q4 override of the ✅ wording is noted in 4.4 and in Q4, and `requirements.md` is not edited |
@@ -838,10 +831,12 @@ These were not answered by the owner. The spec applies the recommendation and th
 | 13 optional typing, `EventTarget`, `stopPropagation` | `?: T \| undefined` everywhere (T17); `target: unknown` with duck typing (T4); optional `stopPropagation` added to `ShortcutKeyEvent` |
 | 14 public surface | Owner decided to expose everything (T14); all exports are listed in 3.4 and documented as public; `isShortcutParseError` and the `ShortcutParseError` type are now listed in 3.1 |
 | 15 missing tests | Added to section 10: repeat prevents default, Caps Lock, unregister inside a handler, throwing handler, `update({enabled:true})` conflict, `matchBy` difference, effect ordering and winner flip, no-op update notification count, `hydrateRoot` with a `console.error` spy, two React roots |
-| 16 small points | `||` fallback in `detectPlatform` (4.2); invalid keys in the hook kept as throw with Q5 pending; build work moved to its own stage 6; registry split into `registry.ts`, `conflicts.ts`, `active-shortcuts.ts` from the start |
+| 16 small points | `||` fallback in `detectPlatform` (4.2); invalid keys in the hook kept as throw (Q5 confirmed); build work moved to its own stage 6; registry split into `registry.ts`, `conflicts.ts`, `active-shortcuts.ts` from the start |
 | 17 checks that passed | No change |
-| Questions 1 to 6 | Q1, Q2, Q4 and the public-API question answered by the owner and recorded; Q3 and `label` optional pending (Open questions) |
+| Questions 1 to 6 | Q1, Q2, Q4 and the public-API question answered by the owner and recorded; Q3 and `label` optional answered later (2026-12-04) |
 
 ## What changed during implementation
 
 - Stage 3: `HINT_MODES`, `isHintMode` and the types are in their own files (`constants/`, `is-hint-mode.ts`, `types/`) instead of `hint-mode-store.ts`, to follow the layout convention. Public names and behavior are unchanged.
+- Stage 4: the registry is split into `registry.ts`, `dispatch.ts`, `entries.ts`, `conflicts.ts`, `active-shortcuts.ts`, `scope-stack.ts`, `scope-id.ts`, `versioned-cache.ts`, `warnings.ts` and `default-registry.ts`, with types and constants in `registry/types/` and `registry/constants/`. `createShortcutRegistry` wraps an internal `createRegistryWithHooks(options, hooks)` (`onFirstRegister` / `onEmpty`) that stage 5 uses to attach to the listener; the public signature is unchanged. Registry listeners live in a `Set`, with the same behavior as the hint mode store (same function twice is one subscription; a throwing listener stops the rest and the error propagates). In `update`, a new handler alone is swapped without notifying, because no snapshot shows it.
+- Stage 4 (review): `DEFAULT_EXCLUSIVE` lives in `constants/entry-defaults.ts` with the entry defaults, and the internal `Warner` has a `warn` method that nothing calls yet (only `warnOnce` is used). Neither is public.

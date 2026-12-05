@@ -12,9 +12,9 @@ Every export in spec 3.4 is public from `0.1.0`: a barrel change in any stage is
 that stage's review.
 
 Owner decisions already recorded (✅): Q1 (shifted symbols, no position fallback), Q2 (exclusive scopes), Q4 (text-like
-inputs only), public exposure of everything in 3.4. Still pending (see spec section 11, "Open questions"): T19, Q3, Q5,
-Q6. A stage that depends on a pending question lists it under **Preconditions**; the implementer asks the coordinator
-before starting if it is still unanswered, instead of using the default silently.
+inputs only), public exposure of everything in 3.4, and, answered 2026-12-04, T19, Q3, Q5 and Q6. No question is pending
+(spec section 11). A stage that depends on an unanswered question lists it under **Preconditions**; the implementer asks the
+coordinator before starting instead of using the default silently.
 
 ## Stage 1: key strings (parse, normalize, display, ARIA)
 
@@ -109,24 +109,23 @@ Commits:
 
 ## Stage 4: registry, scope stack, exclusive scopes and conflicts
 
-Status: pending
+Status: ready for manual QA
 Branch: `feature/shortcut-registry`
 Depends on: stages 1, 2 and 3
-Preconditions: Q2 is answered ✅ (exclusive scopes are in this stage). Q3 (dev detection form) and Q6 (optional `label`)
-are **pending**: confirm them with the coordinator before writing `warnings.ts` and the `ShortcutEntry` type; if the
-owner has not answered, ask, do not assume.
+Preconditions: none pending. Q2 (exclusive scopes), Q3 (dev detection form) and Q6 (optional `label`) are answered ✅ by
+the owner (Q3 and Q6 on 2026-12-04).
 Goal: register shortcuts, resolve scopes (including modals) and conflicts, list active shortcuts and subscribe, and
 dispatch an event, with no DOM listener yet.
 
 Tasks:
 
-- [ ] `src/core/registry/warnings.ts`: `ShortcutWarning`, `isDevelopment` (literal `process.env.NODE_ENV` in try/catch with a module-local `declare const process`, no optional chaining), `createWarner(options)` with de-duplication (spec 4.9)
-- [ ] `src/core/registry/scope-stack.ts`: token-based push/pop, `GLOBAL_SCOPE`, `exclusive`, reachable-scope walk (spec 4.6)
-- [ ] `src/core/registry/conflicts.ts`: resolved-signature comparison (with `matchBy`), pair de-duplication, warning text (spec 4.5)
-- [ ] `src/core/registry/active-shortcuts.ts`: reachable, shadowing and coverage rules for `getActiveShortcuts` (spec 4.10)
-- [ ] `src/core/registry/registry.ts`: `createShortcutRegistry`, entries (with `ignoreWhenFocusWithin`, `preventDefault`, `allowRepeat`), `ShortcutHandle.update` (no-op when nothing changes, `undefined` resets to default), cached snapshots, `subscribe`, `dispatch` (repeat consumed without running the handler), `getLabel`, `getPlatform`, `hintMode`, `dispose`; keep the file under about 300 lines
-- [ ] `src/core/registry/default-registry.ts`: `getDefaultShortcutRegistry` stored on `globalThis[Symbol.for("lanzate-shortcuts/default-registry/v1")]`; the doc comment says it cannot be configured
-- [ ] `src/core/index.ts`: export the registry API and types (`ShortcutRegistry` with `dispatch`, `ShortcutPatch`, `GLOBAL_SCOPE`, `PushScopeOptions`, ...)
+- [x] `src/core/registry/warnings.ts`: `ShortcutWarning`, `isDevelopment` (literal `process.env.NODE_ENV` in try/catch with a module-local `declare const process`, no optional chaining), `createWarner(options)` with de-duplication (spec 4.9)
+- [x] `src/core/registry/scope-stack.ts`: token-based push/pop, `GLOBAL_SCOPE`, `exclusive`, reachable-scope walk (spec 4.6)
+- [x] `src/core/registry/conflicts.ts`: resolved-signature comparison (with `matchBy`), pair de-duplication, warning text (spec 4.5)
+- [x] `src/core/registry/active-shortcuts.ts`: reachable, shadowing and coverage rules for `getActiveShortcuts` (spec 4.10)
+- [x] `src/core/registry/registry.ts`: `createShortcutRegistry`, entries (with `ignoreWhenFocusWithin`, `preventDefault`, `allowRepeat`), `ShortcutHandle.update` (no-op when nothing changes, `undefined` resets to default), cached snapshots, `subscribe`, `dispatch` (repeat consumed without running the handler), `getLabel`, `getPlatform`, `hintMode`, `dispose`; keep the file under about 300 lines
+- [x] `src/core/registry/default-registry.ts`: `getDefaultShortcutRegistry` stored on `globalThis[Symbol.for("lanzate-shortcuts/default-registry/v1")]`; the doc comment says it cannot be configured
+- [x] `src/core/index.ts`: export the registry API and types (`ShortcutRegistry` with `dispatch`, `ShortcutPatch`, `GLOBAL_SCOPE`, `PushScopeOptions`, ...)
 
 Notes from the stage 2 review:
 
@@ -138,7 +137,7 @@ rules; snapshots are referentially stable between mutations; `getActiveShortcuts
 unreachable entries; registry is attachable to a listener through an internal `onFirstRegister` / `onEmpty` hook
 (unused until stage 5).
 
-Stage tests: `tests/core/registry/registry.test.ts`, `tests/core/registry/scope-stack.test.ts`, `tests/core/registry/active-shortcuts.test.ts`,
+Stage tests: `tests/core/registry/registry-register.test.ts`, `registry-update.test.ts`, `registry-subscribe.test.ts`, `registry-dispose.test.ts`, `tests/core/registry/scope-stack.test.ts`, `tests/core/registry/active-shortcuts.test.ts`,
 `tests/core/registry/dev-detection.test.ts` (no DOM, events are plain objects). Cases in spec 10.
 
 Manual check:
@@ -170,6 +169,7 @@ Tasks:
 
 - [ ] `src/core/registry/listener.ts`: `attachDispatcher` / detach, global state under `Symbol.for("lanzate-shortcuts/listener/v1")`, `defaultPrevented` skip, attach-order dispatch (spec 4.7)
 - [ ] `src/core/registry/registry.ts`: call attach on first registration and detach on last unregister and on `dispose`
+- Note (stage 4 review): both `createShortcutRegistry` and the default registry must go through `createRegistryWithHooks` with the listener's attach/detach hooks. `unregister` calls `onEmpty` before notifying subscribers.
 - [ ] `src/core/index.ts`: nothing new is public in this stage
 
 Done criteria: no `document` access at import; two registries share one listener; removing the last shortcut removes
@@ -230,9 +230,10 @@ Commits:
 Status: pending
 Branch: `feature/react-use-shortcut`
 Depends on: stage 6
-Preconditions: Q5 (invalid `keys` in the hook: throw vs warn and skip) is **pending**; the recommended behavior is to
-throw. Confirm with the coordinator before writing the hook; if unanswered, ask.
+Preconditions: Q5 (invalid `keys` in the hook) is answered ✅ by the owner (2026-12-04): the hook throws.
 Goal: register shortcuts and scopes from components with correct cleanup.
+
+Note (stage 4 review, finding 2): decide whether `useShortcut` needs a guard for a throwing subscriber leaving a ghost entry (the entry is stored and active even though `register` threw).
 
 Tasks:
 
@@ -286,6 +287,18 @@ Manual check:
 2. Read the README section in both languages; confirm the examples use generic labels only.
 3. In a scratch SSR script, `renderToString` a component using `useHintMode` and confirm it prints `bar`, with the
    persisted value applied only after mount.
+4. Browser checks postponed from stages 2 and 3 (they need the listener and the React hooks, so they run here, in a
+   real browser):
+   - Real `localStorage`: `localStorage.setItem("lanzate-shortcuts:hint-mode", "inline")`; `getMode()` is `"bar"` before
+     `hydrate()` and `"inline"` after; with the value `"garbage"` it stays `"bar"`; `setMode("disabled")` writes `disabled`.
+   - Blocked storage (site data blocked, or a sandboxed iframe without `allow-same-origin`): `setMode("inline")` does not
+     throw and `getMode()` is `"inline"` until reload.
+   - Mac keyboard: `⌘K` fires `"mod+k"`; Ctrl+K does not.
+   - `?` on US, AZERTY and QWERTZ layouts fires `"?"`; on US `"shift+/"` does not fire; with `matchBy: "code"` shortcuts
+     follow the key position instead of the keycap.
+   - IME (Japanese or Chinese): composing text in an input does not fire shortcuts.
+   - AltGr on Windows with a layout that has it (for example Spanish): AltGr+Q (`@`) fires `"@"`.
+   - macOS Option+E: `"alt+e"` with `matchBy: "code"` fires; with the default `matchBy` it does not.
 
 Commits:
 
@@ -306,7 +319,7 @@ Commits:
 | 8 state hooks and docs | 1 day |
 | **Total** | **about 7 days** (7.5 with the tsup fallback) |
 
-Assumptions: one stage per session; the owner answers Q3, Q5 and Q6 (and confirms T19) before stages 4 and 7; the DOM
+Assumptions: one stage per session; the owner answered Q3, Q5, Q6 and T19 on 2026-12-04; the DOM
 test environment (`happy-dom`) supports `closest`, `composedPath`, `hydrateRoot` and `contenteditable` well enough, with
 workarounds noted in the tests when it does not; bundler checks of dev detection are done by hand in stage 4. Stages 1
 and 3 can run in parallel or in either order.
