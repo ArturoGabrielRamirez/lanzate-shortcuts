@@ -12,5 +12,8 @@ export type { ShortcutKeyEvent } from "./keys/types/shortcut-key-event";
 export { HINT_MODES } from "./hint-mode/constants/hint-modes";
 export { isHintMode } from "./hint-mode/is-hint-mode";
 export { createLocalStorageAdapter, createMemoryStorage } from "./hint-mode/hint-mode-storage";
+export { createHintModeStore } from "./hint-mode/hint-mode-store";
 export type { HintMode } from "./hint-mode/types/hint-mode";
 export type { HintModeStorage } from "./hint-mode/types/hint-mode-storage";
+export type { HintModeStoreOptions } from "./hint-mode/types/hint-mode-store-options";
+export type { HintModeStore } from "./hint-mode/types/hint-mode-store";
