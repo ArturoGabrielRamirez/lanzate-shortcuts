@@ -841,3 +841,7 @@ These were not answered by the owner. The spec applies the recommendation and th
 | 16 small points | `||` fallback in `detectPlatform` (4.2); invalid keys in the hook kept as throw with Q5 pending; build work moved to its own stage 6; registry split into `registry.ts`, `conflicts.ts`, `active-shortcuts.ts` from the start |
 | 17 checks that passed | No change |
 | Questions 1 to 6 | Q1, Q2, Q4 and the public-API question answered by the owner and recorded; Q3 and `label` optional pending (Open questions) |
+
+## What changed during implementation
+
+- Stage 3: `HINT_MODES`, `isHintMode` and the types are in their own files (`constants/`, `is-hint-mode.ts`, `types/`) instead of `hint-mode-store.ts`, to follow the layout convention. Public names and behavior are unchanged.
