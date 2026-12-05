@@ -1,2 +1,3 @@
 // React adapter: hooks and components built on top of the core.
-export {};
+export { ShortcutProvider, useShortcutRegistry } from "./registry-context";
+export type { ShortcutProviderProps } from "./types/shortcut-provider-props";

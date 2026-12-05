@@ -74,6 +74,7 @@
     "setup:hooks": "git config core.hooksPath .githooks",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "test:dist": "bun run build && bun test tests/dist",
     "check:package": "publint && attw --pack . --profile node16",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit"
   },
