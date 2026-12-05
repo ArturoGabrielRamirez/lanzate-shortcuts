@@ -289,11 +289,15 @@ export function useShortcuts(options?: { activeOnly?: boolean | undefined }): re
 /** [mode, setMode]. First render equals the default on server and client; storage is read after mount. */
 export function useHintMode(): readonly [HintMode, (mode: HintMode) => void];
 
-/** "other" on the server and in the first client render, the detected platform after mount. */
+/**
+ * "other" on the server and in the hydration render; the registry's platform after hydration. A client-only root
+ * has no server markup to match, so it shows the registry's platform from the first render.
+ */
 export function usePlatform(): Platform;
 ```
 
-Re-exported types from the React entry: none beyond its own props; consumers import core types from
+Types exported from the React entry: `ShortcutProviderProps`, `UseShortcutScopeOptions`, `UseShortcutsOptions` and
+`UseHintModeResult`; consumers import core types from
 `lanzate-shortcuts`.
 
 ### 3.3 CSS, `data-*`, `ls-*`
@@ -309,7 +313,7 @@ key-name internals).
 |---|---|
 | `lanzate-shortcuts` values | `parseKeys`, `isShortcutParseError`, `detectPlatform`, `formatShortcut`, `getKeyParts`, `getAriaKeyShortcuts`, `GLOBAL_SCOPE`, `createShortcutRegistry`, `getDefaultShortcutRegistry`, `HINT_MODES`, `isHintMode`, `createLocalStorageAdapter`, `createMemoryStorage`, `createHintModeStore` |
 | `lanzate-shortcuts` types | `Platform`, `KeyCombo`, `ParsedShortcut`, `ShortcutParseError`, `FormatOptions`, `ShortcutKeyEvent`, `ShortcutOptions`, `ShortcutHandler`, `ShortcutEntry`, `ShortcutHandle`, `ShortcutPatch`, `PushScopeOptions`, `ShortcutWarning`, `ShortcutRegistryOptions`, `ShortcutRegistry` (includes `dispatch`), `HintMode`, `HintModeStorage`, `HintModeStoreOptions`, `HintModeStore` |
-| `lanzate-shortcuts/react` | `ShortcutProvider`, `ShortcutProviderProps`, `useShortcutRegistry`, `useShortcut`, `useShortcutScope`, `useShortcuts`, `useHintMode`, `usePlatform` |
+| `lanzate-shortcuts/react` | `ShortcutProvider`, `ShortcutProviderProps`, `useShortcutRegistry`, `useShortcut`, `useShortcutScope`, `UseShortcutScopeOptions`, `useShortcuts`, `UseShortcutsOptions`, `useHintMode`, `UseHintModeResult`, `usePlatform` |
 
 | Item | Default | Breaking? |
 |---|---|---|
@@ -602,7 +606,7 @@ function isDevelopment(): boolean {
 - Invalid `keys` throws from the effect (a programmer error, surfaced by the nearest error boundary), with the
   `ShortcutParseError` message. The owner confirmed throwing (Q5, section 11).
 - Registry comes from `useShortcutRegistry()`.
-- **Known behavior: a throwing registry subscriber.** `register` stores the entry before it notifies subscribers. If a subscriber (user code, for example a `useSyncExternalStore` listener or a custom `subscribe`) throws, `register` throws after the entry exists, so the effect fails without a handle to unregister and the entry stays active (a ghost entry). The hook adds no guard: the throw comes from user code, and the hint mode store behaves the same way. Fix the subscriber.
+- **Known behavior: a throwing registry subscriber.** `register` stores the entry before it notifies subscribers. If a subscriber (user code, for example a `useSyncExternalStore` listener or a custom `subscribe`) throws, `register` throws after the entry exists, so the effect fails without a handle to unregister and the entry stays active (a ghost entry). The hook adds no guard: the throw comes from user code. The hint mode store follows the same rule (verified in `hint-mode-store.ts` and its test): the state is committed first (`setMode` writes storage and sets the mode, `hydrate` sets `hydrated` and the mode), then listeners are called from a copy of the `Set`; a throwing listener stops the ones after it and the error propagates to the caller, with the new mode kept. The store has no handle, so it has no equivalent of the ghost entry. Fix the subscriber.
 - Closest existing analog for the ref-latest-handler pattern: `useEffectEvent`-style patterns in React docs; the repo
   has no hook yet.
 
@@ -750,7 +754,7 @@ integration tests also use real `KeyboardEvent`s from the DOM test environment.
 | 5 listener | `tests/core/registry/listener.test.ts` (DOM): one `document` listener for many registries, attach on first/detach on last, first consumer wins across registries, `defaultPrevented` skipped, `preventDefault` default and opt-out, repeat still prevented, no listener without `document`, a real `KeyboardEvent` end to end |
 | 6 shared build | `tests/dist/shared-core.test.ts` (reads `dist/`, skipped when absent, run by `bun run test:dist`): the ESM core and the ESM react entry see **the same** default registry (`useShortcutRegistry()` rendered with `renderToString` equals `getDefaultShortcutRegistry()` from `dist/core`); creating registries from each entry and registering one shortcut in each adds **one** `keydown` listener (counted on `document.addEventListener`); the CJS core and the ESM core also share it (`Symbol.for("lanzate-shortcuts/listener/v1")`); `dist/react/index.js` starts with `"use client"` and `dist/core` does not. Plus `tests/react/registry-context.test.tsx`: provider isolation, default fallback |
 | 7 React registration | `tests/react/use-shortcut.test.tsx` (DOM, Testing Library): register on mount, unregister on unmount, latest handler without re-registering, option updates, StrictMode, unmount mid-press, scope hook with modal-like **exclusive** behavior, nested components (children register before parents, so the parent wins the same combination; changing `keys` re-registers and can flip the winner), registration plus no-op update notifies once, invalid keys error, two React roots on one page (one listener, unmount of one keeps the other) |
-| 8 React state | `tests/react/use-shortcuts.test.tsx`, `use-hint-mode.test.tsx`, `use-platform.test.tsx`: stable snapshots, activeOnly, re-render on registry change, **`renderToString` equals the first client render** (no mismatch) for mode and platform, a **`hydrateRoot` test with a `console.error` spy** proving no hydration warning, storage read after mount, `disabled` persisted |
+| 8 React state | `tests/react/use-shortcuts.test.tsx`, `use-hint-mode.test.tsx`, `use-platform.test.tsx`: stable snapshots, activeOnly, re-render on registry change, **`renderToString` equals the first client render** (no mismatch) for mode and platform, a **`hydrateRoot` test with an `onRecoverableError` collector** proving no hydration error (a `console.error` spy cannot see hydration errors under Bun), storage read after mount, `disabled` persisted |
 
 Must keep passing: `tests/core-env.test.ts`, `tests/smoke.test.ts`. Also run `bun run typecheck`, `bun run lint` in
 every stage and `bun run build`, `bun run check:package` from stage 6 on (the barrels change every stage, so also
@@ -844,3 +848,4 @@ None pending. T19, Q3, Q5 and Q6 were answered by the owner on 2026-12-04 and ar
 - Stage 5: the listener is split into `listener.ts` (`attachDispatcher`), `listener-hooks.ts` (`createListenerHooks`, the per-registry attach/detach hooks) and `types/{dispatcher,listener-state,listener-holder}.ts`; `RegistryHooks.onFirstRegister` now receives the registry's `dispatch`. The shared state has an extra `target` field (the document the listener is added to) beyond the `{ dispatchers, listener }` shape in 4.7; see stage 5 review 1, finding 1 (stale `target` after a DOM environment is replaced).
 - Stage 6: no difference from the plan. Observed at the dist level (review 1): the react bundle inlines the core registry, listener and default-registry modules (tree-shaken to what the default registry needs), but all state sits under `Symbol.for` keys on `globalThis`, so the tsup fallback in section 5 is not needed so far. The react `.d.ts` inlines a structural copy of `ShortcutRegistry` that is mutually assignable with the core one; it does not export that name (spec 3.2 says no core types are re-exported).
 - Stage 7: `useShortcut` passes the full options to `register` and reads them from a ref, so the first registration already has the right options (no conflict warning for options applied later). Effect 1 deps are `[registry, keys, scope, matchBy]` (4.11 text says a `matchBy` change re-registers, while its dependency list omitted it). Effect 2 also depends on `registry, keys, scope, matchBy`, so a re-registration is followed by a no-op update. `useShortcutScope` takes `UseShortcutScopeOptions` (exported from `lanzate-shortcuts/react` as a public type, like everything else in 3.4; the public signature is as in 3.2). Helper `getIgnoreSelectorsKey` (`src/react/ignore-selectors-key.ts`) compares `ignoreWhenFocusWithin` by value.
+- Stage 8: `useShortcuts` options and `useHintMode` result get exported named types (`UseShortcutsOptions`, `UseHintModeResult`) from `lanzate-shortcuts/react`, in addition to the signatures in 3.2 (additive, like `UseShortcutScopeOptions`). `usePlatform` follows 4.13 exactly: with `hydrateRoot` it uses the server snapshot (`"other"`) for the hydration render and then the real platform; a client-only render (`createRoot`) shows the real platform at once because there is no server markup to match. The spec 4.11 sentence about the hint mode store and a throwing subscriber was verified against the code and made precise (state is committed before notifying; no ghost entry because the store has no handles). `ShortcutProvider`/`useShortcutRegistry` are unchanged.
