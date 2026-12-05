@@ -227,19 +227,19 @@ Commits:
 
 ## Stage 7: React adapter, registration (`useShortcut`, `useShortcutScope`)
 
-Status: pending
+Status: ready for manual QA
 Branch: `feature/react-use-shortcut`
 Depends on: stage 6
 Preconditions: Q5 (invalid `keys` in the hook) is answered ✅ by the owner (2026-12-04): the hook throws.
 Goal: register shortcuts and scopes from components with correct cleanup.
 
-Note (stage 4 review, finding 2): decide whether `useShortcut` needs a guard for a throwing subscriber leaving a ghost entry (the entry is stored and active even though `register` threw).
+Note (stage 4 review, finding 2), resolved: `useShortcut` adds no guard for a throwing subscriber leaving a ghost entry. The throw comes from user code in a subscriber, the same as the hint mode store. Documented as known behavior in spec 4.11.
 
 Tasks:
 
-- [ ] `src/react/use-shortcut.ts`: effect-based registration, latest-handler ref, option updates, no notification for the first no-op update (spec 4.11)
-- [ ] `src/react/use-shortcut-scope.ts`: push/pop with `active` and `exclusive` (spec 4.12)
-- [ ] `src/react/index.ts`: export the above
+- [x] `src/react/use-shortcut.ts`: effect-based registration, latest-handler ref, option updates, no notification for the first no-op update (spec 4.11)
+- [x] `src/react/use-shortcut-scope.ts`: push/pop with `active` and `exclusive` (spec 4.12)
+- [x] `src/react/index.ts`: export the above
 
 Done criteria: StrictMode safe; unmount removes shortcut and scope; a new handler each render does not re-register;
 a modal using `useShortcutScope("modal", { exclusive: true })` blocks page shortcuts; effect order and winner flips

@@ -587,7 +587,7 @@ function isDevelopment(): boolean {
 - Registers in a `useEffect` (never during render, so SSR registers nothing). Keeps the latest `handler` in a ref
   (updated in an effect) and registers a stable wrapper that calls `ref.current`, so a new handler each render does
   not re-register.
-- Effect 1 deps: `[registry, keys, scope]`: register and keep the handle in a ref; cleanup unregisters.
+- Effect 1 deps: `[registry, keys, scope, matchBy]`: register and keep the handle in a ref; cleanup unregisters.
   Effect 2 (runs when option values change): `handle.update(rest)` for `label`,
   `enabled`, `matchBy`, `enableInInputs`, `ignoreWhenFocusWithin`, `preventDefault`, `allowRepeat`.
   `ignoreWhenFocusWithin` arrays are compared by joined value, not identity, to avoid update storms. Because
@@ -602,6 +602,7 @@ function isDevelopment(): boolean {
 - Invalid `keys` throws from the effect (a programmer error, surfaced by the nearest error boundary), with the
   `ShortcutParseError` message. The owner confirmed throwing (Q5, section 11).
 - Registry comes from `useShortcutRegistry()`.
+- **Known behavior: a throwing registry subscriber.** `register` stores the entry before it notifies subscribers. If a subscriber (user code, for example a `useSyncExternalStore` listener or a custom `subscribe`) throws, `register` throws after the entry exists, so the effect fails without a handle to unregister and the entry stays active (a ghost entry). The hook adds no guard: the throw comes from user code, and the hint mode store behaves the same way. Fix the subscriber.
 - Closest existing analog for the ref-latest-handler pattern: `useEffectEvent`-style patterns in React docs; the repo
   has no hook yet.
 
@@ -842,3 +843,4 @@ None pending. T19, Q3, Q5 and Q6 were answered by the owner on 2026-12-04 and ar
 - Stage 4 (review): `DEFAULT_EXCLUSIVE` lives in `constants/entry-defaults.ts` with the entry defaults, and the internal `Warner` has a `warn` method that nothing calls yet (only `warnOnce` is used). Neither is public.
 - Stage 5: the listener is split into `listener.ts` (`attachDispatcher`), `listener-hooks.ts` (`createListenerHooks`, the per-registry attach/detach hooks) and `types/{dispatcher,listener-state,listener-holder}.ts`; `RegistryHooks.onFirstRegister` now receives the registry's `dispatch`. The shared state has an extra `target` field (the document the listener is added to) beyond the `{ dispatchers, listener }` shape in 4.7; see stage 5 review 1, finding 1 (stale `target` after a DOM environment is replaced).
 - Stage 6: no difference from the plan. Observed at the dist level (review 1): the react bundle inlines the core registry, listener and default-registry modules (tree-shaken to what the default registry needs), but all state sits under `Symbol.for` keys on `globalThis`, so the tsup fallback in section 5 is not needed so far. The react `.d.ts` inlines a structural copy of `ShortcutRegistry` that is mutually assignable with the core one; it does not export that name (spec 3.2 says no core types are re-exported).
+- Stage 7: `useShortcut` passes the full options to `register` and reads them from a ref, so the first registration already has the right options (no conflict warning for options applied later). Effect 1 deps are `[registry, keys, scope, matchBy]` (4.11 text says a `matchBy` change re-registers, while its dependency list omitted it). Effect 2 also depends on `registry, keys, scope, matchBy`, so a re-registration is followed by a no-op update. `useShortcutScope` takes `UseShortcutScopeOptions` (exported from `lanzate-shortcuts/react` as a public type, like everything else in 3.4; the public signature is as in 3.2). Helper `getIgnoreSelectorsKey` (`src/react/ignore-selectors-key.ts`) compares `ignoreWhenFocusWithin` by value.
