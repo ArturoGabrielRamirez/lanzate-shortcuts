@@ -1,29 +1,19 @@
 import { getKeyAriaName, getKeyDisplay } from "./key-names";
 import { parseKeys } from "./parse-keys";
 import { detectPlatform } from "./platform";
+import { resolveModifiers } from "./resolve-modifiers";
 import type { FormatOptions } from "./types/format-options";
-import type { KeyCombo } from "./types/key-combo";
 import type { ParsedShortcut } from "./types/parsed-shortcut";
-import type { Platform } from "./types/platform";
-import type { ResolvedModifiers } from "./types/resolved-modifiers";
 
 function toParsed(keys: string | ParsedShortcut): ParsedShortcut {
   return typeof keys === "string" ? parseKeys(keys) : keys;
 }
 
-/** `mod` resolves to meta on "mac" and ctrl on "other", at use time. */
-function resolveModifiers(combo: KeyCombo, platform: Platform): ResolvedModifiers {
-  const mac = platform === "mac";
-  return {
-    ctrl: combo.ctrl || (combo.mod && !mac),
-    alt: combo.alt,
-    shift: combo.shift,
-    meta: combo.meta || (combo.mod && mac),
-  };
-}
-
 /** Display tokens in platform order. Mac: ⌃ ⌥ ⇧ ⌘ then the key. Others: Ctrl Alt Shift Meta then the key. */
-export function getKeyParts(keys: string | ParsedShortcut, options?: FormatOptions): readonly string[] {
+export function getKeyParts(
+  keys: string | ParsedShortcut,
+  options?: FormatOptions,
+): readonly string[] {
   const combo = toParsed(keys).steps[0];
   if (combo === undefined) return [];
   const platform = options?.platform ?? detectPlatform();
@@ -45,7 +35,10 @@ export function formatShortcut(keys: string | ParsedShortcut, options?: FormatOp
 }
 
 /** `aria-keyshortcuts` value with resolved names, in the order Control, Alt, Shift, Meta, key (`Meta+K`). */
-export function getAriaKeyShortcuts(keys: string | ParsedShortcut, options?: FormatOptions): string {
+export function getAriaKeyShortcuts(
+  keys: string | ParsedShortcut,
+  options?: FormatOptions,
+): string {
   const combo = toParsed(keys).steps[0];
   if (combo === undefined) return "";
   const platform = options?.platform ?? detectPlatform();

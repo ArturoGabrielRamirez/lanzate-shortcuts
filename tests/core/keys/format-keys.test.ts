@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { detectPlatform, formatShortcut, getAriaKeyShortcuts, getKeyParts, parseKeys } from "../../../src/core";
+import {
+  detectPlatform,
+  formatShortcut,
+  getAriaKeyShortcuts,
+  getKeyParts,
+  parseKeys,
+} from "../../../src/core";
 
 type Descriptor = PropertyDescriptor | undefined;
 
@@ -37,12 +43,20 @@ describe("detectPlatform", () => {
   });
 
   test("reads userAgentData.platform first", () => {
-    stubNavigator({ userAgentData: { platform: "macOS" }, platform: "Win32", userAgent: "Windows" });
+    stubNavigator({
+      userAgentData: { platform: "macOS" },
+      platform: "Win32",
+      userAgent: "Windows",
+    });
     expect(detectPlatform()).toBe("mac");
   });
 
   test("userAgentData.platform wins even when it says a non-Mac platform", () => {
-    stubNavigator({ userAgentData: { platform: "Windows" }, platform: "MacIntel", userAgent: "Macintosh" });
+    stubNavigator({
+      userAgentData: { platform: "Windows" },
+      platform: "MacIntel",
+      userAgent: "Macintosh",
+    });
     expect(detectPlatform()).toBe("other");
   });
 
@@ -57,7 +71,11 @@ describe("detectPlatform", () => {
   });
 
   test("an empty navigator.platform falls back to userAgent", () => {
-    stubNavigator({ userAgentData: { platform: "" }, platform: "", userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X)" });
+    stubNavigator({
+      userAgentData: { platform: "" },
+      platform: "",
+      userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X)",
+    });
     expect(detectPlatform()).toBe("mac");
   });
 
@@ -109,7 +127,13 @@ describe("getKeyParts: mac", () => {
 
 describe("getKeyParts: other", () => {
   test("uses words in the order Ctrl, Alt, Shift, Meta, key", () => {
-    expect(getKeyParts("meta+shift+alt+ctrl+k", OTHER)).toEqual(["Ctrl", "Alt", "Shift", "Meta", "K"]);
+    expect(getKeyParts("meta+shift+alt+ctrl+k", OTHER)).toEqual([
+      "Ctrl",
+      "Alt",
+      "Shift",
+      "Meta",
+      "K",
+    ]);
   });
 
   test("mod resolves to Ctrl", () => {

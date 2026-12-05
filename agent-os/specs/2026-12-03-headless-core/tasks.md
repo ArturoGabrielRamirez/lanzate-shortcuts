@@ -6,7 +6,7 @@ core only (no React); 6 to 8 are the adapter and the build proof.
 
 Common checks for every stage: `bun test`, `bun run typecheck`, `bun run lint`; plus `bun run build` and
 `bun run check:package` when the stage changes the barrels (run them at least from stage 6). `tests/core-env.test.ts`
-and `tests/smoke.test.ts` must keep passing, so every DOM test calls `cleanupDom` in `afterAll`.
+and `tests/smoke.test.ts` must keep passing, so every DOM test calls `setupDom` in `beforeAll` and `cleanupDom` in `afterAll`.
 
 Every export in spec 3.4 is public from `0.1.0`: a barrel change in any stage is a public API change and is flagged in
 that stage's review.
@@ -53,7 +53,7 @@ Commits:
 
 ## Stage 2: matching a key event and focus rules
 
-Status: pending
+Status: ready for manual QA
 Branch: `feature/key-matcher`
 Depends on: stage 1
 Preconditions: Q1 (no position fallback, shifted-symbol rule) and Q4 (text-like inputs only) are answered ✅ by the
@@ -62,10 +62,10 @@ Goal: decide, for one event and one parsed shortcut, whether the keys match and 
 
 Tasks:
 
-- [ ] `src/core/keys/match-event.ts`: `ShortcutKeyEvent` type (no DOM types, `target: unknown`, optional `stopPropagation`), `matchesEvent(parsed, event, {platform, matchBy})` following spec 4.3 (IME, modifiers, AltGraph, shifted-symbol rule, key by `event.key`, key by `event.code`; no `event.code` use when matching by key; no Alt fallback; repeat is **not** handled here)
-- [ ] `src/core/keys/focus.ts`: `isEditableTarget(event)`, `isInsideSelector(event, selectors, onInvalid)` following spec 4.4 (composed path, duck typing, text-like input types only)
-- [ ] `src/core/index.ts`: export `ShortcutKeyEvent` (the matcher and focus functions stay internal)
-- [ ] `tests/helpers/key-event.ts`: a small event factory (written together with the tests by `feature-tester`)
+- [x] `src/core/keys/match-event.ts`: `ShortcutKeyEvent` type (no DOM types, `target: unknown`, optional `stopPropagation`), `matchesEvent(parsed, event, {platform, matchBy})` following spec 4.3 (IME, modifiers, AltGraph, shifted-symbol rule, key by `event.key`, key by `event.code`; no `event.code` use when matching by key; no Alt fallback; repeat is **not** handled here)
+- [x] `src/core/keys/focus.ts`: `isEditableTarget(event)`, `isInsideSelector(event, selectors, onInvalid)` following spec 4.4 (composed path, duck typing, text-like input types only)
+- [x] `src/core/index.ts`: export `ShortcutKeyEvent` (the matcher and focus functions stay internal)
+- [x] `tests/helpers/key-event.ts`: a small event factory (written together with the tests by `feature-tester`; not created yet, belongs to the tests step)
 
 Done criteria: pure functions, no mutation, no `document` access except through `event`/element methods; `"?"` matches on
 US, AZERTY and QWERTZ; `"shift+/"` does not match where `event.key` is `?`; `matchBy: "code"` rejects symbols outside
@@ -127,6 +127,11 @@ Tasks:
 - [ ] `src/core/registry/registry.ts`: `createShortcutRegistry`, entries (with `ignoreWhenFocusWithin`, `preventDefault`, `allowRepeat`), `ShortcutHandle.update` (no-op when nothing changes, `undefined` resets to default), cached snapshots, `subscribe`, `dispatch` (repeat consumed without running the handler), `getLabel`, `getPlatform`, `hintMode`, `dispose`; keep the file under about 300 lines
 - [ ] `src/core/registry/default-registry.ts`: `getDefaultShortcutRegistry` stored on `globalThis[Symbol.for("lanzate-shortcuts/default-registry/v1")]`; the doc comment says it cannot be configured
 - [ ] `src/core/index.ts`: export the registry API and types (`ShortcutRegistry` with `dispatch`, `ShortcutPatch`, `GLOBAL_SCOPE`, `PushScopeOptions`, ...)
+
+Notes from the stage 2 review:
+
+- `register` must call `assertMatchableByCode` (`src/core/keys/assert-matchable-by-code.ts`) when `matchBy` is `"code"`, so symbols outside the position table throw at registration time. Add a test.
+- Invalid-selector warnings (`ignoreWhenFocusWithin`, from `isInsideSelector`'s `onInvalid`) are reported on every event; `createWarner` must de-duplicate them by selector. Add a test.
 
 Done criteria: `dispatch` implements fall-through, last-registered-wins, exclusive scopes, repeat consumption and focus
 rules; snapshots are referentially stable between mutations; `getActiveShortcuts` lists neither shadowed nor
@@ -268,6 +273,7 @@ Tasks:
 - [ ] `src/react/use-platform.ts`: `usePlatform`
 - [ ] `src/react/index.ts`: export the above
 - [ ] `README.md` and `README.es.md`: short "Core API" section: register, scopes (including exclusive modals), modes, SSR note, `warnings` note for Vite, **the default registry cannot be configured** (`resolveLabel`, `hintMode.storageKey`, `storage`, `warnings` and `platform` need `createShortcutRegistry` plus `ShortcutProvider`), the matching consequences (write `"?"` not `"shift+/"`, `matchBy: "code"` for position and for Alt on macOS), the text-like input rule, and the effect-order note; the list of public exports
+- [ ] README note (both languages): focus checks (`ignoreWhenFocusWithin`, editable-target detection) stop at a shadow root, so an editable host outside the shadow tree is not seen from inside it; `composedPath()[0]` covers the common retargeting case
 
 Done criteria: `renderToString` output equals the first client render for mode and platform and `hydrateRoot` logs no
 error; both READMEs updated and consistent.
