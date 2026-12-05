@@ -8,6 +8,7 @@ import { reportConflicts } from "./conflicts";
 import { DEFAULT_EXCLUSIVE } from "./constants/scope-defaults";
 import { dispatchEvent } from "./dispatch";
 import { applyPatch, createEntry } from "./entries";
+import { createListenerHooks } from "./listener-hooks";
 import { assertScopeId } from "./scope-id";
 import { createScopeStack } from "./scope-stack";
 import type { PushScopeOptions } from "./types/push-scope-options";
@@ -99,7 +100,7 @@ export function createRegistryWithHooks(
     const wasEmpty = records.size === 0;
     records.set(entry.id, { entry, handler });
     version += 1;
-    if (wasEmpty) hooks.onFirstRegister?.();
+    if (wasEmpty) hooks.onFirstRegister?.(dispatch);
     reportConflicts(entry, listEntries(), getPlatform(), warner);
     notify();
     return {
@@ -165,5 +166,5 @@ export function createRegistryWithHooks(
 
 /** Creates an isolated registry: its own entries, scope stack, hint mode store and warnings. */
 export function createShortcutRegistry(options: ShortcutRegistryOptions = {}): ShortcutRegistry {
-  return createRegistryWithHooks(options);
+  return createRegistryWithHooks(options, createListenerHooks());
 }

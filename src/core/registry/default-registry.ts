@@ -1,5 +1,6 @@
 import { DEFAULT_REGISTRY_KEY } from "./constants/default-registry-key";
-import { createShortcutRegistry } from "./registry";
+import { createListenerHooks } from "./listener-hooks";
+import { createRegistryWithHooks } from "./registry";
 import type { DefaultRegistryHolder } from "./types/default-registry-holder";
 import type { ShortcutRegistry } from "./types/shortcut-registry";
 
@@ -14,7 +15,7 @@ export function getDefaultShortcutRegistry(): ShortcutRegistry {
   const holder = globalThis as unknown as DefaultRegistryHolder;
   const existing = holder[DEFAULT_REGISTRY_KEY];
   if (existing !== undefined) return existing;
-  const created = createShortcutRegistry();
+  const created = createRegistryWithHooks({}, createListenerHooks());
   Object.defineProperty(globalThis, DEFAULT_REGISTRY_KEY, {
     value: created,
     configurable: false,
