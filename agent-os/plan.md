@@ -136,7 +136,7 @@ Commit message, and each branch is a small, reviewable unit (see "Proposed next 
 - Resolved: `agent-os/config.yml` no longer points to another project.
 - Done in phase 1: `LICENSE`, `files` and `sideEffects` in `package.json`, the `"use client"` banner on the React
   entry.
-- Still missing from the phases: GitHub Actions CI (needed for npm provenance), an npm account with 2FA,
+- Done: GitHub Actions CI (`.github/workflows/ci.yml`: checks on bun, built package on Node 22 and 24). Still missing from the phases: an npm account with 2FA,
   `SECURITY.md`, `CONTRIBUTING.md` and `CHANGELOG.md`.
 - The core is the delicate part: keyboard layouts, IME, focus and scope conflicts need real tests.
 
