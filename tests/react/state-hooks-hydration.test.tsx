@@ -143,6 +143,19 @@ describe("useHintMode with hydrateRoot", () => {
     expect(calls.get).toBe(1);
   });
 
+  test("a store that is already hydrated still hydrates a new root from the server mode", async () => {
+    // The mode in the store is already the stored one, but the server markup always has the default: the
+    // hydration render must read the server snapshot, not `getMode` (a mutation check found this gap).
+    const { registry } = makeRegistry({ stored: "inline" });
+    const first = await hydrate(under(registry, <HintModeProbe />));
+    expect(first.container.textContent).toBe("inline");
+    expect(registry.hintMode.getMode()).toBe("inline");
+    const second = await hydrate(under(registry, <HintModeProbe />));
+    expect(second.html).toBe("<output>bar</output>");
+    expect(second.errors).toEqual([]);
+    expect(second.container.textContent).toBe("inline");
+  });
+
   test("a custom defaultMode is what the server prints and the client hydrates", async () => {
     const spy = spyHintStorage({ initial: "inline" });
     const registry = createShortcutRegistry({
