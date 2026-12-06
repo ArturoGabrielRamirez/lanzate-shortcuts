@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUN_VERSION: "1.3.6"
+
+jobs:
+  check:
+    name: Checks (bun)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run format:check
+      - run: bun test
+      - run: bun run build
+      - run: bun run check:package
+      - run: bun test tests/dist
+
+  node:
+    name: Built package on Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Load the ESM and CJS bundles with Node
+        run: |
+          node --input-type=module -e "
+            const core = await import('./dist/core/index.js');
+            const react = await import('./dist/react/index.js');
+            if (typeof core.createShortcutRegistry !== 'function') throw new Error('core ESM export missing');
+            if (typeof react.useShortcut !== 'function') throw new Error('react ESM export missing');
+          "
+          node -e "
+            const core = require('./dist/core/index.cjs');
+            const react = require('./dist/react/index.cjs');
+            if (typeof core.createShortcutRegistry !== 'function') throw new Error('core CJS export missing');
+            if (typeof react.useShortcut !== 'function') throw new Error('react CJS export missing');
+          "
