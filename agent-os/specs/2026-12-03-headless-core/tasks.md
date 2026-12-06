@@ -261,7 +261,7 @@ Commits:
 
 ## Stage 8: React adapter, state hooks (listing, hint mode, platform) and docs
 
-Status: pending
+Status: ready for manual QA
 Branch: `feature/react-state-hooks`
 Depends on: stage 7
 Preconditions: none
@@ -269,12 +269,12 @@ Goal: hooks that components in phase 3 read from, proven SSR-safe and hydration-
 
 Tasks:
 
-- [ ] `src/react/use-shortcuts.ts`: `useShortcuts` with stable server snapshot (spec 4.13)
-- [ ] `src/react/use-hint-mode.ts`: `useHintMode` with after-mount `hydrate()`
-- [ ] `src/react/use-platform.ts`: `usePlatform`
-- [ ] `src/react/index.ts`: export the above
-- [ ] `README.md` and `README.es.md`: short "Core API" section: register, scopes (including exclusive modals), modes, SSR note, `warnings` note for Vite, **the default registry cannot be configured** (`resolveLabel`, `hintMode.storageKey`, `storage`, `warnings` and `platform` need `createShortcutRegistry` plus `ShortcutProvider`), the matching consequences (write `"?"` not `"shift+/"`, `matchBy: "code"` for position and for Alt on macOS), the text-like input rule, and the effect-order note; the list of public exports
-- [ ] README note (both languages): focus checks (`ignoreWhenFocusWithin`, editable-target detection) stop at a shadow root, so an editable host outside the shadow tree is not seen from inside it; `composedPath()[0]` covers the common retargeting case
+- [x] `src/react/use-shortcuts.ts`: `useShortcuts` with stable server snapshot (spec 4.13)
+- [x] `src/react/use-hint-mode.ts`: `useHintMode` with after-mount `hydrate()`
+- [x] `src/react/use-platform.ts`: `usePlatform`
+- [x] `src/react/index.ts`: export the above
+- [x] `README.md` and `README.es.md`: short "Core API" section: register, scopes (including exclusive modals), modes, SSR note, `warnings` note for Vite, **the default registry cannot be configured** (`resolveLabel`, `hintMode.storageKey`, `storage`, `warnings` and `platform` need `createShortcutRegistry` plus `ShortcutProvider`), the matching consequences (write `"?"` not `"shift+/"`, `matchBy: "code"` for position and for Alt on macOS), the text-like input rule, and the effect-order note; the list of public exports
+- [x] README note (both languages): focus checks (`ignoreWhenFocusWithin`, editable-target detection) stop at a shadow root, so an editable host outside the shadow tree is not seen from inside it; `composedPath()[0]` covers the common retargeting case
 
 Done criteria: `renderToString` output equals the first client render for mode and platform and `hydrateRoot` logs no
 error; both READMEs updated and consistent.
