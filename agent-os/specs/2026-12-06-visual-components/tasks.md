@@ -3,8 +3,8 @@
 Plan approved: 2026-12-07
 
 Spec: `spec.md` (round 2, after `reviews/plan-review-1.md` and `reviews/plan-review-2.md`). Each stage is a candidate PR into `dev` (flow `feature/* -> dev -> main`),
-leaves the library building and tests green, and ships small Conventional Commits. Seven stages, strictly sequential (stages
-4 to 6 all touch `src/react/index.ts` and `scripts/build-styles.ts`, so they do not run in parallel).
+leaves the library building and tests green, and ships small Conventional Commits. Seven numbered stages, with stage 6 split into 6a and 6b (eight PRs), strictly sequential (stages
+4 to 6b all touch `src/react/index.ts` and `scripts/build-styles.ts`, so they do not run in parallel).
 
 Common checks for every stage: `bun test`, `bun run typecheck`, `bun run lint`, `bun run format:check`; from stage 2 also
 `bun run build` and `bun run check:package`. Existing tests (`tests/core/**`, `tests/react/**`, `tests/core-env.test.ts`,
@@ -23,37 +23,47 @@ defined contrast pairs, no `$type` for CSS-string tokens, README note on layout 
 
 Later owner addition (2026-12-07): `WithShortcut` also injects `aria-describedby` (stage 4, stage 7 README, new manual check).
 
+Owner changes after stage 1 feedback (2026-12-07): the owner saw the components in their real app. (1) `placement` is back on `WithShortcut`: `end` (default, fragment, no wrapper) plus
+corner placements that overlay a badge; corners use a wrapper (spec Q8, ✅ decided: option A, the wrapper is always present while a corner placement is used, in every mode; "disabled leaves no trace" holds only for `placement="end"`). (2) `ShortcutBar` `position` gets `bottom-start` and
+`bottom-end`. (3) Bar `layout="stacked"` (spec Q9, ✅ decided: a typed `layout` prop, `"inline" | "stacked"`). (4) The segmented control is the target look of the toggle; a cycle icon button is deferred.
+(5) Design values: the active toggle text stays dark on coral (contrast first); Lanzate's buttons and toggle options use a 4px radius (design value only). A wrapper chosen later must stay inert.
+Stages 4 and 5 changed (+0.75 day in total); stages 6 and 7 got small notes. Stage 1 and the "Plan approved" line are unchanged.
+
+Owner decisions, second round (2026-12-07): (1) **variant A is the chosen style**; stage 2 takes its values from `design/style-comparison/variants/a-industrial.css`. (2) Two more components next to the toggle, **`ShortcutModeCycle`** (one button, each click moves to the next mode) and **`ShortcutModeSelect`** (native select), all three on one private hook `useModeControl`; seven components in total; the popover menu is deferred to 0.2. (3) Default cycle icons are three SVGs drawn by us (keyboard, eye, struck-through keyboard), `aria-hidden`, overridable with `icons`, with new `--ls-icon-*` variables. (4) The three controls always render in `disabled` (Q7). (5) Look rules from the owner's real toggle, used in stages 2 and 6: muted tray, gap 4px, 1px border, padding 4px, square options, 6px square mark before the selected label (stays), letter-spacing 0.05em. Stage 6 is now "mode controls" (+0.5 day; split into 6a and 6b on 2026-12-07, see below), stage 7 README covers the three controls and building your own with `useHintMode`. The "Plan approved" line and the stage 1 `Status` line are untouched.
+
+Owner decision, split of stage 6 (2026-12-07): stage 6 is two stages and two PRs. **6a** = the private hook `useModeControl` and `ShortcutModeToggle` (branch `feature/shortcut-mode-toggle`); **6b** = `ShortcutModeCycle`, `ShortcutModeSelect` and the three drawn icons (branch `feature/shortcut-mode-cycle-select`, depends on 6a). Stage numbers are not renumbered, stage 7 depends on 6b. Two look decisions confirmed by the owner: the disabled cycle look uses Lanzate's destructive color (light `oklch(0.577 0.245 27.325)`, dark `oklch(0.704 0.191 22.216)`), and the toggle options are square (radius 0); key caps and button-like parts keep 4px. Estimate total stays about 7.5 to 8.5 days.
+
 Owner gates: the owner must first approve the whole plan. Stage 1 then ends with the owner picking a variant. Q1 to Q7 of spec section 11 are already
-decided (2026-12-07): there is **no position prop in 0.1** (only `end`, in flow), and the standalone hint, badge and toggle render in
+decided (2026-12-07): `WithShortcut` has `placement` (`end` in flow by default, plus four corners, see the note above), and the standalone hint, badge and toggle render in
 `disabled`. Stages 2 to 7 do not start before the stage 1 pick. The code of stages 2 to 7 uses only what the owner picked and decided.
 
 ## Stage 1: style comparison page
 
-Status: pending
+Status: done (2026-12-07, 3ab157a)
 Branch: `feature/style-comparison`
 Depends on: none
 Goal: one static page where the owner compares 4 looks of the hint and the bar, light and dark, with contrast ratios, and picks one.
 
 Tasks:
 
-- [ ] `design/style-comparison/index.html`: one section per variant (A current industrial, B sober industrial, C minimal, D
+- [x] `design/style-comparison/index.html`: one section per variant (A current industrial, B sober industrial, C minimal, D
       shadcn-like), each showing: key cap (`sm`, `md`, solid, outline, Mac and non-Mac forms, `+` separator), a hint with label
       plus keys, a badge, a button with the inline hint after it (`end`, in flow), the bar (static, inside a mock page area), the
       mode toggle with its three states
-- [ ] `design/style-comparison/compare.css`: page layout only (no variant values)
-- [ ] `design/style-comparison/variants/a-industrial.css`, `b-industrial-sober.css`, `c-minimal.css`, `d-shadcn-like.css`: each
+- [x] `design/style-comparison/compare.css`: page layout only (no variant values)
+- [x] `design/style-comparison/variants/a-industrial.css`, `b-industrial-sober.css`, `c-minimal.css`, `d-shadcn-like.css`: each
       defines the final candidate variable names of spec 3.3 (`--ls-*`) scoped to `[data-variant="a"]`, and the rules for the
       final class names (`ls-hint`, `ls-key`, `ls-badge`, `ls-bar`, `ls-toggle`, ...), so the winner is promoted, not redrawn
-- [ ] `design/style-comparison/compare.js` (about 30 lines, no library): light/dark switch (sets `data-ls-color-scheme` to `light` or `dark`, plus a `.dark`-class mode and an `auto` mode to show the three signals of spec 3.3), a
+- [x] `design/style-comparison/compare.js` (about 30 lines, no library): light/dark switch (sets `data-ls-color-scheme` to `light` or `dark`, plus a `.dark`-class mode and an `auto` mode to show the three signals of spec 3.3), a
       width slider or buttons (360, 768, 1280) that shows how the `data-hide-below` options would behave, and a Mac/other switch
-- [ ] Show the contrast ratio (text on key cap, text on bar, accent on surface) next to each variant, in light and dark, on the page
+- [x] Show the contrast ratio (text on key cap, text on bar, accent on surface) next to each variant, in light and dark, on the page
       or in its README (computed by hand or a one-off script that is not committed)
-- [ ] `design/style-comparison/README.md`: how to open it (double-click, no server), what each variant is, where the values come
+- [x] `design/style-comparison/README.md`: how to open it (double-click, no server), what each variant is, where the values come
       from (the look reference in `planning/requirements.md`, rewritten, nothing copied), the contrast table, "not shipped"
-- [ ] `eslint.config.js`: add `design/**` to `ignores` (hand-made `.js`, no browser globals in the flat config)
-- [ ] `.prettierignore`: add `design`. `tokens/` and `scripts/` stay formatted (CI `format:check`)
-- [ ] Confirm `design/` is not in `package.json` `files` and that `bun run build`, `lint`, `format:check` and `check:package` are unaffected
-- [ ] Invented demo text only ("New item", "Search", "Save", "Next"); no Lanzate source or internal names
+- [x] `eslint.config.js`: add `design/**` to `ignores` (hand-made `.js`, no browser globals in the flat config)
+- [x] `.prettierignore`: add `design`. `tokens/` and `scripts/` stay formatted (CI `format:check`)
+- [x] Confirm `design/` is not in `package.json` `files` and that `bun run build`, `lint`, `format:check` and `check:package` are unaffected
+- [x] Invented demo text only ("New item", "Search", "Save", "Next"); no Lanzate source or internal names
 
 Done criteria: the page opens from disk with no network, no console error, and no dependency; four variants are
 visually distinct; light and dark work; contrast ratios are visible; `lint` and `format:check` are green with `compare.js`
@@ -77,7 +87,7 @@ Commits:
 
 Status: pending
 Branch: `feature/theme-tokens`
-Depends on: stage 1 (owner pick)
+Depends on: stage 1 (owner pick: variant A, 2026-12-07)
 Goal: `tokens/tokens.json` compiled by Style Dictionary into `dist/theme.css`, exported as `lanzate-shortcuts/theme.css`, with contrast proven.
 
 Tasks:
@@ -85,7 +95,7 @@ Tasks:
 - [ ] `bun add -d style-dictionary` (v5); no runtime dependency added
 - [ ] First, a throwaway check that `bun <script using style-dictionary>` runs under Bun (ESM, node APIs). If it fails, run that one
       script with `node` and record it; do not build further until decided
-- [ ] `tokens/tokens.json`: DTCG tokens for the variable set of spec 3.3 with the picked values; literal values only (no `{...}` references);
+- [ ] `tokens/tokens.json`: DTCG tokens for the variable set of spec 3.3 with the values of **variant A** (`design/style-comparison/variants/a-industrial.css`); include the mode-control variables from the owner's real toggle: `--ls-toggle-bg` = the muted background, `--ls-toggle-gap` 4px, `--ls-toggle-padding` 4px, `--ls-toggle-border-width` 1px, `--ls-toggle-option-radius` 0 (square), `--ls-toggle-mark-size` 6px, `--ls-toggle-letter-spacing` 0.05em, and the icon variables `--ls-icon-size-sm`, `--ls-icon-size-md`, `--ls-icon-stroke` (`dimension` type), and `--ls-cycle-disabled-fg` (`color`, the owner-confirmed destructive color: light `oklch(0.577 0.245 27.325)`, dark `oklch(0.704 0.191 22.216)` in `$extensions`); literal values only (no `{...}` references);
       dark values under `$extensions["lanzate-shortcuts"].dark`; `--ls-bar-separator` value includes its quotes. `$type`: `color`,
       `dimension`, `fontFamily`, `number` where they fit; no `$type` on `--ls-bar-shadow`, `--ls-bar-blur`, `--ls-bar-separator`
       (spec 4.9). Confirm the SD5 build prints no warning
@@ -97,9 +107,9 @@ Tasks:
       three times; no bare `prefers-color-scheme` block and no `:root:not(...)` rule
 - [ ] `tests/helpers/oklch.ts`: oklch to sRGB, alpha compositing over a background, WCAG contrast ratio (pure functions)
 - [ ] `tests/styles/contrast.test.ts` covers the pair list of spec section 7: key-fg on key-bg, key-fg on surface (outline), bar-fg on
-      bar-bg, muted on bar-bg, `toggle-active-fg` on `toggle-active-bg`, focus on surface, borders on surface; both schemes (light and the dark values); the
-      translucent bar background is composited over the surface first. Watch the coral accent: the active foreground must be dark
-      or the accent darker
+      bar-bg, muted on bar-bg, `toggle-active-fg` on `toggle-active-bg`, muted on `toggle-bg`, text on `toggle-bg` (select), `cycle-disabled-fg` on `toggle-bg` (non-text, 3:1, the icon is a graphic), focus on surface, borders on surface; both schemes (light and the dark values); the
+      translucent bar background is composited over the surface first. Watch the coral accent: the active foreground stays dark (owner decision,
+      contrast first); toggle options and buttons use a 4px radius (design value only)
 - [ ] `tsconfig.test.json`: include `scripts`
 - [ ] `package.json`: `exports["./theme.css"]`, scripts `build:css` and `build` (`clean`, `tsup`, `build:css`)
 - [ ] Run `bun run check:package`. If `attw` flags the CSS subpath, add `--exclude-entrypoints ./theme.css ./styles.css` to the script
@@ -176,26 +186,32 @@ Commits:
 Status: pending
 Branch: `feature/with-shortcut`
 Depends on: stage 3
-Goal: a badge, and a `WithShortcut` fragment that shows a hint after the child in `inline` mode and leaves nothing otherwise.
+Goal: a badge, and a `WithShortcut` that shows a hint after the child (`end`, fragment) or on a corner (wrapper) in `inline` mode; `end` leaves nothing otherwise.
 
 Tasks:
 
-- [ ] `src/react/hint/types/shortcut-badge-props.ts`, `with-shortcut-props.ts`
+- [ ] `src/react/hint/types/shortcut-badge-props.ts`, `with-shortcut-props.ts`, `with-shortcut-placement.ts` (`"end" | "top-start" | "top-end" | "bottom-start" | "bottom-end"`)
+- [ ] Corner placements (spec 4.4, Q8 option A): when `placement` is a corner, render `<span data-slot="with-shortcut" class="ls-with-shortcut" data-placement>{child}{hint}</span>`
+      with the wrapper present in every mode (child always first, so it never remounts); the hint is always a `ShortcutBadge` with `data-placement` and `ls-with-shortcut__hint`;
+      `appearance` and `content` ignored for corners; `wrapperClassName` joined with `joinClassNames`; `aria-keyshortcuts` and `aria-describedby` clone logic shared with `end`;
+      `placement="end"` keeps the fragment and leaves nothing in `bar` and `disabled`. Q8 is decided (option A); the wrapper stays inert
 - [ ] `src/react/hint/shortcut-badge.tsx` (`forwardRef`, main key only, `min-inline-size`, `role="img"` with `aria-label` and `title` = full combination, caller `aria-label` and `title` win; `hideBelow` default `"never"`)
 - [ ] `src/react/hint/with-shortcut.tsx`: fragment `<>{child}{showHint && <Hint/>}</>`, `useHintMode` gate, unconditional `useKeyParts`,
       `visible`, `appearance`, `aria-keyshortcuts` through `cloneElement` (single element only, no overwrite, `key` and `ref` kept),
       no `aria-hidden` on the hint (spec 4.4); `useId()` called unconditionally, passed as `id` to the hint, and the same clone
       adds `aria-describedby` (existing value + the hint id, appended, no duplicate) only when the hint is rendered; nothing added otherwise
-- [ ] `src/styles/badge.css`, `with-shortcut.css` (`.ls-with-shortcut__hint`: `margin-inline-start: var(--ls-hint-offset)`, vertical alignment; no absolute positioning);
-      append `badge` and `with-shortcut` to `STYLE_FILES` (after `hint`)
-- [ ] `src/react/index.ts`: export `ShortcutBadge`, `ShortcutBadgeProps`, `WithShortcut`, `WithShortcutProps`
-- [ ] Apply the decided Q1, Q2, Q3, Q5 and Q7 answers: `WithShortcut` `hideBelow` default `"touch"`, `end` only, fragment, badge name, standalone hint and badge always render
+- [ ] `src/styles/badge.css`, `with-shortcut.css` (all `:where`; `end`: `.ls-with-shortcut__hint` `margin-inline-start: var(--ls-hint-offset)`, vertical alignment;
+      corners: `.ls-with-shortcut { position: relative; display: inline-block }` and four `[data-placement="..."]` rules with `position: absolute`, logical insets from
+      `--ls-hint-corner-offset`, `pointer-events: none`); append `badge` and `with-shortcut` to `STYLE_FILES` (after `hint`)
+- [ ] `tokens/tokens.json` (stage 2 file, small addition here): add `--ls-hint-corner-offset` if stage 2 did not already include it (spec 3.3)
+- [ ] `src/react/index.ts`: export `ShortcutBadge`, `ShortcutBadgeProps`, `WithShortcut`, `WithShortcutProps`, `WithShortcutPlacement`
+- [ ] Apply the decided Q1, Q2 (as changed 2026-12-07), Q3, Q5 and Q7 answers: `WithShortcut` `hideBelow` default `"touch"`, `placement` default `"end"`, fragment for `end`, badge name, standalone hint and badge always render
 - [ ] Document the block-child note (flex row) in the component comment; the README text comes in stage 7
 
-Done criteria: the child keeps its DOM node, state and focus across mode changes; `bar` and `disabled` output is exactly the child
-(no wrapper, no attribute); `inline` shows the hint after it and adds `aria-keyshortcuts` and `aria-describedby` (pointing at the hint's id); with no hint there is no `aria-describedby` and no dangling id; a non-forwarding child still gets a readable hint.
+Done criteria: the child keeps its DOM node, state and focus across mode changes (for `end` and for every corner); with `placement="end"`, `bar` and `disabled` output is exactly the child
+(no wrapper, no attribute); with a corner placement the only extra node in `bar` and `disabled` is the inert wrapper span (no hint, no ARIA, no id); `inline` shows the hint after it and adds `aria-keyshortcuts` and `aria-describedby` (pointing at the hint's id); with no hint there is no `aria-describedby` and no dangling id; a non-forwarding child still gets a readable hint.
 
-Stage tests: `tests/react/hint/shortcut-badge.test.tsx` (including the `aria-label` and `title` with the full combination on both platforms, caller override, `role="img"`), `with-shortcut.test.tsx` (including: `aria-describedby` equals the hint's `id`; merge appends to an existing value and keeps it; no duplicate id; absent with no id in the DOM in `bar`, `disabled` and `visible={false}`; skipped with `ariaKeyShortcuts={false}`) plus the SSR/hydration case with a stable `useId` id on server and client (spec section 10).
+Stage tests: `tests/react/hint/shortcut-badge.test.tsx` (including the `aria-label` and `title` with the full combination on both platforms, caller override, `role="img"`), `with-shortcut.test.tsx` (including: `aria-describedby` equals the hint's `id`; merge appends to an existing value and keeps it; no duplicate id; absent with no id in the DOM in `bar`, `disabled` and `visible={false}`; skipped with `ariaKeyShortcuts={false}`) plus the SSR/hydration case with a stable `useId` id on server and client, and the corner cases: four corners render the wrapper (`data-slot="with-shortcut"`, `data-placement`) with the child first; wrapper stays and hint absent in `bar`, `disabled` and `visible={false}`; child node, input value and focus survive mode changes; badge used whatever `appearance`/`content`; `wrapperClassName` applied; `aria-*` same as `end`; `end` still has no wrapper in every mode; corner CSS rules are `:where`-wrapped (spec section 10).
 
 Manual check:
 
@@ -203,7 +219,9 @@ Manual check:
    (or `setMode`) and see the hint after the button; try `appearance="badge"`.
 2. Type text in an input wrapped by `WithShortcut`, switch modes, and confirm the text and focus stay.
 3. Inspect the DOM in `bar` and `disabled`: only your element, nothing else.
-4. Set `dir="rtl"` on the page and confirm the hint flips side.
+3b. Wrap a nav link and an icon button with `placement="bottom-end"` (and try the other corners): the key letter sits on the corner, clicks still reach the element,
+    focus and typed text survive switching between `bar`, `inline` and `disabled`, and a clipped parent (`overflow: hidden`) behaves as documented. In `disabled`, only an inert span wraps the element.
+4. Set `dir="rtl"` on the page and confirm the hint flips side (also the corners: `bottom-end` goes bottom-left).
 5. With NVDA and VoiceOver, focus a wrapped button in `inline` mode and check the shortcut is not announced twice in a
    bothersome way (`aria-keyshortcuts` plus the description). If it is, decide whether to keep only one of the two and record the decision in spec 4.4 and 7.
 
@@ -211,7 +229,9 @@ Commits:
 
 - `feat(react): add ShortcutBadge`
 - `feat(react): add WithShortcut as a fragment`
+- `feat(react): add corner placements to WithShortcut`
 - `feat(styles): add badge and inline hint rules`
+- `feat(styles): add corner placement rules`
 
 ## Stage 5: contextual bar
 
@@ -222,25 +242,30 @@ Goal: the bar lists the active shortcuts in `bar` mode and renders nothing in th
 
 Tasks:
 
-- [ ] `src/react/bar/types/`: `shortcut-bar-props.ts`, `shortcut-bar-position.ts`, `select-bar-options.ts`
+- [ ] `src/react/bar/types/`: `shortcut-bar-props.ts`, `shortcut-bar-position.ts` (`"bottom" | "bottom-start" | "bottom-end" | "static"`), `shortcut-bar-layout.ts` (`"inline" | "stacked"`, spec Q9, decided), `select-bar-options.ts`
 - [ ] `src/react/bar/constants/bar-defaults.ts`
 - [ ] `src/react/bar/select-bar-entries.ts` (pure function: `scopes`, drop unlabeled, registry order)
 - [ ] `src/react/bar/shortcut-bar.tsx` (mode gate) and `shortcut-bar-content.tsx` (registry subscription, labels through
       `registry.getLabel`, `ShortcutHint` per entry with `keys={entry.keys}` (a string, not `entry.parsed`), `aria-labelledby` via `useId`)
-- [ ] `src/styles/bar.css` (positions `bottom` and `static`, middle-dot separator through `--ls-bar-separator`, blur, forced-colors, hide-below);
-      append `bar` to `STYLE_FILES`
-- [ ] `src/react/index.ts`: export `ShortcutBar`, `ShortcutBarProps`, `ShortcutBarPosition`
+- [ ] `src/styles/bar.css`: placement as plain `:where([data-position="..."])` rules for `bottom` (fixed, centered), `bottom-start` and `bottom-end` (fixed, logical
+      `inset-inline-start` / `-end` from `--ls-bar-offset`), and **no positioning rule at all for `static`**; users override with their own className or `--ls-bar-*`;
+      `[data-layout="stacked"]` rules (item as a column, key above label through `order`, `gap: var(--ls-bar-stack-gap)`); middle-dot separator through `--ls-bar-separator`,
+      blur, forced-colors, hide-below; append `bar` to `STYLE_FILES`
+- [ ] `shortcut-bar.tsx`: `position` default `"bottom"`, `layout` default `"inline"`; emit `data-position`, `data-layout`, `ls-bar--<position>`, `ls-bar--stacked`
+- [ ] `tokens/tokens.json`: add `--ls-bar-stack-gap` if not already there (spec 3.3)
+- [ ] `src/react/index.ts`: export `ShortcutBar`, `ShortcutBarProps`, `ShortcutBarPosition`, `ShortcutBarLayout`
 - [ ] Apply the decided Q1 and Q6 answers: `hideBelow` default `"touch"`, no default heading text, entry labels only through `registry.getLabel` (so `resolveLabel` does i18n)
 
 Done criteria: the bar updates when a scope is pushed or a shortcut unregisters; `inline` and `disabled` render `null` and hold no
 registry subscription; empty selection renders `null`.
 
-Stage tests: `tests/react/bar/select-bar-entries.test.ts`, `shortcut-bar.test.tsx`, bar SSR/hydration case (spec section 10).
+Stage tests: `tests/react/bar/select-bar-entries.test.ts`, `shortcut-bar.test.tsx` (including `data-position` for the four values, `data-layout`, and an in-process `bar.css` check that position and layout rules are `:where`-wrapped and `static` has no positioning declaration), bar SSR/hydration case (spec section 10).
 
 Manual check:
 
 1. Mount `ShortcutProvider`, a few `useShortcut` calls in two scopes (`useShortcutScope` for the second) and the bar.
 2. Push and pop the scope and watch the bar content change; set `inline` and `disabled` through `setMode` and reload (mode persists).
+2b. Try `position` `bottom`, `bottom-start`, `bottom-end` and `static`; with `static`, place it with your own CSS; override `--ls-bar-offset` and a class to confirm no `!important` is needed; try `layout="stacked"` (key above its label).
 3. In device mode at 360 px confirm the bar hides with `hideBelow="touch"` on a touch device and shows at the same width on desktop.
 
 Commits:
@@ -248,51 +273,93 @@ Commits:
 - `feat(react): add ShortcutBar and the select-bar-entries helper`
 - `feat(styles): add bar rules`
 
-## Stage 6: mode toggle
+## Stage 6a: shared hook and ShortcutModeToggle
 
 Status: pending
 Branch: `feature/shortcut-mode-toggle`
 Depends on: stage 5
-Goal: the toggle switches the three modes, controlled or uncontrolled, and stays visible in `disabled`.
+Goal: the private hook `useModeControl` and the segmented `ShortcutModeToggle`, controlled or uncontrolled, visible in `disabled`, with the owner's look rules in `toggle.css`.
+
+Split note (owner, 2026-12-07): the old single stage 6 (about 16 source files) is two PRs. This one is about 8 source files.
 
 Tasks:
 
-- [ ] `src/react/bar/types/shortcut-mode-toggle-props.ts`
-- [ ] `src/react/bar/shortcut-mode-toggle.tsx` (controlled and uncontrolled, native buttons with `aria-pressed`, `data-active-mode`,
-      `data-option`, `data-active`, `modes`, `labels` fallback to the mode id)
-- [ ] `src/styles/toggle.css` (focus ring, active state, forced-colors); append `toggle` to `STYLE_FILES`
-- [ ] Q7 option (a), decided: the toggle always renders, including in `disabled`; `modes` prop kept; no built-in text, `labels` prop with mode-id fallback (Q6)
-- [ ] `src/react/index.ts`: export `ShortcutModeToggle`, `ShortcutModeToggleProps`
+- [ ] `src/react/mode/types/`: `use-mode-control-options.ts`, `use-mode-control-result.ts`, `shortcut-mode-toggle-props.ts` (one file each); `src/react/mode/constants/mode-control-defaults.ts`
+- [ ] `src/react/mode/use-mode-control.ts`: private hook (spec 4.6a): unconditional `useHintMode()`, `modes` resolution (default `HINT_MODES`, `isHintMode`, no duplicates), controlled `value` wins, `select(mode)` and `next()` (wraps, first mode when current is outside `modes`), `onChange` in both cases. `next()` is built here although only 6b uses it, so the hook is written and tested once. Not exported from the barrel
+- [ ] `src/react/mode/shortcut-mode-toggle.tsx` on the hook (native buttons with `aria-pressed`, `data-active-mode`, `data-option`, `data-active`, `modes`, `labels` fallback to the mode id)
+- [ ] `src/styles/toggle.css` (spec 4.8), toggle part only: segmented control with the owner's look rules recorded here: tray `--ls-toggle-bg`, `--ls-toggle-gap` 4px, `--ls-toggle-border-width` 1px, `--ls-toggle-padding` 4px, **square options (radius 0) through `--ls-toggle-option-radius`, confirmed by the owner**, `letter-spacing: var(--ls-toggle-letter-spacing)` 0.05em, 6px square mark `::before` on `[data-active]` (the mark stays); key caps and button-like parts elsewhere keep the 4px radius; focus ring; forced-colors; every selector `:where()`; append `toggle` to `STYLE_FILES` in the same commit
+- [ ] `tokens/tokens.json`: confirm the toggle variables added in stage 2 (spec 3.3); add any that are missing
+- [ ] Q7 option (a), decided: the toggle always renders, including in `disabled`; no built-in text, `labels` with mode-id fallback (Q6)
+- [ ] `src/react/index.ts`: export `ShortcutModeToggle` and `ShortcutModeToggleProps`
 
-Done criteria: the toggle renders in all modes and writes the persisted store; controlled mode does not touch the store.
+Done criteria: the toggle renders in all modes, writes the persisted store when uncontrolled and does not touch it when controlled; `useModeControl` is not in the barrel; `toggle.css` has no hard-coded values, every selector is `:where`-wrapped, options are square and the selected option shows the 6px mark; the library builds and all earlier tests pass.
 
-Stage tests: `tests/react/bar/shortcut-mode-toggle.test.tsx` plus its SSR/hydration case (spec section 10).
+Stage tests: `tests/react/mode/use-mode-control.test.tsx` (through a probe, includes `next()` and the one-mode and out-of-`modes` cases), `shortcut-mode-toggle.test.tsx`, its SSR/hydration case, and the toggle checks added to `tests/styles/styles-css.test.ts` (`toggle.css` `:where`-wrapped, every `var(--ls-*)` exists in `buildTheme()`, tray, square-option and mark declarations present) (spec section 10).
 
 Manual check:
 
 1. Mount the toggle with the bar and a `WithShortcut` button; switch `bar`, `inline`, `disabled` and reload (mode persists).
-2. Navigate the toggle with Tab, Enter and Space; check the focus ring.
+2. Navigate with Tab, Enter and Space; check the focus ring, the tray, the square options and the 6px mark on the selected option, light and dark.
+3. Confirm the toggle stays visible in `disabled` and brings the hints back.
 
 Commits:
 
+- `feat(react): add the useModeControl hook`
 - `feat(react): add ShortcutModeToggle`
 - `feat(styles): add toggle rules`
+
+## Stage 6b: ShortcutModeCycle, ShortcutModeSelect and the drawn icons
+
+Status: pending
+Branch: `feature/shortcut-mode-cycle-select`
+Depends on: stage 6a
+Goal: the cycle button with three drawn icons and the native select, on the hook from 6a, all visible in `disabled`, in sync with the toggle.
+
+Size note: about 9 source files (2 components, 3 type files, icons: 1 component, 1 type, 1 constants, plus the `toggle.css` additions and the barrel).
+
+Tasks:
+
+- [ ] `src/react/mode/types/`: `shortcut-mode-cycle-props.ts`, `shortcut-mode-select-props.ts`, `shortcut-mode-icons.ts` (one file each)
+- [ ] `src/react/mode/shortcut-mode-cycle.tsx` (spec 4.6b): one `<button type="button" data-slot="mode-cycle">`, `data-active-mode`, `data-size`, current mode icon (`icons?.[mode] ?? <ModeIcon/>`) in an `aria-hidden` wrapper, visually hidden `aria-live="polite"` label from `labels[mode]` (fallback: mode id) as the accessible name, caller `aria-label` wins, `forwardRef`, no `aria-pressed`, `modes` default order `bar -> inline -> disabled -> bar`
+- [ ] `src/react/mode/shortcut-mode-select.tsx` (spec 4.6d): native `<select data-slot="mode-select">` with one `<option>` per mode, text from `labels` (string) or the mode id, internal event handling with `isHintMode`, `onChange(mode)`, `forwardRef`; native `size` omitted from the props
+- [ ] `src/react/mode/icons/`: `mode-icon.tsx` (function component), `types/icon-shape.ts`, `constants/icon-shapes.ts`; three hand-drawn 16-grid SVGs (keyboard, eye, struck-through keyboard), `aria-hidden="true"`, `focusable="false"`, `currentColor`, size and stroke from CSS; **drawn here, not copied from lucide or any set**; private
+- [ ] `src/styles/toggle.css` (same file as 6a, new rules): `.ls-cycle`, `.ls-mode-icon`, `.ls-select`, `.ls-visually-hidden` (clip pattern, not `display: none`), focus ring, forced-colors; every selector `:where()`. **Disabled cycle look (owner, confirmed 2026-12-07):** when `data-active-mode="disabled"` the cycle button icon and border use Lanzate's destructive color through `--ls-cycle-disabled-fg` (light `oklch(0.577 0.245 27.325)`, dark `oklch(0.704 0.191 22.216)`, exact values from the owner, variable defined in stage 2 and confirmed here); no other mode changes color; the icon stays `aria-hidden` and the name still comes from the label, so color is never the only signal (the struck-through icon also shows it). Key caps and button-like parts keep the 4px radius; only toggle options are square
+- [ ] `tokens/tokens.json`: confirm the icon variables (`--ls-icon-size-sm`, `--ls-icon-size-md`, `--ls-icon-stroke`) and `--ls-cycle-disabled-fg` added in stage 2; add any that are missing
+- [ ] Q7 option (a), decided: cycle and select always render, including in `disabled`; no built-in text, `labels` with mode-id fallback (Q6)
+- [ ] `src/react/index.ts`: export `ShortcutModeCycle`, `ShortcutModeSelect`, their two props types and `ShortcutModeIcons`
+
+Done criteria: the cycle and the select render in all modes, write the persisted store when uncontrolled and do not touch it when controlled; a change in one of the three controls shows in the others; the cycle button follows `bar -> inline -> disabled -> bar` and shows the icon of the current mode, in the destructive color in `disabled`; icons are `aria-hidden`; `useModeControl` and `ModeIcon` are not in the barrel; `toggle.css` has no hard-coded values and every selector is `:where`-wrapped.
+
+Stage tests: `tests/react/mode/shortcut-mode-cycle.test.tsx`, `shortcut-mode-select.test.tsx`, the icons test, their SSR/hydration cases, a sync test (toggle, cycle and select mounted together), and the cycle, select and icon checks added to `tests/styles/styles-css.test.ts` (including `.ls-visually-hidden` without `display: none`, and the `--ls-cycle-disabled-fg` use on `[data-active-mode="disabled"]`) (spec section 10).
+
+Manual check:
+
+1. Mount the three controls with the bar and a `WithShortcut` button; switch with each control and reload (mode persists); confirm the three stay in sync.
+2. Click the cycle button three times and see `bar -> inline -> disabled -> bar`, with the icon changing (keyboard, eye, struck-through keyboard) and the destructive color in `disabled`, light and dark; try `icons` with your own SVG for one mode.
+3. Navigate each control with Tab, Enter and Space (select: arrows); check the focus ring.
+4. With NVDA or VoiceOver on the cycle button, check the new name is announced after a click (spec 7); record the result.
+
+Commits:
+
+- `feat(react): add ShortcutModeCycle with drawn default icons`
+- `feat(react): add ShortcutModeSelect`
+- `feat(styles): add cycle, select and icon rules`
 
 ## Stage 7: polish, packaging proof and docs
 
 Status: pending
 Branch: `feature/visual-polish`
-Depends on: stage 6
+Depends on: stage 6b (which needs 6a)
 Goal: packaging proven end to end, the three modes work together, README documents the components.
 
 Tasks:
 
-- [ ] `tests/dist/` checks: `exports` resolves `./theme.css`, `./styles.css`; the react entry exports the five components
-- [ ] End-to-end test: provider, `useShortcut`, `WithShortcut`, bar and toggle together, in the three modes
+- [ ] `tests/dist/` checks: `exports` resolves `./theme.css`, `./styles.css`; the react entry exports the seven components (and not `useModeControl`)
+- [ ] End-to-end test: provider, `useShortcut`, `WithShortcut`, bar and the three mode controls together, in the three modes
 - [ ] Re-run the contrast test (both schemes) against the final tokens; adjust token values only if something changed since stage 2
 - [ ] Record bundle sizes before and after (`dist/core/index.js` unchanged; `dist/react/index.js` growth) in the stage report
-- [ ] README (en) and `README.es.md`: install, the two CSS imports, a short example of each component, the variables table, the
-      dark mode section (Q4: light by default; `.dark`, `data-ls-color-scheme="dark"` and `="auto"`; precedence explicit attribute > `.dark` > `auto`; no signal = light), the `touch` limitation (a tablet with a Bluetooth keyboard and no mouse may report a coarse pointer and stay hidden; `hideBelow="never"` fixes it; first-keydown detection is planned for 0.2), the i18n section (Q6: no built-in text; bar `label`, toggle `labels`, entry labels through `registry.getLabel` / `resolveLabel`), the block-child flex-row tip, "custom components must forward props to get `aria-keyshortcuts` and `aria-describedby`" (the hint is described by id; existing `aria-describedby` values are kept and the hint id appended; the shortcut is never in the accessible name; the final wording follows the stage 4 screen reader decision),
+- [ ] README (en) and `README.es.md`: a "Mode controls" section: the three controls (`ShortcutModeToggle`, `ShortcutModeCycle`, `ShortcutModeSelect`) with a short example each, their props (`modes`, `labels`, `value` / `onChange`, `icons` and `size` for the cycle button), that all three always render in `disabled`, the cycle accessible name from `labels`, and **how to build your own control with the public `useHintMode` and `HINT_MODES`** (`useModeControl` is private); the popover menu is planned for 0.2. Also: install, the two CSS imports, a short example of each component, the variables table (including the `--ls-toggle-*` and `--ls-icon-*` variables), the
+      dark mode section (Q4: light by default; `.dark`, `data-ls-color-scheme="dark"` and `="auto"`; precedence explicit attribute > `.dark` > `auto`; no signal = light), the `touch` limitation (a tablet with a Bluetooth keyboard and no mouse may report a coarse pointer and stay hidden; `hideBelow="never"` fixes it; first-keydown detection is planned for 0.2), the i18n section (Q6: no built-in text; bar `label`, toggle `labels`, entry labels through `registry.getLabel` / `resolveLabel`), the block-child flex-row tip, the `placement` section (`end` vs corners, corner wrapper trace in `bar` and `disabled`, `wrapperClassName`, `overflow: hidden` clipping, keep `placement` static), the bar `position` values and how to override or drop the placement (zero-specificity CSS, `static`, `--ls-bar-*`), bar `layout`, "custom components must forward props to get `aria-keyshortcuts` and `aria-describedby`" (the hint is described by id; existing `aria-describedby` values are kept and the hint id appended; the shortcut is never in the accessible name; the final wording follows the stage 4 screen reader decision),
       deferred items (13, including first-keydown detection), known limits (fixed bar under transforms), and the layout shift note: a stored `inline` mode makes
       the hint appear after hydration, which moves the child's neighbours; mention the option of an app-level default mode The code reviewer brings the docs up to date
 - [ ] `agent-os/plan.md`: mark phase 3 done and note the decisions
@@ -304,7 +371,7 @@ Stage tests: as listed under tasks.
 Manual check (owner):
 
 1. Screen reader pass (NVDA or VoiceOver) over a page with the three modes: hints are not read badly or twice, the bar is not noisy.
-1b. Check the badge is read as the full combination ("Ctrl + K"), not only "K".
+1b. Check the badge is read as the full combination ("Ctrl + K"), not only "K". Check the cycle button announces its new name after each click and the select reads its options.
 2. Windows high-contrast mode and `prefers-contrast: more` in the browser dev tools.
 3. Mac: confirm `⌘` forms. Open items from earlier manual checks (IME, Mac) stay tracked in memory notes.
 
@@ -321,11 +388,12 @@ Commits:
 | 1 Comparison page | 1 day | Polish per variant; owner turnaround at the gate is extra and not counted |
 | 2 Tokens, `theme.css`, contrast | 1 day | Style Dictionary 5 under Bun, attw on CSS, contrast fixes |
 | 3 ShortcutHint and styles build | 1 day | CSS for nested `kbd` and the build script |
-| 4 Badge and WithShortcut | 0.75 day | `cloneElement` edge cases, non-forwarding child test |
-| 5 Bar | 1 day | Subscription gate, live-registry tests |
-| 6 Mode toggle | 0.5 day | Controlled/uncontrolled |
+| 4 Badge and WithShortcut | 1.25 days (was 0.75, +0.5 for corner placements) | `cloneElement` edge cases, non-forwarding child test, wrapper stability and focus tests, corner CSS |
+| 5 Bar | 1.25 days (was 1, +0.25 for two positions and the stacked layout) | Subscription gate, live-registry tests |
+| 6a Hook and ShortcutModeToggle | 0.5 day | Controlled/uncontrolled in one hook, the owner's look rules in `toggle.css` |
+| 6b Cycle, select and drawn icons | 0.5 day (6a and 6b together are the old 1-day stage 6; the extra PR overhead is absorbed by the slack) | Live-region name on the cycle button, drawing the three SVGs, the destructive disabled color |
 | 7 Polish and docs | 1 day | Two READMEs, e2e test, packaging checks |
-| Total | 6 to 7 days | |
+| Total | 7.5 to 8.5 days (was 7 to 8) | |
 
 Assumptions: the owner picks a variant in one round; stages run in sequence; each stage includes implementer, reviewer and tester
 passes, with one review round and some slack for a second; Q1 to Q7 are decided (Q4 adds a little generator and test work in stage 2, within the 1 day). Owner latency is not counted.

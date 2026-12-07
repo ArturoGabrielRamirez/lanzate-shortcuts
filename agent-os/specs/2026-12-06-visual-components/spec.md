@@ -16,6 +16,35 @@ the single-key square and carries the full combination in `aria-label` (4.3, 7).
 
 Later owner addition (2026-12-07): `WithShortcut` also injects `aria-describedby` (hint id from `useId`, appended to any existing value, only while the hint is rendered), in 4.4 and 7.
 
+## Owner changes after stage 1 feedback (2026-12-07)
+
+The owner saw the components in their real app and approved four changes. The "Plan approved" line of `tasks.md` stays. No library code is touched by this note; these are spec and task changes only.
+
+1. **Q2/Q3 partly reversed: the `placement` prop is back on `WithShortcut`.** `"end"` stays the default (in flow, fragment, no wrapper). New corner values `"top-start" | "top-end" | "bottom-start" | "bottom-end"` overlay a single-key badge on a corner of the element (the key letter pinned to the bottom-right of nav links and icon buttons). Corners need a positioned box, so the "no trace" rule is relaxed **only for corner placements**: see 4.4 and decision Q8 (✅ option A, decided). `end` keeps the literal "disabled leaves nothing".
+2. **`ShortcutBar` `position`** gains `"bottom-start"` and `"bottom-end"` (3.1, 4.5, 4.8). All placement is plain `:where()` CSS keyed by `data-position`; `"static"` applies none; users can override or drop it.
+3. **Bar layout**: each entry can stack the key cap above its label (`layout="stacked"`, `data-layout`), a typed prop plus CSS (Q9, ✅ decided, 4.5).
+4. **Toggle look**: the segmented control (neutral bordered container, active option filled with the accent) is the target look for `ShortcutModeToggle` (4.6, 6). A compact cycle icon button is a deferred idea (13).
+
+5. **Owner decisions of 2026-12-07 on the new questions (both ✅ decided, no open questions left).** Q8 = option A: the wrapper is always present while a corner placement is used, in every mode (`bar`, `inline`, `disabled`, `visible={false}`); "disabled leaves no trace" holds only for `placement="end"`, and the README documents it. Q9 = a typed `layout` prop on `ShortcutBar` (`"inline" | "stacked"`, default `"inline"`). The note stays that a later-chosen wrapper must be inert (no hint, no ARIA, no id, zero-specificity styles).
+6. **Design values (owner, 2026-12-07).** The active toggle text stays dark on the coral accent (contrast first, never white). Lanzate's buttons and toggle options use a 4px radius; this is a design value only (nothing is copied from Lanzate code) and applies to the toggle options and any button-like part, while the overall `--ls-radius` pick of stage 1 is unchanged.
+
+Estimate impact: stage 4 +0.5 day, stage 5 +0.25 day.
+
+### Owner decisions of 2026-12-07 (second round: style pick and two more mode controls)
+
+The "Plan approved" line of `tasks.md` stays and the stage 1 `Status` line is not touched. Spec and task changes only; no library code.
+
+7. **Variant A is the chosen style** (the "industrial" variant of the stage 1 page: cream surface, near-black text, coral accent, mono key caps). Stages 2 and 3 take their token values from `design/style-comparison/variants/a-industrial.css`, rewritten into `tokens/tokens.json` (nothing else is picked or mixed).
+8. **Two more components next to `ShortcutModeToggle`, all three on one private hook.** `ShortcutModeCycle` (one button that moves to the next mode each click) and `ShortcutModeSelect` (a native `<select>`). The library now has **seven** components. All three call the private hook `useModeControl` (4.6a), which wraps `useHintMode` and the controlled `value` / `onChange` rule, in its own file. A custom popover menu is deferred to 0.2; the `createPopup` of the UI SDK is a reference only (the UI SDK is not a dependency, see memory note and 13).
+9. **Default icons for the cycle button** are three tiny inline SVGs **drawn by us** (keyboard for `bar`, eye for `inline`, struck-through keyboard for `disabled`), in `src/react/mode/icons/` with their own `types/` and `constants/`. They are not copied from lucide or any icon set, are `aria-hidden`, and `icons` overrides them (4.6c). New icon size and stroke variables (3.3).
+10. **Q7 option (a) applies to all three controls**: toggle, cycle and select always render, including in `disabled` (they are what brings the hints back).
+11. **Look rules taken from the owner's real toggle, to be used in stages 2 (tokens) and 6 (`toggle.css`)**: tray background = the muted background, `gap` 4px, 1px border, `padding` 4px, **square options** (radius 0, supersedes the 4px option radius of item 6 for the toggle options; 4px stays for any other button-like part), the **selected option shows a 6px square mark before its label (the mark stays)**, `letter-spacing: 0.05em`. All of them are variables (3.3) and rules in 4.8.
+
+Estimate impact: stage 6 +0.5 day (0.5 to 1 day); total 7.5 to 8.5 days (was 7 to 8).
+
+12. **Stage 6 is split in two stages and two PRs (owner, 2026-12-07).** **Stage 6a**: the private hook `useModeControl` and `ShortcutModeToggle`, with the look rules recorded in `toggle.css` (branch `feature/shortcut-mode-toggle`). **Stage 6b**: `ShortcutModeCycle`, `ShortcutModeSelect` and the three drawn icons (branch `feature/shortcut-mode-cycle-select`, depends on 6a). Stage 7 depends on 6b. Stage numbers are not renumbered; total estimate stays about 7.5 to 8.5 days. Where this spec says "stage 6" for the toggle, the hook or `toggle.css`, read 6a; for the cycle, select and icons, read 6b.
+13. **Two look decisions confirmed by the owner.** (a) The cycle button in `disabled` mode uses Lanzate's destructive color (light `oklch(0.577 0.245 27.325)`, dark `oklch(0.704 0.191 22.216)`, exact values), through the new variable `--ls-cycle-disabled-fg` (3.3, 4.8). (b) The toggle options are square (radius 0, `--ls-toggle-option-radius`); key caps and button-like parts keep 4px.
+
 ## Changes after review 2
 
 Nine minor findings, all resolved (per-finding list at the end, "Changes from review 2"): new tests are told to survive a plain
@@ -40,10 +69,11 @@ Short version (the per-finding list is at the end, section "Changes from review 
 
 Built: a style comparison page (outside the package), `tokens/tokens.json` compiled by Style Dictionary into
 `theme.css` (`--ls-*` variables), hand-written component rules in `styles.css`, and five React components in
-`lanzate-shortcuts/react`: `ShortcutHint`, `ShortcutBadge`, `WithShortcut`, `ShortcutBar` and `ShortcutModeToggle`.
+`lanzate-shortcuts/react`: `ShortcutHint`, `ShortcutBadge`, `WithShortcut`, `ShortcutBar` and three mode controls
+(`ShortcutModeToggle`, `ShortcutModeCycle`, `ShortcutModeSelect`, seven components in total, style = variant A). The three controls share one private hook, `useModeControl`.
 
 Not built: help dialog, SCSS / Tailwind / TS token outputs, `minimal` and `shadcn` themes, collision-aware
-positioning (no JS measuring), corner placements, arrow-key navigation, animations, built-in text or fonts, any runtime dependency.
+positioning (no JS measuring, so corner badges can be clipped by `overflow: hidden` ancestors), arrow-key navigation, animations, built-in text or fonts, any runtime dependency.
 
 The components only read the existing hooks (`useShortcuts`, `useHintMode`, `usePlatform`) and the existing formatters
 (`getKeyParts`, `getAriaKeyShortcuts`). The core (`src/core`) does not change. The `lanzate-shortcuts` entry does not grow.
@@ -114,18 +144,29 @@ export interface ShortcutBadgeProps extends Omit<ComponentPropsWithoutRef<"span"
 export const ShortcutBadge: ForwardRefExoticComponent<ShortcutBadgeProps & RefAttributes<HTMLSpanElement>>;
 
 // ---- WithShortcut ----
+/** Where the hint goes. "end" is in flow after the element (fragment, no wrapper). Corners overlay a badge (4.4, Q8). */
+export type WithShortcutPlacement = "end" | "top-start" | "top-end" | "bottom-start" | "bottom-end"; // default "end"
+
 /**
- * No wrapper element, so no rest props and no ref of its own. The ref of the child stays on the child.
- * The hint is a following sibling of the child, in flow (the only placement in 0.1).
+ * With `placement="end"` (default): no wrapper element, so no rest props and no ref of its own. The ref of the child stays
+ * on the child. The hint is a following sibling of the child, in flow.
+ * With a corner placement: the child and the hint are wrapped in one positioned `<span data-slot="with-shortcut">` (4.4, Q8).
  */
 export interface WithShortcutProps {
   keys: string;
   label?: string | undefined;
   /** The element the hint describes. Rendered first and unchanged apart from `aria-keyshortcuts` and `aria-describedby` (see 4.4). */
   children: ReactNode;
-  /** "hint" = key cap(s), "badge" = compact single-key square. Default "hint". */
+  /**
+   * Default "end". A corner value overlays the hint on that corner of the element (logical: "start" and "end" flip in RTL).
+   * Corner placements always render the single-key badge: `appearance` and `content` are ignored for them.
+   */
+  placement?: WithShortcutPlacement | undefined;
+  /** Corner placements only: class for the wrapper span (layout of the box is the app's business). Ignored for "end". */
+  wrapperClassName?: string | undefined;
+  /** "hint" = key cap(s), "badge" = compact single-key square. Default "hint". Only for placement "end"; corners always use the badge. */
   appearance?: "hint" | "badge" | undefined;
-  content?: HintContent | undefined; // only for appearance "hint"
+  content?: HintContent | undefined; // only for placement "end" and appearance "hint"
   size?: HintSize | undefined;
   variant?: HintVariant | undefined;
   /** Default true. `false` removes the hint and the injected attribute. */
@@ -141,14 +182,21 @@ export interface WithShortcutProps {
 export function WithShortcut(props: WithShortcutProps): ReactElement;
 
 // ---- ShortcutBar ----
-export type ShortcutBarPosition = "bottom" | "static"; // default "bottom" (fixed, centered); "static" = in flow
+/**
+ * "bottom" = fixed, bottom center (default); "bottom-start" = fixed, bottom-left (bottom-right in RTL);
+ * "bottom-end" = fixed, bottom-right (bottom-left in RTL); "static" = no positioning at all, normal flow.
+ */
+export type ShortcutBarPosition = "bottom" | "bottom-start" | "bottom-end" | "static";
+/** "inline" = label and keys on one row (default); "stacked" = key cap on top, label below it (Q9). */
+export type ShortcutBarLayout = "inline" | "stacked";
 
 export interface ShortcutBarProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
   /** Muted heading on the left (plain text from the app, no default). Omitted: no heading and no divider. */
   label?: ReactNode;
   /** Only entries whose scope is in this list. Default: every active shortcut. */
   scopes?: readonly string[] | undefined;
-  position?: ShortcutBarPosition | undefined;
+  position?: ShortcutBarPosition | undefined; // default "bottom"
+  layout?: ShortcutBarLayout | undefined; // default "inline" (Q9)
   size?: HintSize | undefined;
   hideBelow?: HintHideBelow | undefined; // default "touch" (Q1, decided)
 }
@@ -166,13 +214,46 @@ export interface ShortcutModeToggleProps extends Omit<ComponentPropsWithoutRef<"
   size?: HintSize | undefined;
 }
 export const ShortcutModeToggle: ForwardRefExoticComponent<ShortcutModeToggleProps & RefAttributes<HTMLDivElement>>;
+
+// ---- ShortcutModeCycle (owner, 2026-12-07) ----
+/** Icons per mode (a node, usually an SVG). Overrides the built-in drawn icons; a missing entry keeps the default. */
+export type ShortcutModeIcons = Partial<Record<HintMode, ReactNode>>;
+
+export interface ShortcutModeCycleProps
+  extends Omit<ComponentPropsWithoutRef<"button">, "children" | "value" | "onChange" | "type"> {
+  /** Controlled mode. Default: the registry's hint mode (`useHintMode`). */
+  value?: HintMode | undefined;
+  /** Called with the next mode on each click, in controlled and uncontrolled use. */
+  onChange?: ((mode: HintMode) => void) | undefined;
+  /** Modes to cycle through, in order. Default: `HINT_MODES` (bar -> inline -> disabled -> bar). */
+  modes?: readonly HintMode[] | undefined;
+  /** Accessible name per mode (what the button says it is now). Text from the app (Q6); missing entries fall back to the mode id. */
+  labels?: Partial<Record<HintMode, ReactNode>> | undefined;
+  /** Overrides the default icons per mode. */
+  icons?: ShortcutModeIcons | undefined;
+  size?: HintSize | undefined;
+}
+export const ShortcutModeCycle: ForwardRefExoticComponent<ShortcutModeCycleProps & RefAttributes<HTMLButtonElement>>;
+
+// ---- ShortcutModeSelect (owner, 2026-12-07) ----
+export interface ShortcutModeSelectProps
+  extends Omit<ComponentPropsWithoutRef<"select">, "children" | "value" | "defaultValue" | "onChange" | "size"> {
+  value?: HintMode | undefined;
+  onChange?: ((mode: HintMode) => void) | undefined;
+  modes?: readonly HintMode[] | undefined;
+  /** Option text per mode. Plain text, because an `<option>` cannot hold elements. Missing entries fall back to the mode id. */
+  labels?: Partial<Record<HintMode, string>> | undefined;
+}
+export const ShortcutModeSelect: ForwardRefExoticComponent<ShortcutModeSelectProps & RefAttributes<HTMLSelectElement>>;
 ```
 
 The `...Props` types and the four option types (`HintContent`, `HintSize`, `HintVariant`, `HintHideBelow`) plus
-`ShortcutBarPosition` are exported as types. Everything else is private (not in the barrel).
+`ShortcutBarPosition`, `ShortcutBarLayout`, `WithShortcutPlacement` and `ShortcutModeIcons` are exported as types. Everything else is private (not in the barrel),
+including `useModeControl` (4.6a). Apps that want their own control build it on the public `useHintMode` and `HINT_MODES` (stage 7 README).
+Export count: 7 components and 15 types (5 `...Props` before plus `ShortcutModeCycleProps` and `ShortcutModeSelectProps` = 7, the 4 option types, `ShortcutBarPosition`, `ShortcutBarLayout`, `WithShortcutPlacement`, `ShortcutModeIcons`; earlier drafts said "9", which undercounted the 12 that existed before this change). The native `size` attribute of `<select>` is omitted from `ShortcutModeSelectProps` on purpose (the select has no `HintSize`; the owner asked for none).
 
 Deferred (not in 0.1, listed in 13 so they are not forgotten): `platform` prop, bar `max` / `filter` / `includeUnlabeled`,
-`position="top"`, the `placement` prop and the corner placements.
+`position="top"`, anchor-positioned corners without a wrapper, a custom popover menu for the mode (0.2). (The compact cycle button is no longer deferred: it is `ShortcutModeCycle`.)
 
 ### 3.2 New package files
 
@@ -194,9 +275,10 @@ Names are final-candidate; values come from the style the owner picks in stage 1
 | Base | `--ls-font-mono`, `--ls-font-size-sm`, `--ls-font-size-md`, `--ls-radius`, `--ls-radius-sm` |
 | Color (light and dark) | `--ls-color-surface`, `--ls-color-text`, `--ls-color-muted`, `--ls-color-border`, `--ls-color-accent`, `--ls-color-focus` |
 | Key cap | `--ls-key-bg`, `--ls-key-fg`, `--ls-key-border`, `--ls-key-height-sm`, `--ls-key-height-md`, `--ls-key-padding-x`, `--ls-key-gap`, `--ls-key-sep-color`, `--ls-key-outline-bg` |
-| Inline hint and badge | `--ls-hint-offset`, `--ls-badge-size` |
-| Bar | `--ls-bar-bg`, `--ls-bar-fg`, `--ls-bar-border`, `--ls-bar-blur`, `--ls-bar-shadow`, `--ls-bar-offset`, `--ls-bar-z`, `--ls-bar-separator` (a CSS string, value includes the quotes: `"\"·\""` in JSON) |
-| Toggle | `--ls-toggle-bg`, `--ls-toggle-active-bg`, `--ls-toggle-active-fg` |
+| Inline hint and badge | `--ls-hint-offset`, `--ls-hint-corner-offset` (how far a corner badge sits from the corner; may be negative so it overhangs, value from the owner's real-app look), `--ls-badge-size` |
+| Bar | `--ls-bar-bg`, `--ls-bar-fg`, `--ls-bar-border`, `--ls-bar-blur`, `--ls-bar-shadow`, `--ls-bar-offset`, `--ls-bar-z`, `--ls-bar-stack-gap` (space between key and label when `layout="stacked"`), `--ls-bar-separator` (a CSS string, value includes the quotes: `"\"·\""` in JSON) |
+| Toggle (also used by the cycle button and the select) | `--ls-toggle-bg` (the muted background, owner's tray), `--ls-toggle-active-bg`, `--ls-toggle-active-fg`, `--ls-toggle-gap` (4px), `--ls-toggle-padding` (4px), `--ls-toggle-border-width` (1px), `--ls-toggle-option-radius` (0, square options), `--ls-toggle-mark-size` (6px, the square mark before the selected label), `--ls-toggle-letter-spacing` (0.05em) |
+| Mode icons (cycle button) | `--ls-cycle-disabled-fg` (destructive color of the cycle icon and border while the mode is `disabled`; light `oklch(0.577 0.245 27.325)`, dark `oklch(0.704 0.191 22.216)`, owner 2026-12-07), `--ls-icon-size-sm`, `--ls-icon-size-md` (the drawn SVGs; `md` also sets the cycle button content), `--ls-icon-stroke` (stroke width of the SVGs, applied by CSS, so the app can change it) |
 
 (`--ls-hint-z` is gone: the hint is in flow, it needs no z-index.)
 
@@ -227,9 +309,11 @@ One meaning per attribute name. `data-*` is public API from 0.1.0.
 |---|---|---|---|
 | ShortcutHint | `hint` | `data-size`, `data-variant`, `data-hide-below` | `ls-hint`, `ls-hint--sm`, `ls-hint--outline`; children `ls-hint__label` (`hint-label`), `ls-keys` (`keys`), `ls-key` (`key`), `ls-keys__sep` (`separator`) |
 | ShortcutBadge | `badge` | `data-size`, `data-variant`, `data-hide-below` (plus `aria-label` / `title`, 4.3) | `ls-badge`, `ls-badge--sm`, `ls-badge--outline` |
-| WithShortcut | none (no wrapper); the hint it adds is a normal `ShortcutHint` or `ShortcutBadge` (root `data-slot` `hint` or `badge`) with the extra class `ls-with-shortcut__hint` | the added hint carries `data-hide-below` like any hint | `ls-with-shortcut__hint` only |
-| ShortcutBar | `bar` | `data-position`, `data-size`, `data-hide-below` | `ls-bar`, `ls-bar--<position>`, `ls-bar--sm`; children `ls-bar__label` (`bar-label`), `ls-bar__list` (`bar-list`), `ls-bar__item` (`bar-item`), `ls-bar__entry-label` (`bar-entry-label`) |
+| WithShortcut | `end`: none (no wrapper). Corner: wrapper `with-shortcut`. The hint it adds is a normal `ShortcutHint` or `ShortcutBadge` (root `data-slot` `hint` or `badge`) with the extra class `ls-with-shortcut__hint` | the added hint carries `data-hide-below` like any hint and `data-placement` (`end`, `top-start`, `top-end`, `bottom-start`, `bottom-end`); the corner wrapper carries `data-placement` too (the same value, so the app can style the wrapper per corner) | `ls-with-shortcut__hint`; corner wrapper `ls-with-shortcut` |
+| ShortcutBar | `bar` | `data-position` (`bottom`, `bottom-start`, `bottom-end`, `static`), `data-layout` (`inline`, `stacked`), `data-size`, `data-hide-below` | `ls-bar`, `ls-bar--<position>`, `ls-bar--stacked`, `ls-bar--sm`; children `ls-bar__label` (`bar-label`), `ls-bar__list` (`bar-list`), `ls-bar__item` (`bar-item`), `ls-bar__entry-label` (`bar-entry-label`) |
 | ShortcutModeToggle | `mode-toggle` | `data-active-mode` (the current mode of the group), `data-size` | `ls-toggle`, `ls-toggle--sm`; options `ls-toggle__option` (`mode-toggle-option`) with `data-option` (the mode this button selects) and `data-active` |
+| ShortcutModeCycle | `mode-cycle` (the `<button>` itself) | `data-active-mode` (the current mode), `data-size`; children: icon `data-slot="mode-cycle-icon"` (wrapper of the icon, `aria-hidden`), visually hidden name `data-slot="mode-cycle-label"` | `ls-cycle`, `ls-cycle--sm`; `ls-cycle__icon`, `ls-cycle__label`; built-in SVG class `ls-mode-icon` with `data-icon` (`bar`, `inline`, `disabled`); shared helper class `ls-visually-hidden` |
+| ShortcutModeSelect | `mode-select` (the `<select>` itself) | `data-active-mode` (the current mode); options carry `value` = the mode id | `ls-select` |
 
 Small screens use **only** `data-hide-below` (no `ls-*--hide-below-*` class variants): CSS selects
 `:where([data-hide-below="md"])`. `data-mode` is not used anywhere (the bar renders only in `bar` mode, so the attribute carried no information).
@@ -300,14 +384,14 @@ Private hook in `src/react/hint/use-key-parts.ts`; modeled on `usePlatform` (`sr
 Input: `keys`, `children`, options above.
 
 - Calls `useHintMode()` for `mode` and `useKeyParts(keys)` (so `usePlatform` runs unconditionally, hooks order is fixed).
-- Returns a fragment: `<>{child}{showHint && <Hint/>}</>`, where `showHint = visible !== false && mode === "inline"`. The
+- For `placement="end"` (default) returns a fragment: `<>{child}{showHint && <Hint/>}</>`, where `showHint = visible !== false && mode === "inline"`. The
   child is always the first fragment child, at a fixed position, so React keeps its identity: it does not remount when
   the hint appears or goes away, and focus and state survive a mode change.
-- In `bar` and `disabled` mode (and with `visible={false}`) the output is exactly the child: no wrapper, no hint, no added
-  attribute, no listener. This is the literal "disabled leaves no trace" of the requirements.
+- With `placement="end"`, in `bar` and `disabled` mode (and with `visible={false}`) the output is exactly the child: no wrapper, no hint, no added
+  attribute, no listener. This is the literal "disabled leaves no trace" of the requirements. **Corner placements are the documented exception** (see below): they leave one inert wrapper span.
 - The hint is a `ShortcutHint` (appearance `hint`) or `ShortcutBadge` (appearance `badge`) placed directly after the child
   in flow, with the extra class `ls-with-shortcut__hint` (`margin-inline-start: var(--ls-hint-offset); vertical-align: middle`).
-  It is not absolutely positioned and has no `pointer-events` trick. `end` is the only placement. A block-level child
+  For `end` it is not absolutely positioned and has no `pointer-events` trick. A block-level child
   (full-width button) pushes the hint to the next line; the app wraps in its own flex row if it wants them side by side
   (documented, with a one-line example).
 - `aria-keyshortcuts`: when `ariaKeyShortcuts !== false`, the hint is shown, and `children` is a single valid React
@@ -338,8 +422,33 @@ Input: `keys`, `children`, options above.
   and the real key is the app's responsibility (docs say so).
 - Hydration: server render is the default mode (`bar`), so only the child is in server HTML. After mount, a stored `inline` mode
   adds the hint in a normal re-render (same path as `useHintMode`, `use-hint-mode.ts:10-19`).
-- Corner placements (overlay on a corner, half outside) are deferred: they need a positioned wrapper or CSS anchor
-  positioning, and the wrapper would break the "no trace" rule. See 13.
+
+**Corner placements (`top-start`, `top-end`, `bottom-start`, `bottom-end`), owner request of 2026-12-07.** Everything above
+describes `placement="end"` (the default). A corner overlay needs a positioned box that is the element's own box, so it cannot
+be a loose sibling. Options evaluated (decision Q8, section 11):
+
+| Option | How | Trade-off |
+|---|---|---|
+| A (✅ decided) | `placement` is a corner: render `<span data-slot="with-shortcut" class="ls-with-shortcut" data-placement>{child}{hint}</span>`, wrapper **always present** while a corner placement is used, in every mode | Child stays at a fixed position inside a stable wrapper, so it never remounts and focus and state survive mode changes. Cost: a corner placement leaves one inert, empty-of-meaning `span` in `bar` and `disabled` mode (and when `visible={false}`), with no hint, no ARIA and no id. Documented as the one exception to "disabled leaves no trace". The wrapper is a layout box (`display: inline-block; position: relative`, zero specificity, so `wrapperClassName` or a stylesheet can change it) |
+| B | Wrapper only while the hint is shown | Rejected: the wrapper appearing and disappearing changes the child's parent, so React remounts the child; focus, input text and state are lost on every mode change. Unsafe |
+| C | No wrapper; inject `anchor-name` on the child and `position-anchor` on a sibling hint (CSS anchor positioning) | No trace when hidden, but needs style injection on the child (non-forwarding custom components fail silently), unique anchor names from `useId` (needs sanitizing), and browser support that is too recent to be the only path for a 0.1 library. Kept as a deferred idea (13) |
+| D | `display: contents` wrapper | Rejected: generates no box, so it cannot be a positioning context |
+
+- With a corner placement the output is `<span data-slot="with-shortcut" class="ls-with-shortcut {wrapperClassName}" data-placement={placement}>`
+  containing the child (cloned for `aria-keyshortcuts` and `aria-describedby` exactly as for `end`, same conditions) and, only when
+  `mode === "inline"` and `visible !== false`, the hint. The child is always the wrapper's first child.
+- The hint is always a `ShortcutBadge` (single key, `role="img"`, full combination in `aria-label`); `appearance` and `content` are
+  ignored for corners (no warning; the corner look is defined as the badge). It carries `data-placement`, the id for
+  `aria-describedby`, and the class `ls-with-shortcut__hint`. It is `position: absolute` at the chosen corner with logical insets
+  (`inset-block-start` / `inset-block-end`, `inset-inline-start` / `inset-inline-end` set to `var(--ls-hint-corner-offset)`),
+  `pointer-events: none` (never blocks clicks on the element), and `hideBelow` still hides it with `display: none` (the wrapper
+  stays).
+- Changing `placement` between `end` and a corner while mounted changes the tree shape, so the child remounts once. `placement`
+  is expected to be static per call site; documented. Moving between two corners does not remount.
+- The wrapper takes no rest props and no ref (only `wrapperClassName`), so the "forward props" ask stays out of it. If a design
+  needs the wrapper as a different element or with attributes, that is a later addition (13).
+- Clipping: an ancestor with `overflow: hidden` clips an overhanging badge (no collision handling, no portal). Documented limit.
+- `appearance` for `end` is unchanged (`hint` or `badge`).
 
 ### 4.5 `ShortcutBar`
 
@@ -362,18 +471,52 @@ Two components (private split, modeled on how `useHintMode` hydrates in an effec
   the caller passes `label` (text) and no `aria-labelledby`, the label span gets an id (`useId`) and the group
   `aria-labelledby`. No `aria-live` (it changes on every scope change and would be noisy).
 - Keys: `entry.id` is the list key.
-- `position="bottom"`: `position: fixed`, centered with logical insets, offset `--ls-bar-offset`.
-  `position="static"`: normal flow, for embedding and for the comparison and demo pages. A fixed bar is not portaled: an
-  ancestor with `transform` or `filter` changes where it anchors (documented limitation).
+- `position` (default `"bottom"`), all placement in `bar.css` as plain CSS keyed by `data-position`, every selector inside `:where()`
+  (specificity 0):
+  - `bottom`: `position: fixed`, centered (`inset-inline-start: 50%` with a translate, or `inset-inline: 0; margin-inline: auto; inline-size: fit-content`), `inset-block-end: var(--ls-bar-offset)`, `z-index: var(--ls-bar-z)`.
+  - `bottom-start`: `position: fixed`, `inset-block-end: var(--ls-bar-offset)`, `inset-inline-start: var(--ls-bar-offset)` (left in LTR, right in RTL).
+  - `bottom-end`: same with `inset-inline-end` (right in LTR).
+  - `static`: **no positioning rule at all** (no `position`, no inset, no z-index): normal flow, for embedding and for the comparison
+    and demo pages.
+  - Because of the zero specificity, users override or drop the placement with their own `className` (a Tailwind utility, a
+    plain rule) or with the `--ls-bar-offset` / `--ls-bar-z` variables, with no `!important`. Choosing `static` and placing the bar
+    with their own CSS is the supported way to any other position (top, a sidebar, a custom container).
+  A fixed bar is not portaled: an ancestor with `transform` or `filter` changes where it anchors (documented limitation).
+- `layout` (Q9, default `"inline"`) is emitted as `data-layout` and `ls-bar--stacked`. `inline`: label and keys side by side in each
+  item. `stacked`: each `bar-item` is a column (`flex-direction: column; align-items: center; gap: var(--ls-bar-stack-gap)`), key cap on top and
+  `bar-entry-label` below (the DOM order stays label then keys; the visual order uses `order`, which is fine because items are not
+  focusable). The `·` separator between entries stays and is centered on the item. All CSS, no extra DOM nodes.
 - Several providers: each bar reads its own registry through `useShortcutRegistry()`.
+
+### 4.6a Shared hook `useModeControl` (private)
+
+`src/react/mode/use-mode-control.ts`, its option and result types in `src/react/mode/types/` (one file each). Not exported from the barrel.
+
+- Input: `{ value?: HintMode, onChange?: (mode: HintMode) => void, modes?: readonly HintMode[] }`. `useHintMode()` is called **unconditionally** (fixed hook order, the controlled case just ignores its mode).
+- `modes` resolved once per call: default `HINT_MODES`; unknown ids dropped with `isHintMode`; duplicates dropped, first one kept. Empty result: the components render `null`.
+- Current mode: `value` when given (even if it is not in `modes`), otherwise the store mode.
+- Output: `{ mode: HintMode, modes: readonly HintMode[], select(next: HintMode): void, next(): void }`.
+  - `select(m)`: uncontrolled calls the store `setMode(m)`; controlled does not touch the store. In both cases `onChange(m)` is called when provided (same rule as the toggle, 4.6).
+  - `next()`: `modes[(index of mode + 1) % modes.length]`; if `mode` is not in `modes`, the first of `modes`; then `select(...)`. With a single mode it selects that same mode (no error).
+- No effects, timers or listeners: nothing to clean on unmount. Closest analog: `useHintMode` result shape (`use-hint-mode-result.ts:4`).
+- Why one hook: the controlled rule, the `modes` filter and the "next" order exist in exactly one place, so the three controls cannot drift.
+- In 0.1 the hook is private. The public way to build another control is `useHintMode` plus `HINT_MODES` (README, stage 7).
 
 ### 4.6 `ShortcutModeToggle`
 
+- Built on `useModeControl` (4.6a).
 - Closest analog: `useHintMode` result shape (`use-hint-mode-result.ts:4`).
 - Renders `<div data-slot="mode-toggle" role="group" data-active-mode={current} class="ls-toggle">` with one
   `<button type="button" data-slot="mode-toggle-option" data-option={m} data-active aria-pressed={active}>` per offered
   mode. Group accessible name comes from the caller's `aria-label` / `aria-labelledby` (no default text).
-- Uncontrolled (no `value`): `[mode, setMode] = useHintMode()`; clicking calls `setMode(m)`. Controlled: `value` wins and
+- **Target look (owner, 2026-12-07): the segmented control.** A neutral bordered container (`--ls-toggle-bg`, `--ls-color-border`, `--ls-radius`)
+  holding the options side by side; the active option is filled with the accent (`--ls-toggle-active-bg` / `--ls-toggle-active-fg`),
+  the others are transparent with `--ls-color-muted` text. The markup above (a group of buttons) already fits it; only `toggle.css` carries the look.
+  The compact cycle button is now `ShortcutModeCycle` (4.6b). **Owner look rules of 2026-12-07 (real toggle), added to the target look:** tray background is the muted background (`--ls-toggle-bg`),
+  `gap: var(--ls-toggle-gap)` (4px), `border: var(--ls-toggle-border-width) solid var(--ls-color-border)` (1px), `padding: var(--ls-toggle-padding)` (4px), **square options**
+  (`border-radius: var(--ls-toggle-option-radius)`, 0), `letter-spacing: var(--ls-toggle-letter-spacing)` (0.05em), and the **selected option has a 6px square mark before its label**
+  (`::before`, `inline-size` and `block-size` from `--ls-toggle-mark-size`, `background: currentColor`, in `toggle.css`, so it adds no DOM node). The mark stays on the selected option (it is not replaced by the fill).
+- Uncontrolled (no `value`): clicking calls `select(m)` of `useModeControl` (store `setMode(m)`). Controlled: `value` wins and
   `onChange(m)` is called; the store is not touched. In both cases `onChange` is also called when provided.
 - `modes` filters and orders the options; an empty array renders nothing. Unknown ids are dropped (`isHintMode`).
 - Keyboard: every button is a tab stop (native buttons, no roving tabindex in 0.1); Enter and Space work natively. Visible
@@ -384,19 +527,49 @@ Two components (private split, modeled on how `useHintMode` hydrates in an effec
 - Labels are the caller's `ReactNode`s through the `labels` prop (Q6: no built-in text). Fallback is the mode id string, which is an identifier, not prose.
 - Hydration: `aria-pressed` starts from the default mode, then follows the stored mode after mount.
 
+### 4.6b `ShortcutModeCycle`
+
+- Built on `useModeControl` (4.6a). Renders one `<button type="button" data-slot="mode-cycle" data-active-mode={mode} data-size class="ls-cycle ...">`; `type` is fixed to `"button"` (omitted from the props). Rest props go on the button; `className` appended; `ref` is the button (`forwardRef`).
+- Each click calls `next()`: order is the `modes` order, default `bar -> inline -> disabled -> bar`. Controlled: `value` wins, `onChange(next)` is the only effect; uncontrolled also writes the store (4.6a).
+- Content: `<span data-slot="mode-cycle-icon" class="ls-cycle__icon" aria-hidden="true">{icon}</span>` where `icon = icons?.[mode] ?? <ModeIcon mode={mode} />`, then
+  `<span data-slot="mode-cycle-label" class="ls-cycle__label ls-visually-hidden" aria-live="polite" aria-atomic="true">{labels?.[mode] ?? mode}</span>`. The button shows the **current** mode's icon.
+- Accessible name: the visually hidden label text, which comes from `labels[mode]` (app text, Q6) and falls back to the mode id. A caller `aria-label` or `aria-labelledby` wins (it is in the rest props and set on the button). The name changes with the mode, and the label span is the `aria-live` region so the new name is announced after a click while focus stays on the button. Support for live regions inside a button varies between screen readers, so this is settled in the stage 6 / 7 NVDA and VoiceOver pass, not assumed. The button has no `aria-pressed` (it is an action, not a two-state toggle).
+- `icons` replaces the icon of the listed modes only (a `ReactNode`, usually an SVG); the wrapper is always `aria-hidden`, so a custom icon is never read.
+- Empty `modes`: renders `null`. A single mode: the button renders and a click re-selects that mode.
+- Renders in all three modes including `disabled` (Q7 option (a), owner 2026-12-07); never hidden below a breakpoint; reads no registry data beyond the hint mode.
+- Hydration: the first render shows the default mode's icon and name, then the stored mode after mount (same as the toggle).
+
+### 4.6c Default mode icons (drawn by us)
+
+- Three inline SVGs, hand-drawn on a 16 by 16 grid with simple strokes: `bar` = a keyboard (rounded rectangle with two rows of key dots and a space bar line), `inline` = an eye (almond outline plus a pupil circle), `disabled` = the keyboard with one diagonal stroke across it. **Not copied or traced from lucide or any icon set**; the shapes are plain geometry written for this library.
+- Shape data is a constant (path strings, one entry per mode, plus the shared `viewBox`) in `src/react/mode/icons/constants/icon-shapes.ts`; its type in `src/react/mode/icons/types/icon-shape.ts`. `src/react/mode/icons/mode-icon.tsx` is the only logic file: `ModeIcon({ mode })` returns `<svg class="ls-mode-icon" data-icon={mode} viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">` with the paths. Stroke width, size and rounding come from CSS (`--ls-icon-stroke`, `--ls-icon-size-*`, `stroke-linecap: round`), so they follow the theme and the `size` prop; color is `currentColor`.
+- Private (not exported). Apps override through `icons`.
+
+### 4.6d `ShortcutModeSelect`
+
+- Built on `useModeControl` (4.6a). Renders a native controlled `<select data-slot="mode-select" data-active-mode={mode} class="ls-select" value={mode}>` with one `<option value={m}>` per mode in `modes`, text `labels[m] ?? m` (the mode id is an identifier, not prose, Q6). Rest props of a select go on the element (`className` appended, `ref` is the select).
+- `onChange` of the native element is handled internally: the event value is checked with `isHintMode` and then `select(value)` runs; the public `onChange` receives the `HintMode`, not the event. Controlled: `value` wins; uncontrolled writes the store.
+- Group name: the caller's `aria-label`, `aria-labelledby` or an associated `<label>`; no default text. Keyboard and screen reader behavior are native. The `<option>` text is plain (the `labels` type is `string`, 3.1).
+- If `value` is a mode that is not in `modes`, the browser shows the first option while `data-active-mode` still reports `value`; documented, not corrected.
+- Renders in all modes including `disabled` (Q7 option (a)). Empty `modes`: renders `null`.
+- Hydration: starts with the default mode selected, then the stored mode after mount.
+- A custom popover menu (a styled dropdown instead of the native select) is deferred to 0.2; the `createPopup` of the UI SDK is a reference only (not a dependency).
+
 ### 4.7 Shared helper
 
 `src/react/shared/join-class-names.ts`: `joinClassNames(...parts: (string | false | null | undefined)[]): string`.
-Pure, no dependency (no `clsx`). Only used for the `ls-*` plus user `className` join.
+Pure, no dependency (no `clsx`). Only used for the `ls-*` plus user `className` join. The visually hidden rule (`ls-visually-hidden`, in `toggle.css`) is plain CSS, not a helper.
 
 ### 4.8 Styling rules (`src/styles/*.css`)
 
 - Hand-written, one file per component (`hint.css`, `badge.css`, `with-shortcut.css`, `bar.css`, `toggle.css`) plus
-  `base.css` (nothing but `:where(.ls-*) { box-sizing: border-box }`). `buildStyles()` takes an explicit ordered list
+  `base.css` (nothing but `:where(.ls-*) { box-sizing: border-box }`). `with-shortcut.css` also holds the corner rules:
+  `:where(.ls-with-shortcut) { position: relative; display: inline-block }`, four selectors `:where(.ls-with-shortcut__hint[data-placement="top-start"])` and the other three corners, each with `position: absolute`, logical insets from `--ls-hint-corner-offset`, `pointer-events: none`.
+  `bar.css` holds the `data-position` and `data-layout` rules (4.5). `buildStyles()` takes an explicit ordered list
   (`STYLE_FILES` in `scripts/constants/style-files.ts`: `base`, `hint`, `badge`, `with-shortcut`, `bar`, `toggle`) and
   concatenates exactly those into `dist/styles.css`. It never reads the directory (alphabetical order would put `badge`
   before `hint`) and it does not skip missing files: each stage appends its file to the list in the same commit that adds the
-  file (stage 3: `base`, `hint`; stage 4: `badge`, `with-shortcut`; stage 5: `bar`; stage 6: `toggle`). A listed file that does
+  file (stage 3: `base`, `hint`; stage 4: `badge`, `with-shortcut`; stage 5: `bar`; stage 6a: `toggle`; stage 6b extends that file, no new entry). A listed file that does
   not exist throws, so a typo fails the build.
 - Every selector is wrapped in `:where(...)` so specificity is 0 and any user rule, Tailwind utility or later
   stylesheet wins without `!important`. No `@layer` (an unlayered user rule already wins, and layers add browser-support
@@ -410,7 +583,15 @@ Pure, no dependency (no `clsx`). Only used for the `ls-*` plus user `className` 
 - `@media (forced-colors: active)`: use system colors (`CanvasText`, `Canvas`, `ButtonBorder`) and keep borders.
   `@media (prefers-contrast: more)`: raise border and text to full strength through the variables.
   `@media (prefers-reduced-motion: no-preference)` is the only place a transition may be defined (0.1 defines none).
-- Focus ring for the toggle options: `:focus-visible { outline: 2px solid var(--ls-color-focus); outline-offset: 2px }`.
+- Focus ring for the toggle options, the cycle button and the select: `:focus-visible { outline: 2px solid var(--ls-color-focus); outline-offset: 2px }`.
+- `toggle.css` holds all three mode controls (created in stage 6a with the toggle rules, extended in stage 6b with the cycle, select, icon and visually hidden rules), every selector in `:where()`:
+  - `.ls-toggle`: tray with `background: var(--ls-toggle-bg)`, `gap: var(--ls-toggle-gap)`, `padding: var(--ls-toggle-padding)`, `border: var(--ls-toggle-border-width) solid var(--ls-color-border)`, `border-radius: var(--ls-radius)`.
+  - `.ls-toggle__option`: `border-radius: var(--ls-toggle-option-radius)` (square), `letter-spacing: var(--ls-toggle-letter-spacing)`, muted text, transparent background. `[data-active]` fills with `--ls-toggle-active-bg` / `--ls-toggle-active-fg` and shows `::before { content: ""; inline-size: var(--ls-toggle-mark-size); block-size: var(--ls-toggle-mark-size); background: currentColor; margin-inline-end: ... }` (the 6px mark).
+  - `.ls-cycle`: `[data-active-mode="disabled"]` sets `color` and `border-color` to `var(--ls-cycle-disabled-fg)` (owner 2026-12-07; the struck-through icon and the label keep color from being the only signal); other modes keep the normal colors. Base: a square button with the same tray look (`--ls-toggle-bg`, border, padding, `letter-spacing` unused), icon sized by `--ls-icon-size-md` (`--ls-icon-size-sm` for `.ls-cycle--sm`), no mark.
+  - `.ls-mode-icon`: `inline-size` and `block-size` from `--ls-icon-size-*`, `stroke-width: var(--ls-icon-stroke)`, `stroke-linecap: round`, `stroke-linejoin: round`.
+  - `.ls-select`: `font-family: var(--ls-font-mono)`, `background: var(--ls-toggle-bg)`, `color: var(--ls-color-text)`, same border and padding variables, `border-radius: var(--ls-toggle-option-radius)`, `letter-spacing: var(--ls-toggle-letter-spacing)`; the native arrow is left alone.
+  - `.ls-visually-hidden`: the standard clip pattern (`position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap`), never `display: none`, so the name stays in the accessibility tree.
+  - `forced-colors`: borders and the active option use system colors; the mark keeps `currentColor` so it stays visible.
 
 ### 4.9 Tokens and build
 
@@ -451,7 +632,7 @@ Pure, no dependency (no `clsx`). Only used for the `ls-*` plus user `className` 
 
 | File | Change | Why / paths checked |
 |---|---|---|
-| `src/react/index.ts` | Add 5 component exports and 6 type exports | Only barrel touched. `tests/dist/shared-core.test.ts` and CI import `dist/react/index.*`; the new exports are additive |
+| `src/react/index.ts` | Add 7 component exports and 15 type exports (3.1; `useModeControl`, `ModeIcon` and the icon shapes stay private) | Only barrel touched; stage 6a adds the toggle, 6b the cycle, the select and `ShortcutModeIcons`. `tests/dist/shared-core.test.ts` and CI import `dist/react/index.*`; the new exports are additive |
 | `package.json` | `exports` (+2 CSS, plain strings), `scripts` (`build:css`, `build`, and `check:package` with the CSS exclusion if needed, see below), `devDependencies` (+`style-dictionary`) | `files` already ships all of `dist`. `sideEffects: ["**/*.css"]` is correct as is, bundlers keep the CSS imports |
 | `check:package` (in `package.json`) | Starts as is. If `attw --pack . --profile node16` flags the two `.css` subpaths (it expects JS or types), the fallback is decided in stage 2: add `--exclude-entrypoints ./theme.css ./styles.css`. publint is expected to pass | Packaging proof, spec 12 |
 | `tsconfig.test.json` | `include` + `scripts` | Typecheck the scripts |
@@ -478,12 +659,22 @@ src/react/shared/join-class-names.ts
 src/react/hint/
   shortcut-hint.tsx, shortcut-badge.tsx, with-shortcut.tsx, use-key-parts.ts
   types/ hint-content.ts hint-size.ts hint-variant.ts hint-hide-below.ts
-         shortcut-hint-props.ts shortcut-badge-props.ts with-shortcut-props.ts key-parts.ts
+         shortcut-hint-props.ts shortcut-badge-props.ts with-shortcut-props.ts with-shortcut-placement.ts key-parts.ts
   constants/ hint-defaults.ts
 src/react/bar/
-  shortcut-bar.tsx, shortcut-bar-content.tsx, shortcut-mode-toggle.tsx, select-bar-entries.ts
-  types/ shortcut-bar-props.ts shortcut-bar-position.ts shortcut-mode-toggle-props.ts select-bar-options.ts
+  shortcut-bar.tsx, shortcut-bar-content.tsx, select-bar-entries.ts
+  types/ shortcut-bar-props.ts shortcut-bar-position.ts shortcut-bar-layout.ts select-bar-options.ts
   constants/ bar-defaults.ts
+src/react/mode/                     (stages 6a and 6b; the three mode controls moved here from bar/)
+  use-mode-control.ts               (6a, private shared hook, 4.6a)
+  shortcut-mode-toggle.tsx (6a), shortcut-mode-cycle.tsx, shortcut-mode-select.tsx (6b)
+  types/ 6a: shortcut-mode-toggle-props.ts use-mode-control-options.ts use-mode-control-result.ts
+         6b: shortcut-mode-cycle-props.ts shortcut-mode-select-props.ts shortcut-mode-icons.ts
+  constants/ mode-control-defaults.ts      (default cycle order is HINT_MODES, size default)
+  icons/                            (6b)
+    mode-icon.tsx                   (function component, only logic file here)
+    types/ icon-shape.ts
+    constants/ icon-shapes.ts       (path data for bar, inline, disabled)
 tests/helpers/oklch.ts              (stage 2, oklch to sRGB and contrast ratio)
 ```
 
@@ -491,12 +682,12 @@ tests/helpers/oklch.ts              (stage 2, oklch to sRGB and contrast ratio)
 
 - Three hint modes: `bar` (the bar shows, `WithShortcut` is just the child), `inline` (`WithShortcut` adds a hint after the
   child, the bar renders `null`), `disabled` (neither renders anything; the toggle still shows; standalone hints and badges still
-  render because the app placed them: Q7 option (a), decided).
+  render because the app placed them: Q7 option (a), decided; the cycle button and the select follow the same rule as the toggle).
 - Empty states: bar with no matching entries renders `null`; hint with `content="label-and-keys"` and no label renders keys only;
-  toggle with no `modes` renders nothing.
-- `disabled` mode leaves in the DOM: from `WithShortcut`, nothing but the user's own element, untouched (no wrapper, no
-  attribute); from the bar, nothing. The toggle, and standalone hints and badges, remain (Q7 option (a), decided).
-- Look: values from the style picked in stage 1. Reference for the default (from requirements): warm cream light surface
+  toggle, cycle and select with no `modes` render nothing.
+- `disabled` mode leaves in the DOM: from `WithShortcut` with `placement="end"`, nothing but the user's own element, untouched (no wrapper, no
+  attribute); with a corner placement, one inert `<span data-slot="with-shortcut">` around the element (Q8, option A; no hint, no ARIA, no id); from the bar, nothing. The toggle, and standalone hints and badges, remain (Q7 option (a), decided), and so do the cycle button and the select.
+- Look: **variant A (industrial) is the chosen style (owner, 2026-12-07)**; values come from `design/style-comparison/variants/a-industrial.css`. Mode-control look rules from the owner's real toggle (muted tray, 4px gap, 1px border, 4px padding, square options, 6px square mark before the selected label, 0.05em letter-spacing) are in 4.6 and 4.8, and feed `tokens.json` in stage 2 and `toggle.css` in stage 6. Reference for the default (from requirements): warm cream light surface
   (about `oklch(95% 0.024 83)`), near-black text, coral accent (about `oklch(0.68 0.18 35)`), radius 0.625rem, key cap 11px
   mono semibold 20px high (12px and 24px for `md`), 6px padding, bordered, muted background; bar = bottom-center pill with
   blur, 1px border, soft shadow, muted uppercase label with a divider, entries separated by a middle dot; badge 16px square.
@@ -514,9 +705,18 @@ tests/helpers/oklch.ts              (stage 2, oklch to sRGB and contrast ratio)
   `aria-label` makes the description read as the full combination. Risk: a screen reader may announce the shortcut twice
   (`aria-keyshortcuts` and the description). Not decided in the code: the NVDA and VoiceOver manual check in stage 4 settles
   whether to keep both or only one (see tasks, stage 4).
+- Corner badge: it is the same badge (`role="img"`, `aria-label` with the full combination), absolutely positioned, `pointer-events: none`,
+  and described by id from the child exactly as for `end`. It overlaps the element's corner, so it must not cover the element's own
+  text or focus ring: the offset is a variable and the manual check looks at it at 200% zoom. The wrapper is not focusable and has no role.
+  Because the badge is a visual overlay on a focusable element, its contrast pair is the same as the badge key cap (already listed).
+- Bar `layout="stacked"` changes visual order only (key above label) while the DOM keeps label then keys; items are not focusable, so there is no
+  focus-order mismatch.
 - Badge (Q5): `role="img"` with `aria-label` holding the full combination ("Ctrl + K") and the same `title`; the visible square shows only the main key. A caller `aria-label` wins.
 - Bar: `role="group"` with a name when the app provides one; list semantics inside; not focusable, not live.
 - Toggle: native buttons with `aria-pressed`, visible `:focus-visible` ring, keyboard-only use through Tab, Enter, Space.
+- Cycle button: a native `<button>`, keyboard through Tab, Enter, Space. Its accessible name is the app-provided label of the current mode (hidden text, falls back to the mode id), a caller `aria-label` wins. The name change is announced through an `aria-live="polite"` region inside the button; real support is checked in the NVDA and VoiceOver pass (stage 7). The icon wrapper is `aria-hidden` and the SVG has `focusable="false"`, so neither the built-in nor an overriding icon is read. No `aria-pressed`. Icon contrast: `currentColor` on `--ls-toggle-bg` is covered by the same pair as the toggle text, and the icon is a non-text graphic (3:1).
+- Select: native `<select>`; the name must come from the app (`aria-label`, `aria-labelledby` or `<label>`), the library adds none. Keyboard (arrows, typeahead, Space, Enter) and the screen reader list are native, and the native control follows `color-scheme`.
+- Contrast pairs added for the stage 2 test: `--ls-toggle-active-fg` on `--ls-toggle-active-bg` (already listed), muted text on `--ls-toggle-bg` (toggle options, text 4.5:1), `--ls-color-text` on `--ls-toggle-bg` (select text, 4.5:1), `--ls-color-border` on `--ls-color-surface` for the tray border (non-text, 3:1 or documented as decorative).
 - Contrast pairs (the list the test in stage 2 covers, each in **both schemes** (light values and the dark values from `$extensions`, which the three dark selectors print), read from `tokens.json`):
 
   | Pair | Kind | Min |
@@ -527,10 +727,11 @@ tests/helpers/oklch.ts              (stage 2, oklch to sRGB and contrast ratio)
   | `--ls-color-muted` on `--ls-bar-bg` (bar label and entry labels) | text | 4.5:1 |
   | `--ls-toggle-active-fg` on `--ls-toggle-active-bg` | text | 4.5:1 |
   | `--ls-color-focus` on `--ls-color-surface` | non-text | 3:1 |
+  | `--ls-cycle-disabled-fg` on `--ls-toggle-bg` (cycle icon and border, graphic) | non-text | 3:1, both schemes; if it fails, report the ratio to the owner instead of changing the owner's value |
   | `--ls-key-border` on `--ls-color-surface` and `--ls-bar-border` on `--ls-color-surface` | non-text | 3:1 (or documented as decorative if the owner's pick has a border below it, since the key text carries the meaning) |
 
   The risky pair is `--ls-toggle-active-fg` on the coral accent (about `oklch(0.68 0.18 35)`): white on it is near 3:1, so
-  the active foreground must be dark or the accent darker; stage 2 fixes the value, not stage 7. The bar background is
+  the active foreground is **dark (owner decision, 2026-12-07: the active toggle text stays dark on coral, contrast first)**; stage 2 fixes the value, not stage 7. The bar background is
   translucent (blur): `tests/helpers/oklch.ts` provides `compositeOver(fg, alpha, bg)` and the test composites `--ls-bar-bg`
   over `--ls-color-surface` (the worst case is the page surface; a busy backdrop under the blur is not testable and is
   documented as a limit). The coral accent is used for borders, the focus ring and the active toggle background (non-text, 3:1), not for small
@@ -546,9 +747,11 @@ tests/helpers/oklch.ts              (stage 2, oklch to sRGB and contrast ratio)
 | Piece | Server and hydration render | After mount |
 |---|---|---|
 | `ShortcutHint`, `ShortcutBadge` | Keys formatted for `"other"` (`Ctrl+K`); `aria-keyshortcuts` (when injected) is `Control+K` | `⌘K` on Mac through `usePlatform`'s external-store update; `aria-keyshortcuts` becomes `Meta+K` at the same time as the visible hint |
-| `WithShortcut` | Only the child (default mode `bar`) | Hint appears after the child if the stored mode is `inline`. This shifts the neighbours of the child (layout shift), inherent to the hydration-safe design: the README (stage 7) documents it and the option of an app-level default mode so the first render already matches the user's usual mode |
+| `WithShortcut` | `end`: only the child (default mode `bar`). Corner: the wrapper span and the child, no badge (the wrapper is stable, so hydration matches) | Hint appears after the child if the stored mode is `inline`. This shifts the neighbours of the child (layout shift), inherent to the hydration-safe design: the README (stage 7) documents it and the option of an app-level default mode so the first render already matches the user's usual mode |
 | `ShortcutBar` | `null` (default mode `bar`, but `useShortcuts` is empty on the server, so also empty selection: `null`) | Appears after effects register shortcuts; stored mode applied by `hydrate()` |
 | `ShortcutModeToggle` | Options with the default mode active | Follows stored mode |
+| `ShortcutModeCycle` | Button with the default mode's icon and label | Icon and name follow the stored mode |
+| `ShortcutModeSelect` | Select with the default mode selected | Follows stored mode |
 | `theme.css` / `styles.css` | Static files, no JS | Light by default; dark through `.dark`, `data-ls-color-scheme="dark"`, or `="auto"` plus the OS preference |
 
 Nothing reads `window`, `document`, `navigator`, `matchMedia` or storage during render: small-screen behavior and dark mode are CSS
@@ -575,10 +778,28 @@ with the same helpers as `state-hooks-hydration.test.tsx`).
 | Mode changes while the wrapped element has focus or state | Child is the first fragment child at a fixed position: not remounted | 4.4 |
 | Block or full-width child | Hint wraps below it; the app puts both in a flex row if needed (documented) | 4.4 |
 | `prop` flips (`keys`, `appearance`) between renders | Hooks run unconditionally, order is fixed | 4.1, 4.4 |
-| Hint in a clipped parent | In-flow, so it is clipped only if the parent clips its own content; no absolute positioning, no corner overlay | 4.4 |
+| Hint in a clipped parent | `end`: in flow, clipped only if the parent clips its own content. Corner: an ancestor with `overflow: hidden` clips an overhanging badge (documented; set `--ls-hint-corner-offset` to 0 or clear the overflow) | 4.4 |
+| Corner placement in `bar` / `disabled` / `visible={false}` | One inert wrapper span stays (no hint, no ARIA, no id); the child keeps its node | 4.4 (Q8 A) |
+| `placement` flips between `end` and a corner while mounted | Tree shape changes, child remounts once (documented: keep `placement` static); corner to corner does not remount | 4.4 |
+| Corner placement with `appearance="hint"` or `content` | Ignored: corners always render the badge | 4.4 |
+| Corner badge over a clickable element | `pointer-events: none`, clicks reach the element | 4.4, 4.8 |
+| Corner wrapper inside a flex or grid row, or a block child | The wrapper is `inline-block`; the app changes it with `wrapperClassName` (zero-specificity rule) | 4.4, 4.8 |
+| RTL with corners | `start` and `end` are logical, so `bottom-end` is bottom-left | 4.8 |
+| Bar `bottom-start` / `bottom-end` in RTL | Logical insets flip | 4.5 |
+| Bar `position="static"` | No positioning rule applied at all | 4.5 |
+| User wants another bar position | Use `static` plus own CSS, or override with their className or `--ls-bar-*` | 4.5 |
+| Bar `layout="stacked"` with entries without space | Items wrap per the list's flex-wrap; stacked items are columns | 4.5 |
 | RTL | Logical margins flip (`margin-inline-start`) | 4.8 |
 | Toggle controlled and uncontrolled together | `value` wins; the store is not touched | 4.6 |
-| Toggle `modes=[]` | Renders nothing | 4.6 |
+| Toggle, cycle or select with `modes=[]` | Renders nothing | 4.6, 4.6a |
+| Cycle: current mode (controlled `value`) not in `modes` | Next is the first of `modes` | 4.6a |
+| Cycle with one mode | Renders; click re-selects the same mode | 4.6a, 4.6b |
+| Cycle: `icons` gives a node for one mode only | The others keep the drawn defaults; wrapper stays `aria-hidden` | 4.6b |
+| Cycle: `labels` missing a mode | Name falls back to the mode id | 4.6b |
+| Cycle clicked fast several times | Each click reads the current mode and moves one step; controlled use gets one `onChange` per click | 4.6a |
+| Select: `value` not in `modes` | Browser shows the first option; `data-active-mode` shows `value` | 4.6d |
+| Select: native event value is not a mode | Ignored (`isHintMode`), no `onChange` call | 4.6d |
+| Any of the three controls in `disabled` mode | Still rendered | 4.6, 4.6b, 4.6d (Q7) |
 | Several providers | Each component reads its own registry through `useShortcutRegistry()` | 4.5 |
 | Unmount while mode changes | No effects or timers in the components, nothing to clean | 4.2 to 4.6 |
 | Key repeat | Not related (hints never handle keys) | none |
@@ -597,10 +818,10 @@ must keep passing; no existing test is edited.
 | 1 | None (static page). `bun run lint` and `format:check` stay green with the `design/` handling. Manual check by the owner |
 | 2 | All new tests must pass under a plain `bun test` on a clean checkout (CI runs `bun test` before `bun run build`, `ci.yml:30-32`): tests in `tests/tokens/` and `tests/styles/` call `buildTheme()` and `buildStyles()` in process and never read `dist/`; every new `tests/dist/*` file skips itself with a message when its `dist/` file is missing (same `existsSync` pattern as `tests/dist/shared-core.test.ts`), and the pack check also skips when the packer is missing. `tests/tokens/build-theme.test.ts` (no DOM): expected `--ls-*` names with the leading `--`, `oklch(` values unchanged (string-exact, `95%` form), the quoted `--ls-bar-separator` line, the three dark selector forms (`.dark`, `[data-ls-color-scheme="dark"]`, `[data-ls-color-scheme="auto"]` inside the `prefers-color-scheme: dark` media query) with identical dark declarations, the `[data-ls-color-scheme="light"]` block, block order, **no bare `@media (prefers-color-scheme)` block and no `:root:not` rule** (the media query appears only wrapping the `auto` selector), `color-scheme` in each block, the header comment, no unresolved `{...}` reference in the output; `tests/styles/contrast.test.ts` with `tests/helpers/oklch.ts` (oklch to sRGB, alpha compositing, contrast ratio; the pair list of section 7, both schemes, from `tokens.json`); `tests/dist/theme-css.test.ts` (reads built file; skips without `dist/`; runs for real under `bun run test:dist`) and the pack check that `theme.css` is in the pack output; the SD5 build logs no warning. Also confirm in this stage that `bun scripts/build-tokens.ts` works and that `check:package` passes (with the attw exclusion if needed) |
 | 3 | `tests/react/hint/shortcut-hint.test.tsx` (DOM): nested `kbd` structure, `Ctrl+K` / `⌘K` with a platform stub (`tests/helpers/stub-platform.ts`), `label-and-keys`, no label, size/variant `data-*` and classes, `data-hide-below`, className and rest props, ref, invalid keys throw, renders in `disabled` mode; `shortcut-hint-ssr.test.tsx` (`renderToString`, no DOM, `Ctrl` on the server, hydration without mismatch); `tests/styles/styles-css.test.ts` (in process: calls `buildTheme()` and `buildStyles()`, not `dist/`): every selector is `:where`-wrapped, every `var(--ls-*)` used exists in the `buildTheme()` output; `buildStyles` concatenation follows `STYLE_FILES` order (stage 3: `base` then `hint`) and throws on a listed missing file; styles.css pack check (skips without `dist/` or the packer) |
-| 4 | `tests/react/hint/shortcut-badge.test.tsx` (main key only, long key name, same hooks; `aria-label` and `title` hold the full combination, `Ctrl + K` with the platform stub and `⌘ + K` on Mac, a caller `aria-label` wins, `role="img"`; renders in `disabled`); `tests/react/hint/with-shortcut.test.tsx`: output is exactly the child in `bar` and `disabled` (innerHTML equal to a render of the bare child, no wrapper), hint as the following sibling only in `inline`, `visible={false}`, child not remounted on mode change (same DOM node, input value and focus kept), `aria-keyshortcuts` injection and non-overwrite, `aria-describedby` injection (points at the hint's id, which exists in the DOM; merge with an existing value appends and keeps the old ids; no duplicate id; caller-provided `ariaKeyShortcuts={false}` skips it; absent in `bar`, `disabled` and `visible={false}` with no id left in the DOM), stable `useId` id between `renderToString` and hydration (same id on server and client, no mismatch warning), non-element child, non-forwarding custom child (hint present and not `aria-hidden`), badge appearance, hook order stable when props flip; SSR/hydration with a stored `inline` mode |
-| 5 | `tests/react/bar/select-bar-entries.test.ts` (no DOM); `shortcut-bar.test.tsx`: renders only in `bar` mode, labeled entries, `scopes`, updates when a scope is pushed or a shortcut unregisters (live registry), empty state `null`, no subscription in `inline`, `aria-labelledby`, two providers; SSR test |
-| 6 | `shortcut-mode-toggle.test.tsx`: uncontrolled writes the store and persists through the storage adapter, controlled, `modes`, `labels` fallback, `aria-pressed`, `data-active-mode` and `data-option`, keyboard activation (Enter, Space), stays rendered in `disabled`; SSR test |
-| 7 | `tests/dist/` checks: `exports` resolves both CSS files and the react entry exports the 5 components; end-to-end test with `ShortcutProvider`, `useShortcut`, `WithShortcut`, `ShortcutBar` and the toggle together in the three modes; bundle size record |
+| 4 | `tests/react/hint/shortcut-badge.test.tsx` (main key only, long key name, same hooks; `aria-label` and `title` hold the full combination, `Ctrl + K` with the platform stub and `⌘ + K` on Mac, a caller `aria-label` wins, `role="img"`; renders in `disabled`); `tests/react/hint/with-shortcut.test.tsx`: output is exactly the child in `bar` and `disabled` (innerHTML equal to a render of the bare child, no wrapper), hint as the following sibling only in `inline`, `visible={false}`, **corner placements** (`top-start`, `top-end`, `bottom-start`, `bottom-end`: wrapper `span[data-slot="with-shortcut"]` with `data-placement`, child is its first child, hint is a badge with `data-placement` and `ls-with-shortcut__hint`; the wrapper stays and the hint is absent in `bar`, `disabled` and `visible={false}`; the child keeps the same DOM node, input value and focus across all three modes; `aria-keyshortcuts` and `aria-describedby` behave as for `end`; `appearance` and `content` ignored; `wrapperClassName` applied; `end` still renders no wrapper in every mode; SSR/hydration of the wrapper with no mismatch), CSS check that the corner rules and the bar position rules are all `:where`-wrapped (in the `tests/styles/styles-css.test.ts` of stage 3 extended with the new files), child not remounted on mode change (same DOM node, input value and focus kept), `aria-keyshortcuts` injection and non-overwrite, `aria-describedby` injection (points at the hint's id, which exists in the DOM; merge with an existing value appends and keeps the old ids; no duplicate id; caller-provided `ariaKeyShortcuts={false}` skips it; absent in `bar`, `disabled` and `visible={false}` with no id left in the DOM), stable `useId` id between `renderToString` and hydration (same id on server and client, no mismatch warning), non-element child, non-forwarding custom child (hint present and not `aria-hidden`), badge appearance, hook order stable when props flip; SSR/hydration with a stored `inline` mode |
+| 5 | `tests/react/bar/select-bar-entries.test.ts` (no DOM); `shortcut-bar.test.tsx`: `data-position` for `bottom`, `bottom-start`, `bottom-end`, `static`; `data-layout` and `ls-bar--stacked` for `layout`; `bar.css` check (in process): the position and layout rules are `:where`-wrapped, `static` has no positioning declaration, only `--ls-*` variables used; renders only in `bar` mode, labeled entries, `scopes`, updates when a scope is pushed or a shortcut unregisters (live registry), empty state `null`, no subscription in `inline`, `aria-labelledby`, two providers; SSR test |
+| 6a, 6b | Folder `tests/react/mode/`. **6a** runs `use-mode-control.test.tsx`, `shortcut-mode-toggle.test.tsx`, the toggle SSR case and the `toggle.css` checks; **6b** runs the cycle, select, icons and SSR tests, the three-control sync test and the cycle, select and icon CSS checks (including `--ls-cycle-disabled-fg` on `[data-active-mode="disabled"]`). Full list: `use-mode-control.test.tsx` (the private hook through a probe, like `tests/helpers/platform-probe.tsx`): uncontrolled `select` writes the store and persists through the storage adapter, controlled does not touch the store, `onChange` called in both, `modes` default order, unknown and duplicate ids dropped, `next()` wraps `bar -> inline -> disabled -> bar`, `next()` from a mode not in `modes`, one-mode case. `shortcut-mode-toggle.test.tsx`: `modes`, `labels` fallback, `aria-pressed`, `data-active-mode` and `data-option`, keyboard activation (Enter, Space), stays rendered in `disabled`. `shortcut-mode-cycle.test.tsx`: default order and wrap through repeated clicks, controlled and uncontrolled, custom `modes` order, current icon shown (`data-icon` of the built-in SVG), `icons` override for one mode (others keep defaults), icon wrapper and SVG `aria-hidden`, accessible name from `labels` for the current mode and mode-id fallback, name changes after click, the label span has `aria-live="polite"`, caller `aria-label` wins, `data-slot="mode-cycle"`, `data-active-mode`, `data-size`, rest props and ref on the button, renders in `disabled`, `modes=[]` renders nothing. `shortcut-mode-select.test.tsx`: one `<option>` per mode in `modes` order, text from `labels` with mode-id fallback, `data-slot="mode-select"` and `data-active-mode`, change event calls `onChange(mode)` and writes the store when uncontrolled, controlled `value`, rest props and ref on the select, renders in `disabled`, `modes=[]` renders nothing. `tests/styles/styles-css.test.ts` extended in process: `toggle.css` rules are `:where`-wrapped, every `var(--ls-*)` used (including `--ls-toggle-*` and `--ls-icon-*`) exists in `buildTheme()`, `.ls-visually-hidden` does not use `display: none`, the tray, square-option and mark declarations are present. Icons test: `ModeIcon` renders an SVG with `aria-hidden="true"` and `focusable="false"` for each of the three modes. SSR test (`renderToString`, hydration without mismatch) for the three controls |
+| 7 (after 6b) | `tests/dist/` checks: `exports` resolves both CSS files and the react entry exports the 7 components; end-to-end test with `ShortcutProvider`, `useShortcut`, `WithShortcut`, `ShortcutBar` and the three mode controls together (a change in one is reflected in the others) in the three modes; bundle size record |
 
 Also run in every stage: `bun run typecheck`, `bun run lint`, `bun run format:check`; from stage 2 `bun run build` and `bun run check:package`.
 
@@ -631,8 +852,17 @@ Also run in every stage: `bun run typecheck`, `bun run lint`, `bun run format:ch
 - ✅ `WithShortcut` describes a shortcut, it does not register one.
 - ✅ The bar is split into a mode gate and a content part so `inline` and `disabled` hold no registry subscription.
 - ✅ The toggle is not hidden in `disabled` mode and has no default prose (labels fall back to mode ids).
-- ✅ 0.1 API kept small: no `platform` prop, no bar `max` / `filter` / `includeUnlabeled`, no `position="top"`, no `placement`
-  (every prop is public from 0.1.0; adding later is not breaking, removing is).
+- ✅ 0.1 API kept small: no `platform` prop, no bar `max` / `filter` / `includeUnlabeled`, no `position="top"`
+  (every prop is public from 0.1.0; adding later is not breaking, removing is). The `placement` prop was added back on 2026-12-07.
+- ✅ Bar placement is plain CSS keyed by `data-position` inside `:where()`; `static` applies none; users override with their own
+  className or the `--ls-bar-*` variables (4.5). No JS positioning.
+- ✅ The segmented control (neutral bordered container, active option filled with the accent) is the target look of `ShortcutModeToggle` (4.6), with the look rules of the owner's real toggle (muted tray, 4px gap, 1px border, 4px padding, square options, 6px square mark on the selected option, 0.05em letter-spacing; owner, 2026-12-07).
+- ✅ **Variant A is the chosen style** (owner, 2026-12-07).
+- ✅ **Three mode controls on one private hook** (`useModeControl`, own file): `ShortcutModeToggle`, `ShortcutModeCycle`, `ShortcutModeSelect`. One place for the controlled rule, `modes` and the cycle order. Not exported in 0.1; custom controls use `useHintMode` (owner, 2026-12-07).
+- ✅ Default cycle icons are drawn by us (no icon set, no dependency), SVG by CSS size and stroke variables, `aria-hidden`, overridable by `icons`. Eye (not scan) for `inline`: it reads as "hints visible" and is easy to draw; the owner sees it in the stage 6 manual check and can ask for a change before 0.1.0.
+- ✅ `ShortcutModeSelect` is a native `<select>` with plain-text `labels` (an `<option>` cannot hold elements) and no `size` prop (native `size` omitted); the popover menu waits for 0.2 (`createPopup` of the UI SDK is a reference only, not a dependency).
+- ✅ Cycle accessible name is hidden text plus an `aria-live="polite"` region inside the button, because `labels` are `ReactNode` and `aria-label` needs a string. Announcement support is verified in the screen reader pass.
+- ✅ The three controls and the mode folder: all three live in `src/react/mode/` (moved from `bar/`, where only the toggle was planned).
 - ✅ Contrast test and oklch helper in stage 2; packaging fallback (attw exclusion) and a tarball check planned up front.
 - ✅ No new dependency, no UI SDK; React 18 and 19 both supported (no 19-only APIs: no `use`, no ref-as-prop, no `<Context>` as provider).
 
@@ -642,9 +872,24 @@ Also run in every stage: `bun run typecheck`, `bun run lint`, `bun run format:ch
   `"never"` for the standalone `ShortcutHint` and `ShortcutBadge`. `sm` / `md` / `lg` and `never` stay as props. Detecting the first
   physical keydown to reveal hints is deferred to 0.2 (section 13). Known limitation, for the README: a tablet with a Bluetooth keyboard
   and no mouse may report a coarse pointer and stay hidden; `hideBelow="never"` fixes it.
-- ✅ **Q2, inline hint position.** Only the in-flow `end` placement in 0.1; no position prop; corner placements deferred.
+- ✅ **Q2, inline hint position.** *Partly reversed on 2026-12-07 (owner, after seeing the real app).* The default stays the in-flow `end`
+  placement. The `placement` prop is back with four corner values (`top-start`, `top-end`, `bottom-start`, `bottom-end`) that overlay a badge on
+  a corner (4.4). The earlier "no position prop in 0.1" is no longer true.
 - ✅ **Q3, `WithShortcut` structure.** Fragment, child first, hint a conditional following sibling, no wrapper; literally nothing
-  in the DOM in `bar` and `disabled`.
+  in the DOM in `bar` and `disabled`. *Still true for `placement="end"`; corner placements use a wrapper (Q8).*
+- ✅ **Q8, wrapper strategy for corner placements. Decided by the owner on 2026-12-07: option A.**
+  A corner overlay needs a positioned box. Options (full table in 4.4):
+  - **(A) Wrapper always present while a corner placement is used, in every mode. Chosen.** The child never remounts (focus, input text and state
+    survive mode changes), SSR and hydration match, no JS. Cost: in `bar` and `disabled` one inert `span` stays around the element, so
+    "disabled leaves no trace" holds only for `placement="end"`; documented as the one exception.
+  - (B) Wrapper only while the hint is shown. Rejected as unsafe: remounts the child and loses focus on every mode change.
+  - (C) No wrapper, CSS anchor positioning with an injected `anchor-name`. Keeps "no trace" but needs style injection on the child (fails
+    for non-forwarding components) and very recent browser support. Deferred idea.
+  - A wrapper added later must stay inert (no hint, no ARIA, no id, zero-specificity styles). Sub-choices inside (A), as written: corners always render the badge; the wrapper is `inline-block` and
+    `position: relative` at zero specificity; the only wrapper prop is `wrapperClassName`; `placement` is expected static.
+- ✅ **Q9, bar stacked layout (key above label). Decided by the owner on 2026-12-07: a typed prop.** `layout?: "inline" | "stacked"`
+  (default `"inline"`) only sets `data-layout` and `ls-bar--stacked`; all the look is CSS. Reason: discoverable and typed, one line of code,
+  and the `data-layout` hook is stable API. CSS-only was rejected.
 - ✅ **Q4, dark mode (changed from the proposal).** Explicit, light by default. Supported signals: `.dark` on an ancestor (Tailwind and
   shadcn convention, works for nested dark sections), `[data-ls-color-scheme="dark"]`, and `[data-ls-color-scheme="auto"]`, which follows
   `prefers-color-scheme` only when the app asks. No signal means light. README precedence: explicit attribute (`light` or `dark`) beats
@@ -654,21 +899,22 @@ Also run in every stage: `bun run typecheck`, `bun run lint`, `bun run format:ch
 - ✅ **Q6, no built-in text.** Bar `label` prop, toggle `labels` prop, entry labels through `registry.getLabel` and `resolveLabel`, so i18n
   works through props. Documented in the README task (stage 7).
 - ✅ **Q7, `disabled` mode.** Option (a): standalone hint, badge and toggle always render, including in `disabled`. Only `WithShortcut` and
-  the bar obey the mode. The toggle `modes` prop stays.
+  the bar obey the mode. The toggle `modes` prop stays. **Extended 2026-12-07: the cycle button and the select always render too** (all three mode controls).
 
 ## 12. Coordination with the plan
 
 - Phase 3 of `agent-os/plan.md` ("Components + `tokens.json` to `theme.css`"), scope of 0.1.0 option 1: `ShortcutHint`,
   `ShortcutBadge`, `WithShortcut`, contextual bar, toggle, industrial `theme.css`. Decisions C4 (one theme, `industrial`,
   minimal variables) and the "Styling: layers" section apply.
-- Semver: additive, `0.x`, no breaking change. Public surface added: 5 components, 6 types, 2 CSS subpaths, the `--ls-*`
+- Semver: additive, `0.x`, no breaking change. Public surface added: 7 components, 15 types (including `WithShortcutPlacement`, `ShortcutBarLayout`, `ShortcutModeIcons`), 2 CSS subpaths, the `--ls-*`
   variables, `data-slot` values and `ls-*` classes (3.3, 3.4).
 - Packaging: two new `exports` entries (`./theme.css`, `./styles.css`, plain string values, no `types` condition); `files` unchanged
   (`dist`); `sideEffects: ["**/*.css"]` already covers CSS; one new devDependency (`style-dictionary`); `peerDependencies`
   unchanged; no runtime dependency. Proof: `publint` expected clean; `attw --pack . --profile node16` may flag the CSS subpaths, so the
   fallback `--exclude-entrypoints ./theme.css ./styles.css` is planned in stage 2; `tests/dist` checks that both CSS files are in the
   `npm pack` output. Bundle: components enter only the `react` entry (React is external); the `core` entry is unchanged; CSS is a
-  separate opt-in file. Record the `dist/react/index.js` size before and after in stage 7 (target: no `core` growth).
+  separate opt-in file. Record the `dist/react/index.js` size before and after in stage 7 (target: no `core` growth). The three drawn SVGs are a few hundred bytes of path data; no icon dependency is added. `data-slot` values `mode-cycle` and `mode-select` and the `ls-cycle`, `ls-select`, `ls-mode-icon`, `ls-visually-hidden` classes are public from 0.1.0.
+- Stage split: stage 6 is delivered as two PRs, 6a (hook and toggle) and 6b (cycle, select, icons); each leaves the library building, and the barrel grows additively in each. Semver and packaging impact are the same as for a single stage. Stage 7 depends on 6b.
 - Phase 4 (demo) and phase 5 (publish, versioning in `dev` with a tag) are untouched. The comparison page may later seed the demo
   (kept outside `src/`).
 - Privacy: nothing from the plan's privacy list is used. The look is rewritten from design values only (colors, radii, sizes) with
@@ -683,8 +929,8 @@ them, as options); collision detection or portals; animations and enter/exit tra
 navigation in the bar and toggle; registering shortcuts from `WithShortcut`; built-in text or fonts; i18n; a bare `prefers-color-scheme` block that darkens the page without an app signal (Q4); the demo site and GIFs (phase 4); registry changes of any kind; Vue or Svelte adapters.
 
 Deferred from 0.1 (candidates for 0.2, each is purely additive): `platform` prop on the components, bar `max`, `filter` and
-`includeUnlabeled`, bar `position="top"`, the `placement` prop with corner placements (`top-end`, `bottom-end`, `top`, `start`),
-a positioned container mode for `WithShortcut`, and detection of the first physical keydown to reveal hints on touch-first devices (Q1: until then, a tablet with a Bluetooth keyboard and no mouse may report a coarse pointer and stay hidden, and `hideBelow="never"` fixes it).
+`includeUnlabeled`, bar `position="top"`, extra `placement` values beyond the four corners (`top`, `start`), anchor-positioned corners with no wrapper (Q8 option C),
+a wrapper with rest props or a custom element for corner placements, a custom popover menu for choosing the mode (0.2; `createPopup` of the UI SDK is a reference only, the UI SDK is not a dependency), a public `useModeControl`, a `size` for `ShortcutModeSelect`, and detection of the first physical keydown to reveal hints on touch-first devices (Q1: until then, a tablet with a Bluetooth keyboard and no mouse may report a coarse pointer and stay hidden, and `hideBelow="never"` fixes it).
 
 ## Changes from review 1
 
@@ -737,3 +983,27 @@ O-3. Q4 changed: explicit dark, light default, `.dark` plus `data-ls-color-schem
 O-4. Q5 decided: single-key square with `aria-label` and `title` holding the full combination (3.1, 3.4, 4.1, 4.3, 7, 10).
 O-5. Q6 decided: no built-in text (3.1, 4.5, 4.6, 11).
 O-6. Q7 decided: option (a) (4.2, 4.3, 4.6, 6, 11).
+
+## Changes from owner feedback after stage 1 (2026-12-07)
+
+F-1. `placement` back on `WithShortcut`: `end` default plus four corners; corners use the badge; wrapper strategy evaluated and decided as Q8 option A (3.1, 3.4, 4.4, 4.8, 6, 7, 8, 9, 10, 11, 13).
+F-2. Bar `position` gets `bottom-start` and `bottom-end`; placement is `:where()` CSS keyed by `data-position`, `static` applies none, users override (3.1, 4.5, 9, 10).
+F-3. Bar `layout` (`inline` or `stacked`) with `data-layout`: decided as a typed prop plus CSS, Q9 (3.1, 3.3, 3.4, 4.5, 7, 11).
+F-4. Segmented toggle is the target look; cycle icon button deferred (4.6, 11, 13).
+F-5. New variables `--ls-hint-corner-offset` and `--ls-bar-stack-gap` (3.3); one new type file per new type (5).
+
+## Changes from owner decisions, second round (2026-12-07)
+
+S-1. Variant A recorded as the chosen style (owner changes item 7, 6, 11).
+S-2. `ShortcutModeCycle` and `ShortcutModeSelect` added next to the toggle, on the private `useModeControl` hook (3.1, 3.4, 4.6a, 4.6b, 4.6d, 5, 11).
+S-3. Default cycle icons drawn by us, `aria-hidden`, overridable, with new icon variables (3.3, 4.6c, 4.8, 5).
+S-4. Q7 option (a) applies to all three controls (4.6, 4.6b, 4.6d, 6, 9, 11).
+S-5. Look rules of the owner's real toggle recorded for stages 2 and 6 (3.3, 4.6, 4.8): muted tray, 4px gap, 1px border, 4px padding, square options (supersedes the 4px option radius), 6px square mark on the selected option, 0.05em letter-spacing.
+S-6. Public API counts (7 components, 15 types), data-* table, CSS, accessibility, tests and the stage 6 and 7 tasks updated; popover menu deferred to 0.2 (3.1, 3.4, 4.8, 7, 10, 12, 13).
+
+## Changes from owner decision, stage 6 split (2026-12-07)
+
+T-1. Stage 6 split into 6a (hook and toggle, `feature/shortcut-mode-toggle`) and 6b (cycle, select, icons, `feature/shortcut-mode-cycle-select`, depends on 6a); numbers not renumbered, stage 7 depends on 6b (owner changes item 12, 4.8, 5, 10, 12).
+T-2. Disabled cycle look uses the destructive color through the new `--ls-cycle-disabled-fg`, with the exact light and dark values (owner changes item 13, 3.3, 4.8, 7).
+T-3. Square toggle options (radius 0) confirmed; key caps and button-like parts keep 4px (owner changes item 13).
+T-4. Estimate: 6a 0.5 day, 6b 0.5 day; total stays about 7.5 to 8.5 days.
