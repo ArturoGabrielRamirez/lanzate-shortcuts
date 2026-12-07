@@ -1,0 +1,302 @@
+/*
+ * C. Minimal
+ * Black and white, no accent color, no border on the key caps (a flat grey fill), tight sizes, no shadow or blur on the bar, plain bar label.
+ * Design values written from the look reference in planning/requirements.md. Nothing copied from any product.
+ * Variable names are the final candidates of spec 3.3. Dark has three signals, like the shipped theme will:
+ *   .dark on an ancestor, [data-ls-color-scheme="dark"], and [data-ls-color-scheme="auto"] (follows the OS).
+ * With no signal the page is light, whatever the OS prefers.
+ */
+
+/* light (default) */
+[data-variant="c"] {
+  color-scheme: light;
+  --ls-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --ls-font-size-sm: 0.625rem;
+  --ls-font-size-md: 0.6875rem;
+  --ls-radius: 0.25rem;
+  --ls-radius-sm: 0.1875rem;
+  --ls-badge-radius: var(--ls-radius-sm);
+  --ls-badge-shadow: none;
+  --ls-badge-bg: var(--ls-key-bg);
+  --ls-toggle-radius: var(--ls-radius);
+  --ls-toggle-option-radius: var(--ls-radius-sm);
+  --ls-toggle-letter-spacing: 0;
+  --ls-bar-label-opacity: 1;
+  --ls-key-height-sm: 1.125rem;
+  --ls-key-height-md: 1.375rem;
+  --ls-key-padding-x: 0.3125rem;
+  --ls-key-gap: 0.25rem;
+  --ls-hint-offset: 0.5rem;
+  --ls-badge-size: 0.9375rem;
+  --ls-bar-offset: 1rem;
+  --ls-bar-z: 50;
+  --ls-bar-separator: "/";
+  --ls-bar-blur: none;
+  --ls-bar-shadow: none;
+  --ls-color-surface: oklch(1 0 0);
+  --ls-color-text: oklch(0.2 0 0);
+  --ls-color-muted: oklch(0.48 0 0);
+  --ls-color-border: oklch(0.88 0 0);
+  --ls-color-accent: oklch(0.2 0 0);
+  --ls-color-focus: oklch(0.2 0 0);
+  --ls-key-bg: oklch(0.95 0 0);
+  --ls-key-fg: oklch(0.2 0 0);
+  --ls-key-border: transparent;
+  --ls-key-sep-color: oklch(0.55 0 0);
+  --ls-key-outline-bg: transparent;
+  --ls-bar-bg: oklch(1 0 0 / 0.95);
+  --ls-bar-fg: oklch(0.2 0 0);
+  --ls-bar-border: oklch(0.88 0 0);
+  --ls-toggle-bg: oklch(0.95 0 0);
+  --ls-toggle-active-bg: oklch(0.2 0 0);
+  --ls-toggle-active-fg: oklch(1 0 0);
+}
+
+/* dark, explicit: .dark class or data-ls-color-scheme="dark" on an ancestor */
+:is(.dark, [data-ls-color-scheme="dark"]) [data-variant="c"] {
+  color-scheme: dark;
+  --ls-color-surface: oklch(0.145 0 0);
+  --ls-color-text: oklch(0.97 0 0);
+  --ls-color-muted: oklch(0.7 0 0);
+  --ls-color-border: oklch(0.32 0 0);
+  --ls-color-accent: oklch(0.97 0 0);
+  --ls-color-focus: oklch(0.97 0 0);
+  --ls-key-bg: oklch(0.24 0 0);
+  --ls-key-fg: oklch(0.97 0 0);
+  --ls-key-sep-color: oklch(0.65 0 0);
+  --ls-bar-bg: oklch(0.145 0 0 / 0.95);
+  --ls-bar-fg: oklch(0.97 0 0);
+  --ls-bar-border: oklch(0.32 0 0);
+  --ls-toggle-bg: oklch(0.24 0 0);
+  --ls-toggle-active-bg: oklch(0.97 0 0);
+  --ls-toggle-active-fg: oklch(0.145 0 0);
+}
+
+/* dark, only when the app asks: data-ls-color-scheme="auto" on an ancestor */
+@media (prefers-color-scheme: dark) {
+  [data-ls-color-scheme="auto"] [data-variant="c"] {
+    color-scheme: dark;
+    --ls-color-surface: oklch(0.145 0 0);
+    --ls-color-text: oklch(0.97 0 0);
+    --ls-color-muted: oklch(0.7 0 0);
+    --ls-color-border: oklch(0.32 0 0);
+    --ls-color-accent: oklch(0.97 0 0);
+    --ls-color-focus: oklch(0.97 0 0);
+    --ls-key-bg: oklch(0.24 0 0);
+    --ls-key-fg: oklch(0.97 0 0);
+    --ls-key-sep-color: oklch(0.65 0 0);
+    --ls-bar-bg: oklch(0.145 0 0 / 0.95);
+    --ls-bar-fg: oklch(0.97 0 0);
+    --ls-bar-border: oklch(0.32 0 0);
+    --ls-toggle-bg: oklch(0.24 0 0);
+    --ls-toggle-active-bg: oklch(0.97 0 0);
+    --ls-toggle-active-fg: oklch(0.145 0 0);
+  }
+}
+
+/* light again, so a light section can sit inside a dark one */
+[data-ls-color-scheme="light"] [data-variant="c"] {
+  color-scheme: light;
+  --ls-color-surface: oklch(1 0 0);
+  --ls-color-text: oklch(0.2 0 0);
+  --ls-color-muted: oklch(0.48 0 0);
+  --ls-color-border: oklch(0.88 0 0);
+  --ls-color-accent: oklch(0.2 0 0);
+  --ls-color-focus: oklch(0.2 0 0);
+  --ls-key-bg: oklch(0.95 0 0);
+  --ls-key-fg: oklch(0.2 0 0);
+  --ls-key-sep-color: oklch(0.55 0 0);
+  --ls-bar-bg: oklch(1 0 0 / 0.95);
+  --ls-bar-fg: oklch(0.2 0 0);
+  --ls-bar-border: oklch(0.88 0 0);
+  --ls-toggle-bg: oklch(0.95 0 0);
+  --ls-toggle-active-bg: oklch(0.2 0 0);
+  --ls-toggle-active-fg: oklch(1 0 0);
+}
+
+/* ---- component rules (final class names; to promote, wrap each selector in :where() and drop the variant prefix) ---- */
+[data-variant="c"] .ls-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-md);
+  color: var(--ls-color-muted);
+  vertical-align: middle;
+}
+[data-variant="c"] .ls-hint--sm {
+  font-size: var(--ls-font-size-sm);
+}
+[data-variant="c"] .ls-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ls-key-gap);
+}
+[data-variant="c"] .ls-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: var(--ls-key-height-md);
+  block-size: var(--ls-key-height-md);
+  padding-inline: var(--ls-key-padding-x);
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-md);
+  font-weight: 600;
+  line-height: 1;
+  background: var(--ls-key-bg);
+  color: var(--ls-key-fg);
+  border: 1px solid var(--ls-key-border);
+  border-radius: var(--ls-radius-sm);
+}
+[data-variant="c"] .ls-hint--sm .ls-key {
+  min-inline-size: var(--ls-key-height-sm);
+  block-size: var(--ls-key-height-sm);
+  font-size: var(--ls-font-size-sm);
+}
+[data-variant="c"] .ls-hint--outline .ls-key {
+  background: var(--ls-key-outline-bg);
+}
+[data-variant="c"] .ls-keys__sep {
+  color: var(--ls-key-sep-color);
+  font-size: var(--ls-font-size-sm);
+}
+[data-variant="c"] .ls-badge {
+  display: inline-flex;
+  vertical-align: middle;
+}
+[data-variant="c"] .ls-badge .ls-key {
+  min-inline-size: var(--ls-badge-size);
+  block-size: var(--ls-badge-size);
+  padding-inline: 0.125rem;
+  font-size: var(--ls-font-size-sm);
+  background: var(--ls-badge-bg);
+  border-radius: var(--ls-badge-radius);
+  box-shadow: var(--ls-badge-shadow);
+}
+[data-variant="c"] .ls-badge--outline .ls-key {
+  background: var(--ls-key-outline-bg);
+}
+[data-variant="c"] .ls-with-shortcut__hint {
+  margin-inline-start: var(--ls-hint-offset);
+}
+[data-variant="c"] .ls-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 1rem;
+  background: var(--ls-bar-bg);
+  color: var(--ls-bar-fg);
+  border: 1px solid var(--ls-bar-border);
+  border-radius: 999px;
+  box-shadow: var(--ls-bar-shadow);
+  backdrop-filter: var(--ls-bar-blur);
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-md);
+}
+[data-variant="c"] .ls-bar--static {
+  position: static;
+}
+[data-variant="c"] .ls-bar--bottom {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: var(--ls-bar-offset);
+  margin-inline: auto;
+  z-index: var(--ls-bar-z);
+}
+[data-variant="c"] .ls-bar__label {
+  color: var(--ls-color-muted);
+  font-size: var(--ls-font-size-sm);
+}
+[data-variant="c"] .ls-bar__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-variant="c"] .ls-bar__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+[data-variant="c"] .ls-bar__item + .ls-bar__item::before {
+  content: var(--ls-bar-separator);
+  margin-inline: 0.625rem;
+  color: var(--ls-color-muted);
+}
+[data-variant="c"] .ls-bar__entry-label {
+  color: var(--ls-color-muted);
+  opacity: var(--ls-bar-label-opacity);
+}
+[data-variant="c"] .ls-toggle {
+  display: inline-flex;
+  padding: 0.125rem;
+  gap: 0.125rem;
+  background: var(--ls-toggle-bg);
+  border: 1px solid var(--ls-color-border);
+  border-radius: var(--ls-toggle-radius);
+}
+[data-variant="c"] .ls-toggle__option {
+  min-block-size: 2rem;
+  padding-inline: 0.75rem;
+  font: inherit;
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-md);
+  color: var(--ls-color-text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--ls-toggle-option-radius);
+  letter-spacing: var(--ls-toggle-letter-spacing);
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  [data-variant="c"] .ls-toggle__option {
+    min-block-size: 2.75rem;
+  }
+}
+[data-variant="c"] .ls-toggle__option[data-active="true"] {
+  background: var(--ls-toggle-active-bg);
+  color: var(--ls-toggle-active-fg);
+}
+[data-variant="c"] .ls-toggle__option:focus-visible {
+  outline: 2px solid var(--ls-color-focus);
+  outline-offset: 2px;
+}
+/* demo-only button used to show the inline hint next to a control */
+[data-variant="c"] .demo-button {
+  min-block-size: 2rem;
+  padding-inline: 0.875rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ls-color-text);
+  background: var(--ls-color-surface);
+  border: 1px solid var(--ls-color-border);
+  border-radius: var(--ls-radius);
+}
+@media (forced-colors: active) {
+  [data-variant="c"] .ls-key,
+  [data-variant="c"] .ls-bar,
+  [data-variant="c"] .ls-toggle {
+    border-color: ButtonBorder;
+    background: Canvas;
+    color: CanvasText;
+  }
+  [data-variant="c"] .ls-toggle__option[data-active="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+[data-variant="c"] {
+  background: var(--ls-color-surface);
+  color: var(--ls-color-text);
+}
+
+/* C: plain bar label, no divider, no uppercase */
+[data-variant="c"] .ls-bar__label {
+  padding-inline-end: 0.5rem;
+}
