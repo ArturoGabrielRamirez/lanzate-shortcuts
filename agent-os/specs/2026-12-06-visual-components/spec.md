@@ -11,8 +11,10 @@ and the bar, `"never"` for the standalone hint and badge; first-keydown detectio
 placement, fragment, no wrapper. **Q4 changed**: dark mode is explicit and light by default, with three signals (`.dark` ancestor,
 `[data-ls-color-scheme="dark"]`, `[data-ls-color-scheme="auto"]`); no bare `prefers-color-scheme` block (3.3, 4.9, 6, 7, 10). Q5 the badge is
 the single-key square and carries the full combination in `aria-label` (4.3, 7). Q6 no built-in text; i18n through props and
-`resolveLabel` (README task). Q7 option (a): standalone hint, badge and toggle always render. **The plan as a whole is not approved yet:
-the owner still has to say yes to the whole plan before stage 1 starts.**
+`resolveLabel` (README task). Q7 option (a): standalone hint, badge and toggle always render. **The plan as a whole was approved by the owner on 2026-12-07.
+(see `tasks.md`).**
+
+Later owner addition (2026-12-07): `WithShortcut` also injects `aria-describedby` (hint id from `useId`, appended to any existing value, only while the hint is rendered), in 4.4 and 7.
 
 ## Changes after review 2
 
@@ -119,7 +121,7 @@ export const ShortcutBadge: ForwardRefExoticComponent<ShortcutBadgeProps & RefAt
 export interface WithShortcutProps {
   keys: string;
   label?: string | undefined;
-  /** The element the hint describes. Rendered first and unchanged apart from `aria-keyshortcuts` (see 4.4). */
+  /** The element the hint describes. Rendered first and unchanged apart from `aria-keyshortcuts` and `aria-describedby` (see 4.4). */
   children: ReactNode;
   /** "hint" = key cap(s), "badge" = compact single-key square. Default "hint". */
   appearance?: "hint" | "badge" | undefined;
@@ -128,7 +130,11 @@ export interface WithShortcutProps {
   variant?: HintVariant | undefined;
   /** Default true. `false` removes the hint and the injected attribute. */
   visible?: boolean | undefined;
-  /** Default true: put `aria-keyshortcuts` on the child when it is a single React element that forwards props. */
+  /**
+   * Default true: when the hint is rendered and the child is a single React element that forwards props, put
+   * `aria-keyshortcuts` and `aria-describedby` (appended to any existing value, pointing at the hint's `useId` id) on it.
+   * `false` skips both.
+   */
   ariaKeyShortcuts?: boolean | undefined;
   hideBelow?: HintHideBelow | undefined; // default "touch" (Q1, decided)
 }
@@ -308,11 +314,25 @@ Input: `keys`, `children`, options above.
   element (`isValidElement`, not a Fragment), the element is cloned with `aria-keyshortcuts={ariaShortcuts}` unless it
   already has that prop. The clone keeps `key` and `ref`. If `children` is anything else (text, several nodes, Fragment),
   no attribute is added.
+- `aria-describedby` (owner-approved addition): under the same condition as `aria-keyshortcuts` (hint actually rendered:
+  `mode === "inline"` and `visible !== false`; `ariaKeyShortcuts !== false`; `children` a single valid React element, not a
+  Fragment), the clone also gets `aria-describedby` pointing at the hint's id. The id comes from `useId()`, called
+  unconditionally at the top of the component (fixed hook order, stable between server render and hydration), and is passed as
+  `id` to the `ShortcutHint` or `ShortcutBadge` through its rest props. Merge rule: if the child already has
+  `aria-describedby`, the hint id is appended after a space (`"existing-id hint-id"`), never overwritten; the hint id is not
+  added twice if it is already present. Both attributes are written in the same `cloneElement` call. When the hint is not rendered (`bar`,
+  `disabled`, `visible={false}`, hidden mode), nothing is added and no id exists in the DOM: the child is untouched, so no
+  dangling reference. The shortcut is **not** put in the child's accessible name (no `aria-label` change, no text content):
+  it stays a description. The badge already has `role="img"` and an `aria-label` with the full combination, so describing by
+  it reads "Ctrl + K". Non-forwarding custom child: the attribute is dropped like `aria-keyshortcuts`, and the hint (which keeps
+  its `id`, harmless) stays readable in flow. Documented with the same "forward props to your root" note. `hideBelow` only hides with
+  CSS (`display: none`), which also removes it from the accessibility tree, so a description pointing to a hidden hint resolves to
+  nothing in assistive tech; accepted (the hint is hidden because there is no keyboard).
 - The hint is **never** `aria-hidden`. Injection can fail silently when the child is a custom component that does not
   forward unknown props, and a hidden hint would then leave assistive tech with nothing. The visible kbd text next to the
   element is, at worst, a mild duplicate of `aria-keyshortcuts`. Documented: custom components must forward props to their root
   to get the attribute. Tested with a non-forwarding child (hint still readable).
-- No `aria-keyshortcuts` is injected in `disabled` or `bar` mode or with `visible={false}` ("disabled means absent",
+- No `aria-keyshortcuts` or `aria-describedby` is injected in `disabled` or `bar` mode or with `visible={false}` ("disabled means absent",
   `agent-os/standards/frontend/accessibility.md`).
 - Does not register a shortcut. It only describes one; the app registers it with `useShortcut`. A mismatch between the hint
   and the real key is the app's responsibility (docs say so).
@@ -489,6 +509,11 @@ tests/helpers/oklch.ts              (stage 2, oklch to sRGB and contrast ratio)
 - Semantic `<kbd>` for every key; nested `kbd` for a combination; the `+` separators are `aria-hidden` and carry no meaning.
 - `aria-keyshortcuts` on the wrapped element only (4.4), using `getAriaKeyShortcuts` (`Control`, `Meta`, `Alt`, `Shift`
   names; `mod` resolves per platform: `Control+K` on non-Mac, `Meta+K` on Mac, as `getAriaKeyShortcuts` does). The inline hint is not `aria-hidden` (4.4 explains why).
+- `aria-describedby` on the wrapped element, only while the hint is rendered, pointing at the hint's `useId` id and appended to
+  any existing value (4.4). The shortcut is a description, never part of the accessible name. The badge's `role="img"` plus
+  `aria-label` makes the description read as the full combination. Risk: a screen reader may announce the shortcut twice
+  (`aria-keyshortcuts` and the description). Not decided in the code: the NVDA and VoiceOver manual check in stage 4 settles
+  whether to keep both or only one (see tasks, stage 4).
 - Badge (Q5): `role="img"` with `aria-label` holding the full combination ("Ctrl + K") and the same `title`; the visible square shows only the main key. A caller `aria-label` wins.
 - Bar: `role="group"` with a name when the app provides one; list semantics inside; not focusable, not live.
 - Toggle: native buttons with `aria-pressed`, visible `:focus-visible` ring, keyboard-only use through Tab, Enter, Space.
@@ -545,6 +570,8 @@ with the same helpers as `state-hooks-hydration.test.tsx`).
 | `WithShortcut` child is text, Fragment or several nodes | No `aria-keyshortcuts`; the hint still follows in flow and is readable | 4.4 |
 | `WithShortcut` child is a custom component that drops unknown props | Attribute silently missing; the hint is not `aria-hidden`, so the combination is still available to assistive tech. Test with a non-forwarding child | 4.4 |
 | Child already has `aria-keyshortcuts` | Kept; not overwritten | 4.4 |
+| Child already has `aria-describedby` | Hint id appended after a space; existing ids kept; no duplicate | 4.4 |
+| Hint not rendered (`bar`, `disabled`, `visible={false}`) | No `aria-describedby`, no id in the DOM: no dangling reference | 4.4 |
 | Mode changes while the wrapped element has focus or state | Child is the first fragment child at a fixed position: not remounted | 4.4 |
 | Block or full-width child | Hint wraps below it; the app puts both in a flex row if needed (documented) | 4.4 |
 | `prop` flips (`keys`, `appearance`) between renders | Hooks run unconditionally, order is fixed | 4.1, 4.4 |
@@ -570,7 +597,7 @@ must keep passing; no existing test is edited.
 | 1 | None (static page). `bun run lint` and `format:check` stay green with the `design/` handling. Manual check by the owner |
 | 2 | All new tests must pass under a plain `bun test` on a clean checkout (CI runs `bun test` before `bun run build`, `ci.yml:30-32`): tests in `tests/tokens/` and `tests/styles/` call `buildTheme()` and `buildStyles()` in process and never read `dist/`; every new `tests/dist/*` file skips itself with a message when its `dist/` file is missing (same `existsSync` pattern as `tests/dist/shared-core.test.ts`), and the pack check also skips when the packer is missing. `tests/tokens/build-theme.test.ts` (no DOM): expected `--ls-*` names with the leading `--`, `oklch(` values unchanged (string-exact, `95%` form), the quoted `--ls-bar-separator` line, the three dark selector forms (`.dark`, `[data-ls-color-scheme="dark"]`, `[data-ls-color-scheme="auto"]` inside the `prefers-color-scheme: dark` media query) with identical dark declarations, the `[data-ls-color-scheme="light"]` block, block order, **no bare `@media (prefers-color-scheme)` block and no `:root:not` rule** (the media query appears only wrapping the `auto` selector), `color-scheme` in each block, the header comment, no unresolved `{...}` reference in the output; `tests/styles/contrast.test.ts` with `tests/helpers/oklch.ts` (oklch to sRGB, alpha compositing, contrast ratio; the pair list of section 7, both schemes, from `tokens.json`); `tests/dist/theme-css.test.ts` (reads built file; skips without `dist/`; runs for real under `bun run test:dist`) and the pack check that `theme.css` is in the pack output; the SD5 build logs no warning. Also confirm in this stage that `bun scripts/build-tokens.ts` works and that `check:package` passes (with the attw exclusion if needed) |
 | 3 | `tests/react/hint/shortcut-hint.test.tsx` (DOM): nested `kbd` structure, `Ctrl+K` / `⌘K` with a platform stub (`tests/helpers/stub-platform.ts`), `label-and-keys`, no label, size/variant `data-*` and classes, `data-hide-below`, className and rest props, ref, invalid keys throw, renders in `disabled` mode; `shortcut-hint-ssr.test.tsx` (`renderToString`, no DOM, `Ctrl` on the server, hydration without mismatch); `tests/styles/styles-css.test.ts` (in process: calls `buildTheme()` and `buildStyles()`, not `dist/`): every selector is `:where`-wrapped, every `var(--ls-*)` used exists in the `buildTheme()` output; `buildStyles` concatenation follows `STYLE_FILES` order (stage 3: `base` then `hint`) and throws on a listed missing file; styles.css pack check (skips without `dist/` or the packer) |
-| 4 | `tests/react/hint/shortcut-badge.test.tsx` (main key only, long key name, same hooks; `aria-label` and `title` hold the full combination, `Ctrl + K` with the platform stub and `⌘ + K` on Mac, a caller `aria-label` wins, `role="img"`; renders in `disabled`); `tests/react/hint/with-shortcut.test.tsx`: output is exactly the child in `bar` and `disabled` (innerHTML equal to a render of the bare child, no wrapper), hint as the following sibling only in `inline`, `visible={false}`, child not remounted on mode change (same DOM node, input value and focus kept), `aria-keyshortcuts` injection and non-overwrite, non-element child, non-forwarding custom child (hint present and not `aria-hidden`), badge appearance, hook order stable when props flip; SSR/hydration with a stored `inline` mode |
+| 4 | `tests/react/hint/shortcut-badge.test.tsx` (main key only, long key name, same hooks; `aria-label` and `title` hold the full combination, `Ctrl + K` with the platform stub and `⌘ + K` on Mac, a caller `aria-label` wins, `role="img"`; renders in `disabled`); `tests/react/hint/with-shortcut.test.tsx`: output is exactly the child in `bar` and `disabled` (innerHTML equal to a render of the bare child, no wrapper), hint as the following sibling only in `inline`, `visible={false}`, child not remounted on mode change (same DOM node, input value and focus kept), `aria-keyshortcuts` injection and non-overwrite, `aria-describedby` injection (points at the hint's id, which exists in the DOM; merge with an existing value appends and keeps the old ids; no duplicate id; caller-provided `ariaKeyShortcuts={false}` skips it; absent in `bar`, `disabled` and `visible={false}` with no id left in the DOM), stable `useId` id between `renderToString` and hydration (same id on server and client, no mismatch warning), non-element child, non-forwarding custom child (hint present and not `aria-hidden`), badge appearance, hook order stable when props flip; SSR/hydration with a stored `inline` mode |
 | 5 | `tests/react/bar/select-bar-entries.test.ts` (no DOM); `shortcut-bar.test.tsx`: renders only in `bar` mode, labeled entries, `scopes`, updates when a scope is pushed or a shortcut unregisters (live registry), empty state `null`, no subscription in `inline`, `aria-labelledby`, two providers; SSR test |
 | 6 | `shortcut-mode-toggle.test.tsx`: uncontrolled writes the store and persists through the storage adapter, controlled, `modes`, `labels` fallback, `aria-pressed`, `data-active-mode` and `data-option`, keyboard activation (Enter, Space), stays rendered in `disabled`; SSR test |
 | 7 | `tests/dist/` checks: `exports` resolves both CSS files and the react entry exports the 5 components; end-to-end test with `ShortcutProvider`, `useShortcut`, `WithShortcut`, `ShortcutBar` and the toggle together in the three modes; bundle size record |

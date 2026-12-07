@@ -21,6 +21,8 @@ badge and toggle always render. **The whole plan is still waiting for the owner'
 Changes after review 2 (short): in-process builds in tests, `entry.keys` in the bar, Q7 also covers the toggle, explicit ordered CSS list,
 defined contrast pairs, no `$type` for CSS-string tokens, README note on layout shift, stage 1 gate states the Q2(a) consequence.
 
+Later owner addition (2026-12-07): `WithShortcut` also injects `aria-describedby` (stage 4, stage 7 README, new manual check).
+
 Owner gates: the owner must first approve the whole plan. Stage 1 then ends with the owner picking a variant. Q1 to Q7 of spec section 11 are already
 decided (2026-12-07): there is **no position prop in 0.1** (only `end`, in flow), and the standalone hint, badge and toggle render in
 `disabled`. Stages 2 to 7 do not start before the stage 1 pick. The code of stages 2 to 7 uses only what the owner picked and decided.
@@ -182,7 +184,8 @@ Tasks:
 - [ ] `src/react/hint/shortcut-badge.tsx` (`forwardRef`, main key only, `min-inline-size`, `role="img"` with `aria-label` and `title` = full combination, caller `aria-label` and `title` win; `hideBelow` default `"never"`)
 - [ ] `src/react/hint/with-shortcut.tsx`: fragment `<>{child}{showHint && <Hint/>}</>`, `useHintMode` gate, unconditional `useKeyParts`,
       `visible`, `appearance`, `aria-keyshortcuts` through `cloneElement` (single element only, no overwrite, `key` and `ref` kept),
-      no `aria-hidden` on the hint (spec 4.4)
+      no `aria-hidden` on the hint (spec 4.4); `useId()` called unconditionally, passed as `id` to the hint, and the same clone
+      adds `aria-describedby` (existing value + the hint id, appended, no duplicate) only when the hint is rendered; nothing added otherwise
 - [ ] `src/styles/badge.css`, `with-shortcut.css` (`.ls-with-shortcut__hint`: `margin-inline-start: var(--ls-hint-offset)`, vertical alignment; no absolute positioning);
       append `badge` and `with-shortcut` to `STYLE_FILES` (after `hint`)
 - [ ] `src/react/index.ts`: export `ShortcutBadge`, `ShortcutBadgeProps`, `WithShortcut`, `WithShortcutProps`
@@ -190,9 +193,9 @@ Tasks:
 - [ ] Document the block-child note (flex row) in the component comment; the README text comes in stage 7
 
 Done criteria: the child keeps its DOM node, state and focus across mode changes; `bar` and `disabled` output is exactly the child
-(no wrapper, no attribute); `inline` shows the hint after it and adds `aria-keyshortcuts`; a non-forwarding child still gets a readable hint.
+(no wrapper, no attribute); `inline` shows the hint after it and adds `aria-keyshortcuts` and `aria-describedby` (pointing at the hint's id); with no hint there is no `aria-describedby` and no dangling id; a non-forwarding child still gets a readable hint.
 
-Stage tests: `tests/react/hint/shortcut-badge.test.tsx` (including the `aria-label` and `title` with the full combination on both platforms, caller override, `role="img"`), `with-shortcut.test.tsx` plus the SSR/hydration case (spec section 10).
+Stage tests: `tests/react/hint/shortcut-badge.test.tsx` (including the `aria-label` and `title` with the full combination on both platforms, caller override, `role="img"`), `with-shortcut.test.tsx` (including: `aria-describedby` equals the hint's `id`; merge appends to an existing value and keeps it; no duplicate id; absent with no id in the DOM in `bar`, `disabled` and `visible={false}`; skipped with `ariaKeyShortcuts={false}`) plus the SSR/hydration case with a stable `useId` id on server and client (spec section 10).
 
 Manual check:
 
@@ -201,6 +204,8 @@ Manual check:
 2. Type text in an input wrapped by `WithShortcut`, switch modes, and confirm the text and focus stay.
 3. Inspect the DOM in `bar` and `disabled`: only your element, nothing else.
 4. Set `dir="rtl"` on the page and confirm the hint flips side.
+5. With NVDA and VoiceOver, focus a wrapped button in `inline` mode and check the shortcut is not announced twice in a
+   bothersome way (`aria-keyshortcuts` plus the description). If it is, decide whether to keep only one of the two and record the decision in spec 4.4 and 7.
 
 Commits:
 
@@ -287,7 +292,7 @@ Tasks:
 - [ ] Re-run the contrast test (both schemes) against the final tokens; adjust token values only if something changed since stage 2
 - [ ] Record bundle sizes before and after (`dist/core/index.js` unchanged; `dist/react/index.js` growth) in the stage report
 - [ ] README (en) and `README.es.md`: install, the two CSS imports, a short example of each component, the variables table, the
-      dark mode section (Q4: light by default; `.dark`, `data-ls-color-scheme="dark"` and `="auto"`; precedence explicit attribute > `.dark` > `auto`; no signal = light), the `touch` limitation (a tablet with a Bluetooth keyboard and no mouse may report a coarse pointer and stay hidden; `hideBelow="never"` fixes it; first-keydown detection is planned for 0.2), the i18n section (Q6: no built-in text; bar `label`, toggle `labels`, entry labels through `registry.getLabel` / `resolveLabel`), the block-child flex-row tip, "custom components must forward props to get `aria-keyshortcuts`",
+      dark mode section (Q4: light by default; `.dark`, `data-ls-color-scheme="dark"` and `="auto"`; precedence explicit attribute > `.dark` > `auto`; no signal = light), the `touch` limitation (a tablet with a Bluetooth keyboard and no mouse may report a coarse pointer and stay hidden; `hideBelow="never"` fixes it; first-keydown detection is planned for 0.2), the i18n section (Q6: no built-in text; bar `label`, toggle `labels`, entry labels through `registry.getLabel` / `resolveLabel`), the block-child flex-row tip, "custom components must forward props to get `aria-keyshortcuts` and `aria-describedby`" (the hint is described by id; existing `aria-describedby` values are kept and the hint id appended; the shortcut is never in the accessible name; the final wording follows the stage 4 screen reader decision),
       deferred items (13, including first-keydown detection), known limits (fixed bar under transforms), and the layout shift note: a stored `inline` mode makes
       the hint appear after hydration, which moves the child's neighbours; mention the option of an app-level default mode The code reviewer brings the docs up to date
 - [ ] `agent-os/plan.md`: mark phase 3 done and note the decisions
