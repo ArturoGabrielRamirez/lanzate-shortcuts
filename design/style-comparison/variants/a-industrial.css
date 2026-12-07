@@ -1,0 +1,647 @@
+/*
+ * A. Industrial (the reference app look)
+ * Design values only, measured with computed styles in the owner's running app (dark mode): 4px radius on buttons, nav links, icon
+ * buttons and key caps, a square (radius 0) segmented toggle with a coral active option, 1px borders, small uppercase monospace
+ * text with letter spacing, faint boxed key caps, a bar that sits inline in a header (no pill, no shadow) with each entry stacking the
+ * key cap over a tiny dimmed label, 16px corner badges with a 6px radius and a small shadow on nav links and icon buttons.
+ * Round 6: key caps, badge, bar (floating and in the header), toggle, cycle button and header re-measured against the reference
+ * app's components (values only, nothing copied). Nothing copied from any product; names and demo data are invented.
+ * Variable names are the final candidates of spec 3.3.
+ * Colors are the brand tokens of the owner's app (values only, light and dark); the README has the brand mapping table.
+ * --ls-toggle-active-fg is white on the coral, as in the app (about 2.8:1, below 4.5:1); override the variable to use a darker text.
+ * Dark is the primary look of A: with no signal A is dark. Light comes from [data-ls-color-scheme="light"], or from
+ * [data-ls-color-scheme="auto"] when the OS prefers light. (.dark and [data-ls-color-scheme="dark"] are dark, the same as no signal.)
+ * The --demo-* variables belong to this page only (the page behind the header); they are not part of the theme.
+ */
+
+/* dark (default for A, also the explicit dark signals) */
+[data-variant="a"] {
+  color-scheme: dark;
+  --ls-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --ls-font-size-sm: 0.625rem;
+  --ls-font-size-md: 0.6875rem;
+  --ls-radius: 0.25rem;
+  --ls-radius-sm: 0.125rem;
+  --ls-key-radius: 0.25rem;
+  --ls-key-font-size-sm: 0.6875rem;
+  --ls-key-font-size-md: 0.75rem;
+  --ls-key-height-sm: 1.25rem;
+  --ls-key-height-md: 1.5rem;
+  --ls-key-padding-x-sm: 0.375rem;
+  --ls-key-padding-x-md: 0.5rem;
+  --ls-key-gap: 0.125rem;
+  --ls-hint-gap: 0.375rem;
+  --ls-hint-offset: 0.5rem;
+  --ls-badge-size: 1rem;
+  --ls-badge-radius: 0.375rem;
+  --ls-badge-shadow: 0 1px 3px oklch(0 0 0 / 10%), 0 1px 2px -1px oklch(0 0 0 / 10%);
+  --ls-toggle-radius: 0;
+  --ls-toggle-option-radius: 0;
+  --ls-toggle-gap: 0.25rem;
+  --ls-toggle-mark-size: 0.375rem;
+  --ls-toggle-letter-spacing: 0.05em;
+  --ls-bar-label-opacity: 0.35;
+  --ls-bar-offset: 1rem;
+  --ls-bar-z: 50;
+  --ls-bar-radius: 9999px;
+  --ls-bar-padding: 0.5rem 1rem;
+  --ls-bar-separator: "\00b7";
+  --ls-bar-blur: blur(12px);
+  --ls-bar-shadow: 0 4px 6px -1px oklch(0 0 0 / 10%), 0 2px 4px -2px oklch(0 0 0 / 10%);
+  --ls-cycle-size: 2rem;
+  --ls-cycle-radius: 0.25rem;
+  --ls-color-surface: oklch(0.20 0.006 56.043);
+  --ls-color-text: oklch(0.985 0.001 106.423);
+  --ls-color-muted: oklch(0.70 0.01 56.259);
+  --ls-color-border: oklch(1 0 0 / 10%);
+  --ls-color-accent: oklch(0.70 0.18 35);
+  --ls-color-focus: oklch(0.70 0.18 35);
+  --ls-color-danger: oklch(0.704 0.191 22.216);
+  --ls-key-bg: oklch(0.25 0.007 34.298);
+  --ls-key-fg: oklch(0.985 0.001 106.423);
+  --ls-key-border: oklch(1 0 0 / 5%);
+  --ls-key-outline-border: oklch(1 0 0 / 7%);
+  --ls-key-sep-color: oklch(0.70 0.01 56.259 / 50%);
+  --ls-key-outline-bg: transparent;
+  --ls-bar-bg: oklch(0.15 0.004 49.25 / 70%);
+  --ls-bar-fg: oklch(0.985 0.001 106.423);
+  --ls-bar-border: oklch(1 0 0 / 10%);
+  --ls-bar-frame-border: oklch(1 0 0 / 4%);
+  --ls-bar-label-fg: oklch(0.70 0.01 56.259 / 60%);
+  --ls-bar-separator-color: oklch(1 0 0 / 6%);
+  --ls-bar-inline-separator-color: oklch(1 0 0 / 3.5%);
+  --ls-bar-key-fg: oklch(0.70 0.01 56.259 / 50%);
+  --ls-bar-key-border: oklch(1 0 0 / 3%);
+  --ls-bar-key-sep-color: oklch(0.70 0.01 56.259 / 30%);
+  --ls-toggle-bg: oklch(0.25 0.007 34.298);
+  --ls-badge-bg: oklch(0.15 0.004 49.25 / 90%);
+  --ls-badge-border: oklch(1 0 0 / 6%);
+  --ls-toggle-active-bg: oklch(0.70 0.18 35);
+  --ls-toggle-active-fg: oklch(1 0 0);
+  --demo-page: oklch(0.15 0.004 49.25);
+}
+
+/* light, explicit: data-ls-color-scheme="light" on an ancestor (white card on a cream page, coral accent) */
+[data-ls-color-scheme="light"] [data-variant="a"] {
+  color-scheme: light;
+  --ls-color-surface: oklch(1 0 0);
+  --ls-color-text: oklch(0.15 0.004 49.25);
+  --ls-color-muted: oklch(0.55 0.013 58.071);
+  --ls-color-border: oklch(0.90 0.01 80);
+  --ls-color-accent: oklch(0.68 0.18 35);
+  --ls-color-focus: oklch(0.68 0.18 35);
+  --ls-color-danger: oklch(0.577 0.245 27.325);
+  --ls-key-bg: oklch(0.96 0.01 80);
+  --ls-key-fg: oklch(0.15 0.004 49.25);
+  --ls-key-border: oklch(0.90 0.01 80 / 50%);
+  --ls-key-outline-border: oklch(0.90 0.01 80 / 70%);
+  --ls-key-sep-color: oklch(0.55 0.013 58.071 / 50%);
+  --ls-bar-bg: oklch(95.162% 0.0244 83.39 / 70%);
+  --ls-bar-fg: oklch(0.15 0.004 49.25);
+  --ls-bar-border: oklch(0.90 0.01 80);
+  --ls-bar-frame-border: oklch(0.90 0.01 80 / 40%);
+  --ls-bar-label-fg: oklch(0.55 0.013 58.071 / 60%);
+  --ls-bar-separator-color: oklch(0.90 0.01 80 / 60%);
+  --ls-bar-inline-separator-color: oklch(0.90 0.01 80 / 35%);
+  --ls-bar-key-fg: oklch(0.55 0.013 58.071 / 50%);
+  --ls-bar-key-border: oklch(0.90 0.01 80 / 30%);
+  --ls-bar-key-sep-color: oklch(0.55 0.013 58.071 / 30%);
+  --ls-toggle-bg: oklch(0.96 0.01 80);
+  --ls-badge-bg: oklch(95.162% 0.0244 83.39 / 90%);
+  --ls-badge-border: oklch(0.90 0.01 80 / 60%);
+  --ls-toggle-active-bg: oklch(0.68 0.18 35);
+  --ls-toggle-active-fg: oklch(1 0 0);
+  --demo-page: oklch(95.162% 0.0244 83.39);
+}
+
+/* light, only when the app asks and the OS prefers light: data-ls-color-scheme="auto" on an ancestor */
+@media (prefers-color-scheme: light) {
+  [data-ls-color-scheme="auto"] [data-variant="a"] {
+    color-scheme: light;
+    --ls-color-surface: oklch(1 0 0);
+    --ls-color-text: oklch(0.15 0.004 49.25);
+    --ls-color-muted: oklch(0.55 0.013 58.071);
+    --ls-color-border: oklch(0.90 0.01 80);
+    --ls-color-accent: oklch(0.68 0.18 35);
+    --ls-color-focus: oklch(0.68 0.18 35);
+    --ls-color-danger: oklch(0.577 0.245 27.325);
+    --ls-key-bg: oklch(0.96 0.01 80);
+    --ls-key-fg: oklch(0.15 0.004 49.25);
+    --ls-key-border: oklch(0.90 0.01 80 / 50%);
+    --ls-key-outline-border: oklch(0.90 0.01 80 / 70%);
+    --ls-key-sep-color: oklch(0.55 0.013 58.071 / 50%);
+    --ls-bar-bg: oklch(95.162% 0.0244 83.39 / 70%);
+    --ls-bar-fg: oklch(0.15 0.004 49.25);
+    --ls-bar-border: oklch(0.90 0.01 80);
+    --ls-bar-frame-border: oklch(0.90 0.01 80 / 40%);
+    --ls-bar-label-fg: oklch(0.55 0.013 58.071 / 60%);
+    --ls-bar-separator-color: oklch(0.90 0.01 80 / 60%);
+    --ls-bar-inline-separator-color: oklch(0.90 0.01 80 / 35%);
+    --ls-bar-key-fg: oklch(0.55 0.013 58.071 / 50%);
+    --ls-bar-key-border: oklch(0.90 0.01 80 / 30%);
+    --ls-bar-key-sep-color: oklch(0.55 0.013 58.071 / 30%);
+    --ls-toggle-bg: oklch(0.96 0.01 80);
+    --ls-badge-bg: oklch(95.162% 0.0244 83.39 / 90%);
+    --ls-badge-border: oklch(0.90 0.01 80 / 60%);
+    --ls-toggle-active-bg: oklch(0.68 0.18 35);
+    --ls-toggle-active-fg: oklch(1 0 0);
+    --demo-page: oklch(95.162% 0.0244 83.39);
+  }
+}
+
+/* ---- component rules (final class names; to promote, wrap each selector in :where() and drop the variant prefix) ---- */
+[data-variant="a"] .ls-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ls-hint-gap);
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-key-font-size-sm);
+  color: var(--ls-color-muted);
+  vertical-align: middle;
+}
+[data-variant="a"] .ls-hint__label {
+  font-family: system-ui, sans-serif;
+  font-size: 0.75rem;
+}
+[data-variant="a"] .ls-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ls-key-gap);
+}
+/* key cap: md is the default (12px text, 24px tall, 8px padding); sm is 11px, 20px, 6px */
+[data-variant="a"] .ls-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  block-size: var(--ls-key-height-md);
+  padding-inline: var(--ls-key-padding-x-md);
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-key-font-size-md);
+  font-weight: 600;
+  line-height: 1;
+  background: var(--ls-key-bg);
+  color: var(--ls-key-fg);
+  border: 1px solid var(--ls-key-border);
+  border-radius: var(--ls-key-radius);
+}
+[data-variant="a"] .ls-hint--sm .ls-key {
+  block-size: var(--ls-key-height-sm);
+  padding-inline: var(--ls-key-padding-x-sm);
+  font-size: var(--ls-key-font-size-sm);
+}
+[data-variant="a"] .ls-hint--outline .ls-key {
+  background: var(--ls-key-outline-bg);
+  border-color: var(--ls-key-outline-border);
+}
+[data-variant="a"] .ls-keys__sep {
+  margin-inline: 0;
+  color: var(--ls-key-sep-color);
+  font-size: var(--ls-font-size-sm);
+}
+/* badge: a 16px chip with the key letter on the page color at 90%, a soft shadow; it never takes pointer events */
+[data-variant="a"] .ls-badge {
+  display: inline-flex;
+  vertical-align: middle;
+  pointer-events: none;
+}
+[data-variant="a"] .ls-badge .ls-key {
+  min-inline-size: var(--ls-badge-size);
+  block-size: var(--ls-badge-size);
+  padding-inline: 0.25rem;
+  font-size: var(--ls-font-size-sm);
+  font-weight: 700;
+  background: var(--ls-badge-bg);
+  color: var(--ls-color-text);
+  border-color: var(--ls-badge-border);
+  border-radius: var(--ls-badge-radius);
+  box-shadow: var(--ls-badge-shadow);
+}
+[data-variant="a"] .ls-badge--outline .ls-key {
+  background: var(--ls-key-outline-bg);
+}
+[data-variant="a"] .ls-with-shortcut__hint {
+  margin-inline-start: var(--ls-hint-offset);
+}
+/* bar, floating look (default): a pill, page color at 70%, blur, 1px border at 40%, an eyebrow label with a divider, a dot between entries */
+[data-variant="a"] .ls-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  padding: var(--ls-bar-padding);
+  background: var(--ls-bar-bg);
+  color: var(--ls-bar-fg);
+  border: 1px solid var(--ls-bar-frame-border);
+  border-radius: var(--ls-bar-radius);
+  box-shadow: var(--ls-bar-shadow);
+  backdrop-filter: var(--ls-bar-blur);
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-md);
+}
+[data-variant="a"] .ls-bar--static {
+  position: static;
+}
+[data-variant="a"] .ls-bar--bottom {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: var(--ls-bar-offset);
+  margin-inline: auto;
+  z-index: var(--ls-bar-z);
+}
+[data-variant="a"] .ls-bar__label {
+  flex-shrink: 0;
+  margin-inline-end: 0.75rem;
+  padding-inline-end: 0.75rem;
+  color: var(--ls-bar-label-fg);
+  font-size: var(--ls-font-size-md);
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  border-inline-end: 1px solid var(--ls-bar-frame-border);
+}
+[data-variant="a"] .ls-bar__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-variant="a"] .ls-bar__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ls-hint-gap);
+}
+[data-variant="a"] .ls-bar__item + .ls-bar__item::before {
+  content: var(--ls-bar-separator);
+  margin-inline-end: 0.625rem;
+  margin-inline-start: -0.0625rem;
+  color: var(--ls-bar-separator-color);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+[data-variant="a"] .ls-bar__entry-label {
+  color: var(--ls-color-muted);
+  font-family: system-ui, sans-serif;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+/* bar, in a header: no pill, no frame; each entry stacks muted key caps over a 9px label at 35%, a dot between entries */
+[data-variant="a"] .demo-header .ls-bar {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+[data-variant="a"] .demo-header .ls-bar__list {
+  align-items: center;
+}
+/* column-reverse puts the key cap (second in the DOM) above the label (first in the DOM) without changing the reading order */
+[data-variant="a"] .demo-header .ls-bar__item {
+  flex-direction: column-reverse;
+  flex-shrink: 0;
+  gap: 0.125rem;
+}
+/* the dot is pinned in the middle of the 8px + 8px gap, because column-reverse would move a flow pseudo-element to the bottom */
+[data-variant="a"] .demo-header .ls-bar__item {
+  position: relative;
+}
+[data-variant="a"] .demo-header .ls-bar__item + .ls-bar__item {
+  margin-inline-start: 1.1875rem;
+}
+[data-variant="a"] .demo-header .ls-bar__item + .ls-bar__item::before {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: -0.59375rem;
+  margin: 0;
+  translate: -50% -50%;
+  color: var(--ls-bar-inline-separator-color);
+  font-size: var(--ls-font-size-sm);
+}
+[data-variant="a"] .demo-header .ls-bar__entry-label {
+  max-inline-size: 5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ls-color-muted);
+  opacity: var(--ls-bar-label-opacity);
+  font-size: 0.5625rem;
+  line-height: 1;
+}
+/* muted key caps of the header (bar and the two short notes): 16px tall, 10px, 1px border, transparent, text and sep dimmed */
+[data-variant="a"] .demo-header .ls-hint .ls-key {
+  block-size: 1rem;
+  padding-inline: 0.25rem;
+  font-size: var(--ls-font-size-sm);
+  font-weight: 400;
+  color: var(--ls-bar-key-fg);
+  background: transparent;
+  border-color: var(--ls-bar-key-border);
+}
+[data-variant="a"] .demo-header .ls-keys__sep {
+  margin-inline: 0.125rem;
+  color: var(--ls-bar-key-sep-color);
+  font-size: 0.5625rem;
+}
+[data-variant="a"] .demo-header .ls-keys {
+  gap: 0;
+}
+[data-variant="a"] .demo-header .ls-badge .ls-key {
+  block-size: var(--ls-badge-size);
+  padding-inline: 0.25rem;
+  font-size: var(--ls-font-size-sm);
+  font-weight: 700;
+  color: var(--ls-color-text);
+  background: var(--ls-badge-bg);
+  border-color: var(--ls-badge-border);
+}
+/* toggle: square segmented control. Tray: 4px padding and gap, 1px border, muted fill. Option: square, 1px border, mono 10px
+   semibold uppercase; the selected one is coral with white text and a 6px square mark before the label */
+[data-variant="a"] .ls-toggle {
+  display: inline-flex;
+  align-items: center;
+  inline-size: fit-content;
+  padding: var(--ls-toggle-gap);
+  gap: var(--ls-toggle-gap);
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-md);
+  background: var(--ls-toggle-bg);
+  border: 1px solid var(--ls-color-border);
+  border-radius: var(--ls-toggle-radius);
+}
+[data-variant="a"] .ls-toggle__option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  box-sizing: border-box;
+  padding: 0.375rem 0.625rem;
+  font: inherit;
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-sm);
+  font-weight: 600;
+  /* Measured in the real toggle: 15px line box (1.5), so options are 29px tall and the tray 39px */
+  line-height: 1.5;
+  letter-spacing: var(--ls-toggle-letter-spacing);
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: var(--ls-color-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--ls-toggle-option-radius);
+  cursor: pointer;
+  transition: color 150ms, border-color 150ms, background-color 150ms;
+}
+@media (pointer: coarse) {
+  [data-variant="a"] .ls-toggle__option {
+    min-block-size: 2.75rem;
+  }
+}
+[data-variant="a"] .ls-toggle__option:hover:not([data-active="true"]) {
+  color: var(--ls-color-text);
+  border-color: var(--ls-color-border);
+}
+[data-variant="a"] .ls-toggle__option[data-active="true"] {
+  background: var(--ls-toggle-active-bg);
+  border-color: var(--ls-toggle-active-bg);
+  color: var(--ls-toggle-active-fg);
+}
+[data-variant="a"] .ls-toggle__option[data-active="true"]::before {
+  content: "";
+  flex-shrink: 0;
+  inline-size: var(--ls-toggle-mark-size);
+  block-size: var(--ls-toggle-mark-size);
+  background: currentColor;
+}
+[data-variant="a"] .ls-toggle__option:focus-visible {
+  outline: 2px solid var(--ls-color-focus);
+  outline-offset: 1px;
+}
+@media (forced-colors: active) {
+  [data-variant="a"] .ls-key,
+  [data-variant="a"] .ls-bar,
+  [data-variant="a"] .ls-toggle {
+    border-color: ButtonBorder;
+    background: Canvas;
+    color: CanvasText;
+  }
+  [data-variant="a"] .ls-toggle__option[data-active="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+[data-variant="a"] {
+  background: var(--demo-page);
+  color: var(--ls-color-text);
+}
+
+/* ---- cycle button: one icon button that steps through the modes (bar, inline, disabled); a look per mode ----
+   bar = filled coral, inline = coral outline, disabled = soft danger. 32px square, 4px radius, 1px border. */
+[data-variant="a"] .ls-cycle {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--ls-cycle-size);
+  block-size: var(--ls-cycle-size);
+  padding: 0;
+  color: var(--ls-toggle-active-fg);
+  background: var(--ls-color-accent);
+  border: 1px solid transparent;
+  border-radius: var(--ls-cycle-radius);
+  cursor: pointer;
+  transition: transform 100ms ease;
+}
+[data-variant="a"] .ls-cycle:active {
+  transform: scale(0.9);
+}
+[data-variant="a"] .ls-cycle[data-mode="inline"] {
+  color: var(--ls-color-accent);
+  background: transparent;
+  border-color: var(--ls-color-accent);
+}
+[data-variant="a"] .ls-cycle[data-mode="disabled"] {
+  color: var(--ls-color-danger);
+  background: color-mix(in oklab, var(--ls-color-danger) 10%, transparent);
+  border-color: color-mix(in oklab, var(--ls-color-danger) 30%, transparent);
+}
+[data-variant="a"] .ls-cycle:focus-visible {
+  outline: 2px solid var(--ls-color-focus);
+  outline-offset: 1px;
+}
+[data-variant="a"] .ls-cycle svg {
+  display: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+[data-variant="a"] .ls-cycle[data-mode="bar"] .demo-glyph--bar,
+[data-variant="a"] .ls-cycle[data-mode="inline"] .demo-glyph--inline,
+[data-variant="a"] .ls-cycle[data-mode="disabled"] .demo-glyph--disabled {
+  display: block;
+}
+/* demo-only tooltip: shown on hover and on keyboard focus */
+[data-variant="a"] .demo-tip {
+  position: relative;
+  display: inline-flex;
+}
+[data-variant="a"] .demo-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  padding: 0.25rem 0.5rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: var(--demo-page);
+  background: var(--ls-color-text);
+  border-radius: var(--ls-cycle-radius);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+[data-variant="a"] .demo-tip:hover::after,
+[data-variant="a"] .demo-tip:focus-within::after {
+  opacity: 1;
+}
+
+/* ---- demo-only rules (not part of the library): a button, a select, and a mock app header for the three modes ---- */
+[data-variant="a"] .demo-button {
+  box-sizing: border-box;
+  block-size: 2rem;
+  padding-inline: 0.625rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ls-toggle-active-fg);
+  background: var(--ls-color-accent);
+  border: 1px solid transparent;
+  border-radius: var(--ls-radius);
+  cursor: pointer;
+}
+[data-variant="a"] .demo-select {
+  box-sizing: border-box;
+  block-size: 2.25rem;
+  padding-inline: 0.625rem;
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-md);
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  color: var(--ls-color-text);
+  background: var(--ls-color-surface);
+  border: 1px solid var(--ls-color-border);
+  border-radius: var(--ls-radius);
+}
+[data-variant="a"] .demo-select:focus-visible {
+  outline: 2px solid var(--ls-color-focus);
+  outline-offset: 1px;
+}
+[data-variant="a"] .demo-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  min-block-size: 4rem;
+  padding: 0.5rem 1rem;
+  background: color-mix(in oklab, var(--ls-color-surface) 95%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--ls-color-text);
+  border: 0;
+  border-block-end: 1px solid var(--ls-color-border);
+  border-radius: 0;
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-md);
+}
+[data-variant="a"] .demo-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+[data-variant="a"] .demo-logo::before {
+  content: "";
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  background: var(--ls-color-accent);
+  border-radius: var(--ls-radius);
+}
+[data-variant="a"] .demo-nav {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+}
+[data-variant="a"] .demo-link {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: 2rem;
+  padding-inline: 0.625rem;
+  color: var(--ls-color-muted);
+  font-size: var(--ls-font-size-md);
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: var(--ls-radius);
+}
+[data-variant="a"] .demo-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+[data-variant="a"] .demo-link[aria-current="page"] {
+  color: var(--ls-color-accent);
+}
+[data-variant="a"] .demo-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+[data-variant="a"] .demo-note-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+[data-variant="a"] .demo-divider {
+  flex-shrink: 0;
+  inline-size: 1px;
+  block-size: 1rem;
+  background: color-mix(in oklab, var(--ls-color-border) 40%, transparent);
+}
+[data-variant="a"] .demo-icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  font-size: var(--ls-font-size-md);
+  font-weight: 700;
+  color: var(--ls-toggle-active-fg);
+  background: var(--ls-color-accent);
+  border-radius: var(--ls-radius);
+}
+/* corner placement is deferred in the library: here the badge is pinned by a demo-only positioned wrapper */
+[data-variant="a"] .demo-anchor {
+  position: relative;
+  display: inline-flex;
+}
+[data-variant="a"] .demo-anchor > .ls-badge {
+  position: absolute;
+  inset-block-end: -0.25rem;
+  inset-inline-end: -0.25rem;
+}
+[data-variant="a"] .demo-disabled-note {
+  color: var(--ls-color-muted);
+  opacity: var(--ls-bar-label-opacity);
+  font-size: var(--ls-font-size-sm);
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+}

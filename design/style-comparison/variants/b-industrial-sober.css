@@ -1,0 +1,311 @@
+/*
+ * B. Sober industrial
+ * Same structure, calmer: neutral warm grey, a muted brick accent, smaller radius, keys with a thicker bottom edge like a keyboard cap.
+ * Design values written from the look reference in planning/requirements.md. Nothing copied from any product.
+ * Variable names are the final candidates of spec 3.3. Dark has three signals, like the shipped theme will:
+ *   .dark on an ancestor, [data-ls-color-scheme="dark"], and [data-ls-color-scheme="auto"] (follows the OS).
+ * With no signal the page is light, whatever the OS prefers.
+ */
+
+/* light (default) */
+[data-variant="b"] {
+  color-scheme: light;
+  --ls-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --ls-font-size-sm: 0.6875rem;
+  --ls-font-size-md: 0.75rem;
+  --ls-radius: 0.375rem;
+  --ls-radius-sm: 0.25rem;
+  --ls-badge-radius: var(--ls-radius-sm);
+  --ls-badge-shadow: none;
+  --ls-badge-bg: var(--ls-key-bg);
+  --ls-toggle-radius: var(--ls-radius);
+  --ls-toggle-option-radius: var(--ls-radius-sm);
+  --ls-toggle-letter-spacing: 0;
+  --ls-bar-label-opacity: 1;
+  --ls-key-height-sm: 1.25rem;
+  --ls-key-height-md: 1.5rem;
+  --ls-key-padding-x: 0.375rem;
+  --ls-key-gap: 0.25rem;
+  --ls-hint-offset: 0.5rem;
+  --ls-badge-size: 1rem;
+  --ls-bar-offset: 1rem;
+  --ls-bar-z: 50;
+  --ls-bar-separator: "·";
+  --ls-bar-blur: blur(8px);
+  --ls-bar-shadow: 0 4px 12px -4px oklch(0 0 0 / 0.2);
+  --ls-color-surface: oklch(0.97 0.004 95);
+  --ls-color-text: oklch(0.22 0.01 90);
+  --ls-color-muted: oklch(0.45 0.01 90);
+  --ls-color-border: oklch(0.7 0.008 90);
+  --ls-color-accent: oklch(0.52 0.12 40);
+  --ls-color-focus: oklch(0.5 0.12 40);
+  --ls-key-bg: oklch(0.93 0.005 95);
+  --ls-key-fg: oklch(0.22 0.01 90);
+  --ls-key-border: oklch(0.6 0.01 90);
+  --ls-key-sep-color: oklch(0.5 0.01 90);
+  --ls-key-outline-bg: transparent;
+  --ls-bar-bg: oklch(0.98 0.004 95 / 0.85);
+  --ls-bar-fg: oklch(0.22 0.01 90);
+  --ls-bar-border: oklch(0.7 0.008 90);
+  --ls-toggle-bg: oklch(0.93 0.005 95);
+  --ls-toggle-active-bg: oklch(0.52 0.12 40);
+  --ls-toggle-active-fg: oklch(0.98 0.004 95);
+}
+
+/* dark, explicit: .dark class or data-ls-color-scheme="dark" on an ancestor */
+:is(.dark, [data-ls-color-scheme="dark"]) [data-variant="b"] {
+  color-scheme: dark;
+  --ls-color-surface: oklch(0.18 0.006 95);
+  --ls-color-text: oklch(0.94 0.005 95);
+  --ls-color-muted: oklch(0.72 0.01 90);
+  --ls-color-border: oklch(0.5 0.01 90);
+  --ls-color-accent: oklch(0.72 0.12 45);
+  --ls-color-focus: oklch(0.75 0.12 45);
+  --ls-key-bg: oklch(0.27 0.008 95);
+  --ls-key-fg: oklch(0.94 0.005 95);
+  --ls-key-border: oklch(0.55 0.01 90);
+  --ls-key-sep-color: oklch(0.7 0.01 90);
+  --ls-bar-bg: oklch(0.22 0.006 95 / 0.85);
+  --ls-bar-fg: oklch(0.94 0.005 95);
+  --ls-bar-border: oklch(0.5 0.01 90);
+  --ls-toggle-bg: oklch(0.27 0.008 95);
+  --ls-toggle-active-bg: oklch(0.72 0.12 45);
+  --ls-toggle-active-fg: oklch(0.18 0.006 95);
+}
+
+/* dark, only when the app asks: data-ls-color-scheme="auto" on an ancestor */
+@media (prefers-color-scheme: dark) {
+  [data-ls-color-scheme="auto"] [data-variant="b"] {
+    color-scheme: dark;
+    --ls-color-surface: oklch(0.18 0.006 95);
+    --ls-color-text: oklch(0.94 0.005 95);
+    --ls-color-muted: oklch(0.72 0.01 90);
+    --ls-color-border: oklch(0.5 0.01 90);
+    --ls-color-accent: oklch(0.72 0.12 45);
+    --ls-color-focus: oklch(0.75 0.12 45);
+    --ls-key-bg: oklch(0.27 0.008 95);
+    --ls-key-fg: oklch(0.94 0.005 95);
+    --ls-key-border: oklch(0.55 0.01 90);
+    --ls-key-sep-color: oklch(0.7 0.01 90);
+    --ls-bar-bg: oklch(0.22 0.006 95 / 0.85);
+    --ls-bar-fg: oklch(0.94 0.005 95);
+    --ls-bar-border: oklch(0.5 0.01 90);
+    --ls-toggle-bg: oklch(0.27 0.008 95);
+    --ls-toggle-active-bg: oklch(0.72 0.12 45);
+    --ls-toggle-active-fg: oklch(0.18 0.006 95);
+  }
+}
+
+/* light again, so a light section can sit inside a dark one */
+[data-ls-color-scheme="light"] [data-variant="b"] {
+  color-scheme: light;
+  --ls-color-surface: oklch(0.97 0.004 95);
+  --ls-color-text: oklch(0.22 0.01 90);
+  --ls-color-muted: oklch(0.45 0.01 90);
+  --ls-color-border: oklch(0.7 0.008 90);
+  --ls-color-accent: oklch(0.52 0.12 40);
+  --ls-color-focus: oklch(0.5 0.12 40);
+  --ls-key-bg: oklch(0.93 0.005 95);
+  --ls-key-fg: oklch(0.22 0.01 90);
+  --ls-key-border: oklch(0.6 0.01 90);
+  --ls-key-sep-color: oklch(0.5 0.01 90);
+  --ls-bar-bg: oklch(0.98 0.004 95 / 0.85);
+  --ls-bar-fg: oklch(0.22 0.01 90);
+  --ls-bar-border: oklch(0.7 0.008 90);
+  --ls-toggle-bg: oklch(0.93 0.005 95);
+  --ls-toggle-active-bg: oklch(0.52 0.12 40);
+  --ls-toggle-active-fg: oklch(0.98 0.004 95);
+}
+
+/* ---- component rules (final class names; to promote, wrap each selector in :where() and drop the variant prefix) ---- */
+[data-variant="b"] .ls-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-md);
+  color: var(--ls-color-muted);
+  vertical-align: middle;
+}
+[data-variant="b"] .ls-hint--sm {
+  font-size: var(--ls-font-size-sm);
+}
+[data-variant="b"] .ls-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ls-key-gap);
+}
+[data-variant="b"] .ls-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: var(--ls-key-height-md);
+  block-size: var(--ls-key-height-md);
+  padding-inline: var(--ls-key-padding-x);
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-md);
+  font-weight: 600;
+  line-height: 1;
+  background: var(--ls-key-bg);
+  color: var(--ls-key-fg);
+  border: 1px solid var(--ls-key-border);
+  border-radius: var(--ls-radius-sm);
+}
+[data-variant="b"] .ls-hint--sm .ls-key {
+  min-inline-size: var(--ls-key-height-sm);
+  block-size: var(--ls-key-height-sm);
+  font-size: var(--ls-font-size-sm);
+}
+[data-variant="b"] .ls-hint--outline .ls-key {
+  background: var(--ls-key-outline-bg);
+}
+[data-variant="b"] .ls-keys__sep {
+  color: var(--ls-key-sep-color);
+  font-size: var(--ls-font-size-sm);
+}
+[data-variant="b"] .ls-badge {
+  display: inline-flex;
+  vertical-align: middle;
+}
+[data-variant="b"] .ls-badge .ls-key {
+  min-inline-size: var(--ls-badge-size);
+  block-size: var(--ls-badge-size);
+  padding-inline: 0.125rem;
+  font-size: var(--ls-font-size-sm);
+  background: var(--ls-badge-bg);
+  border-radius: var(--ls-badge-radius);
+  box-shadow: var(--ls-badge-shadow);
+}
+[data-variant="b"] .ls-badge--outline .ls-key {
+  background: var(--ls-key-outline-bg);
+}
+[data-variant="b"] .ls-with-shortcut__hint {
+  margin-inline-start: var(--ls-hint-offset);
+}
+[data-variant="b"] .ls-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 1rem;
+  background: var(--ls-bar-bg);
+  color: var(--ls-bar-fg);
+  border: 1px solid var(--ls-bar-border);
+  border-radius: 999px;
+  box-shadow: var(--ls-bar-shadow);
+  backdrop-filter: var(--ls-bar-blur);
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-md);
+}
+[data-variant="b"] .ls-bar--static {
+  position: static;
+}
+[data-variant="b"] .ls-bar--bottom {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: var(--ls-bar-offset);
+  margin-inline: auto;
+  z-index: var(--ls-bar-z);
+}
+[data-variant="b"] .ls-bar__label {
+  color: var(--ls-color-muted);
+  font-size: var(--ls-font-size-sm);
+}
+[data-variant="b"] .ls-bar__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-variant="b"] .ls-bar__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+[data-variant="b"] .ls-bar__item + .ls-bar__item::before {
+  content: var(--ls-bar-separator);
+  margin-inline: 0.625rem;
+  color: var(--ls-color-muted);
+}
+[data-variant="b"] .ls-bar__entry-label {
+  color: var(--ls-color-muted);
+  opacity: var(--ls-bar-label-opacity);
+}
+[data-variant="b"] .ls-toggle {
+  display: inline-flex;
+  padding: 0.125rem;
+  gap: 0.125rem;
+  background: var(--ls-toggle-bg);
+  border: 1px solid var(--ls-color-border);
+  border-radius: var(--ls-toggle-radius);
+}
+[data-variant="b"] .ls-toggle__option {
+  min-block-size: 2rem;
+  padding-inline: 0.75rem;
+  font: inherit;
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-md);
+  color: var(--ls-color-text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--ls-toggle-option-radius);
+  letter-spacing: var(--ls-toggle-letter-spacing);
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  [data-variant="b"] .ls-toggle__option {
+    min-block-size: 2.75rem;
+  }
+}
+[data-variant="b"] .ls-toggle__option[data-active="true"] {
+  background: var(--ls-toggle-active-bg);
+  color: var(--ls-toggle-active-fg);
+}
+[data-variant="b"] .ls-toggle__option:focus-visible {
+  outline: 2px solid var(--ls-color-focus);
+  outline-offset: 2px;
+}
+/* demo-only button used to show the inline hint next to a control */
+[data-variant="b"] .demo-button {
+  min-block-size: 2rem;
+  padding-inline: 0.875rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ls-color-text);
+  background: var(--ls-color-surface);
+  border: 1px solid var(--ls-color-border);
+  border-radius: var(--ls-radius);
+}
+@media (forced-colors: active) {
+  [data-variant="b"] .ls-key,
+  [data-variant="b"] .ls-bar,
+  [data-variant="b"] .ls-toggle {
+    border-color: ButtonBorder;
+    background: Canvas;
+    color: CanvasText;
+  }
+  [data-variant="b"] .ls-toggle__option[data-active="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+[data-variant="b"] {
+  background: var(--ls-color-surface);
+  color: var(--ls-color-text);
+}
+
+/* B: keyboard-cap bottom edge, uppercase bar label with a divider */
+[data-variant="b"] .ls-key {
+  border-block-end-width: 2px;
+}
+[data-variant="b"] .ls-bar__label {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding-inline-end: 0.75rem;
+  border-inline-end: 1px solid var(--ls-bar-border);
+}

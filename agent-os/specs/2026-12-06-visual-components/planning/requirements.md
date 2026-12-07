@@ -73,3 +73,9 @@ markup and class names are rewritten with the `ls-*` naming.
 - Hidden below the large breakpoint today; in the library this is configurable.
 - Lanzate uses Geist Sans and Geist Mono. The library ships no fonts: a system mono stack by default and a variable
   to override it.
+
+## Style decision (2026-12-07)
+
+The owner picked variant A (industrial, matching the real app: brand colors, square toggle options, 4px for key caps and
+buttons) in the stage 1 comparison page. If it ever differs from the app's final design, small adjustments to match are
+expected when the library replaces the app's own components.
