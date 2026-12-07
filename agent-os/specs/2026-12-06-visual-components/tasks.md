@@ -89,7 +89,7 @@ Commits:
 
 ## Stage 2: tokens, `theme.css` pipeline and contrast
 
-Status: ready for manual QA (tests round 1 passed, 2026-12-07)
+Status: done (2026-12-07, f6f1f83)
 Branch: `feature/theme-tokens`
 Depends on: stage 1 (owner pick: variant A, 2026-12-07)
 Goal: `tokens/tokens.json` compiled by Style Dictionary into `dist/theme.css`, exported as `lanzate-shortcuts/theme.css`, with contrast proven.
