@@ -238,7 +238,7 @@ Commits:
 
 ## Stage 4b: ShortcutTooltip
 
-Status: done (2026-12-08, 561b654)
+Status: done (2026-12-08, 518a41d)
 Branch: `feature/shortcut-tooltip`
 Depends on: stage 4 (merge order 4, 4b, 5; the stage 3 `ShortcutHint` and `STYLE_FILES` are used)
 Goal: a standalone hover and focus tooltip with a title and an optional shortcut, independent of the hint mode, positioned with CSS only.
