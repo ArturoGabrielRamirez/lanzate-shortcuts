@@ -1,0 +1,102 @@
+/* ShortcutHint. Every selector is wrapped in :where() (specificity 0); only --ls-* variables carry visual values. */
+:where(.ls-hint) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ls-hint-gap);
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-key-font-size-sm);
+  color: var(--ls-color-muted);
+  vertical-align: middle;
+}
+
+:where(.ls-hint__label) {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+:where(.ls-keys) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ls-key-gap);
+  font: inherit;
+}
+
+:where(.ls-key) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  block-size: var(--ls-key-height-md);
+  padding-inline: var(--ls-key-padding-x-md);
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-key-font-size-md);
+  font-weight: 600;
+  line-height: 1;
+  background: var(--ls-key-bg);
+  color: var(--ls-key-fg);
+  border: 1px solid var(--ls-key-border);
+  border-radius: var(--ls-key-radius);
+}
+
+:where(.ls-hint--sm .ls-key) {
+  block-size: var(--ls-key-height-sm);
+  padding-inline: var(--ls-key-padding-x-sm);
+  font-size: var(--ls-key-font-size-sm);
+}
+
+:where(.ls-hint--outline .ls-key) {
+  background: var(--ls-key-outline-bg);
+  border-color: var(--ls-key-outline-border);
+}
+
+:where(.ls-keys__sep) {
+  color: var(--ls-key-sep-color);
+  font-size: var(--ls-font-size-sm);
+}
+
+/* Small screens. These rules come last so they win over `display` above at the same (zero) specificity. */
+@media (hover: none) and (pointer: coarse) {
+  :where(.ls-hint[data-hide-below="touch"]) {
+    display: none;
+  }
+}
+
+@media (max-width: 639.98px) {
+  :where(.ls-hint[data-hide-below="sm"]) {
+    display: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  :where(.ls-hint[data-hide-below="md"]) {
+    display: none;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  :where(.ls-hint[data-hide-below="lg"]) {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.ls-key) {
+    background: Canvas;
+    color: CanvasText;
+    border-color: ButtonBorder;
+  }
+
+  :where(.ls-hint, .ls-keys__sep) {
+    color: CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :where(.ls-key) {
+    color: var(--ls-color-text);
+    border-color: var(--ls-color-text);
+  }
+
+  :where(.ls-hint, .ls-keys__sep) {
+    color: var(--ls-color-text);
+  }
+}

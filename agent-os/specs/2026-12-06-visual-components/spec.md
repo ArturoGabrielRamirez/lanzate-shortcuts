@@ -1156,3 +1156,9 @@ Stage 2 (code review round 1, 2026-12-07):
 - Dimensions in `tokens.json` use `rem` (4px is `0.25rem`, 6px is `0.375rem`, 2px stack gap is `0.125rem`), as variant A does; only `--ls-toggle-border-width` and `--ls-icon-stroke` are `px`. Same rendered size at the default font size; 3.3 lists the px values for readability.
 - `scripts/build-tokens.ts` also exports `writeTheme()` (the direct-run writer) next to `buildTheme()`, and Style Dictionary warnings are configured to fail the build (`log.warnings: "error"`).
 - The `attw` exclusion was needed and is applied: without it attw reports `NoResolution` for `./theme.css`. Only `./theme.css` is excluded for now; stage 3 adds `./styles.css`. publint passes with no exclusion.
+
+Stage 3 (code review round 1, 2026-12-07):
+
+- `src/styles/base.css` scopes `box-sizing` to `:where(.ls-hint, .ls-hint *)`, not the generic `:where(.ls-*)` of 4.8 (`.ls-*` is not a valid selector). Review decision: make it generic now (for example `:where([class^="ls-"], [class*=" ls-"])`) so stages 4 to 6 do not have to remember to extend it; to be done with the first stage that adds a second component.
+- `./styles.css` is added to the `attw` exclusion (`check:package` is green with both `./theme.css` and `./styles.css` excluded).
+- `scripts/build-styles.ts` also exports `writeStyles()` (the direct-run writer) next to `buildStyles()`, like `build-tokens.ts`.
