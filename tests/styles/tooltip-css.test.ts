@@ -37,11 +37,18 @@ const EXIT_TRANSITION =
   "transition: opacity var(--ls-tooltip-exit-duration) ease-in, translate var(--ls-tooltip-exit-duration) ease-in, scale var(--ls-tooltip-exit-duration) ease-in, display var(--ls-tooltip-exit-duration) allow-discrete";
 
 describe("tooltip.css registration", () => {
-  test("tooltip is the last style file and the built sheet contains it after with-shortcut", () => {
-    expect(STYLE_FILES.at(-1)).toBe("tooltip");
+  test("tooltip comes after with-shortcut and before bar in the list, and the built sheet follows that order", () => {
+    const at = (name: string) => STYLE_FILES.indexOf(name);
+    expect(at("tooltip")).toBeGreaterThan(at("with-shortcut"));
+    expect(at("bar")).toBeGreaterThan(at("tooltip"));
+    expect(STYLE_FILES.at(-1)).toBe("bar");
     const css = buildStyles();
     expect(css.indexOf(":where(.ls-with-shortcut)")).toBeLessThan(
       css.indexOf(":where(.ls-tooltip)"),
+    );
+    expect(css.indexOf(":where(.ls-tooltip)")).toBeLessThan(css.indexOf(":where(.ls-bar)"));
+    expect(css.lastIndexOf(":where(.ls-tooltip__content")).toBeLessThan(
+      css.indexOf(":where(.ls-bar)"),
     );
   });
 

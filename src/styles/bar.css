@@ -1,0 +1,258 @@
+/* ShortcutBar. Every selector is wrapped in :where() (specificity 0); only --ls-* variables carry visual values. */
+
+/* The floating pill: page color at 70%, blur, a 1px frame border, a shadow. */
+:where(.ls-bar) {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  padding: var(--ls-bar-padding);
+  background: var(--ls-bar-bg);
+  color: var(--ls-bar-fg);
+  border: 1px solid var(--ls-bar-frame-border);
+  border-radius: var(--ls-bar-radius);
+  box-shadow: var(--ls-bar-shadow);
+  backdrop-filter: var(--ls-bar-blur);
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-md);
+}
+
+/*
+ * Placement. Plain zero-specificity rules keyed by data-position, so a class or a variable of the app wins with no
+ * override flag. `static` has no rule at all: normal flow. A fixed bar is not portaled.
+ */
+:where(
+  .ls-bar[data-position="bottom"],
+  .ls-bar[data-position="bottom-start"],
+  .ls-bar[data-position="bottom-end"]
+) {
+  position: fixed;
+  inset-block-end: var(--ls-bar-offset);
+  z-index: var(--ls-bar-z);
+}
+
+/* Centered by layout: both inline insets at 0 and auto margins around a max-content box, no translate. */
+:where(.ls-bar[data-position="bottom"]) {
+  inset-inline: 0;
+  margin-inline: auto;
+  max-inline-size: calc(100% - 2 * var(--ls-bar-offset));
+}
+
+:where(.ls-bar[data-position="bottom-start"]) {
+  inset-inline-start: var(--ls-bar-offset);
+  max-inline-size: calc(100% - 2 * var(--ls-bar-offset));
+}
+
+:where(.ls-bar[data-position="bottom-end"]) {
+  inset-inline-end: var(--ls-bar-offset);
+  max-inline-size: calc(100% - 2 * var(--ls-bar-offset));
+}
+
+/*
+ * Tone. The default (`subtle`) keeps the dimmed look: heading, stacked key caps and stacked labels are drawn with
+ * reduced alpha (a documented brand exception to the 4.5:1 rule). `normal` reassigns those variables on the bar itself
+ * to the full muted color with no dimming, which meets 4.5:1 in both schemes. A class on the bar can still override
+ * any single variable, because this rule has zero specificity.
+ */
+:where(.ls-bar[data-tone="normal"]) {
+  --ls-bar-label-fg: var(--ls-color-muted);
+  --ls-bar-key-fg: var(--ls-color-muted);
+  --ls-bar-key-sep-color: var(--ls-color-muted);
+  --ls-bar-label-opacity: 1;
+}
+
+:where(.ls-bar__label) {
+  flex-shrink: 0;
+  margin-inline-end: var(--ls-bar-label-gap);
+  padding-inline-end: var(--ls-bar-label-gap);
+  color: var(--ls-bar-label-fg);
+  font-size: var(--ls-font-size-md);
+  font-weight: 500;
+  letter-spacing: var(--ls-bar-label-letter-spacing);
+  text-transform: uppercase;
+  border-inline-end: 1px solid var(--ls-bar-frame-border);
+}
+
+:where(.ls-bar__list) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.ls-bar__item) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ls-hint-gap);
+}
+
+/* The dot between entries is CSS, so it is not in the DOM or the accessibility tree. */
+:where(.ls-bar__item + .ls-bar__item)::before {
+  content: var(--ls-bar-separator);
+  margin-inline-end: var(--ls-bar-separator-gap);
+  color: var(--ls-bar-separator-color);
+  font-size: var(--ls-bar-entry-font-size);
+  line-height: 1;
+}
+
+:where(.ls-bar__entry-label) {
+  color: var(--ls-color-muted);
+  font-family: var(--ls-font-sans);
+  font-size: var(--ls-bar-entry-font-size);
+  white-space: nowrap;
+}
+
+:where(.ls-bar--sm .ls-bar__entry-label) {
+  font-size: var(--ls-font-size-md);
+}
+
+/*
+ * Stacked layout: each item is a column with the key cap above its label. The DOM order stays label then keys; `order`
+ * moves the keys up (items are not focusable, so the reading order is unaffected). The dot is pinned between the
+ * items by layout, in a box as wide as the gap with its content centered, so no fractional translate is involved and
+ * it never overlaps a key or a label.
+ */
+:where(.ls-bar--stacked .ls-bar__item) {
+  position: relative;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--ls-bar-stack-gap);
+}
+
+:where(.ls-bar--stacked .ls-bar__item + .ls-bar__item) {
+  margin-inline-start: var(--ls-bar-stack-item-gap);
+}
+
+:where(.ls-bar--stacked .ls-bar__item + .ls-bar__item)::before {
+  content: var(--ls-bar-separator);
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  inline-size: var(--ls-bar-stack-item-gap);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ls-bar-inline-separator-color);
+  font-size: var(--ls-font-size-sm);
+  pointer-events: none;
+}
+
+:where(.ls-bar--stacked .ls-bar__hint) {
+  order: -1;
+}
+
+/* Transparent, dimmed key caps, 16px tall. */
+:where(.ls-bar--stacked .ls-bar__hint .ls-key) {
+  block-size: var(--ls-bar-key-height);
+  padding-inline: var(--ls-bar-key-padding-x);
+  font-size: var(--ls-font-size-sm);
+  font-weight: 400;
+  color: var(--ls-bar-key-fg);
+  background: transparent;
+  border-color: var(--ls-bar-key-border);
+}
+
+:where(.ls-bar--stacked .ls-bar__hint .ls-keys) {
+  gap: 0;
+}
+
+:where(.ls-bar--stacked .ls-bar__hint .ls-keys__sep) {
+  margin-inline: var(--ls-key-gap);
+  color: var(--ls-bar-key-sep-color);
+}
+
+:where(.ls-bar--stacked .ls-bar__entry-label) {
+  max-inline-size: var(--ls-bar-stack-label-max-inline-size);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: var(--ls-bar-label-opacity);
+  font-size: var(--ls-bar-stack-label-font-size);
+  line-height: 1;
+}
+
+/* Small screens. These rules come last so they win over `display` above at the same (zero) specificity. */
+@media (hover: none) and (pointer: coarse) {
+  :where(.ls-bar[data-hide-below="touch"]) {
+    display: none;
+  }
+}
+
+@media (max-width: 639.98px) {
+  :where(.ls-bar[data-hide-below="sm"]) {
+    display: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  :where(.ls-bar[data-hide-below="md"]) {
+    display: none;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  :where(.ls-bar[data-hide-below="lg"]) {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.ls-bar) {
+    background: Canvas;
+    color: CanvasText;
+    border-color: ButtonBorder;
+    backdrop-filter: none;
+  }
+
+  :where(.ls-bar__label) {
+    color: CanvasText;
+    border-color: ButtonBorder;
+  }
+
+  :where(.ls-bar__entry-label) {
+    color: CanvasText;
+    opacity: 1;
+  }
+
+  :where(.ls-bar__item + .ls-bar__item)::before {
+    color: CanvasText;
+  }
+
+  :where(.ls-bar--stacked .ls-bar__hint .ls-key) {
+    color: CanvasText;
+    border-color: ButtonBorder;
+  }
+
+  :where(.ls-bar--stacked .ls-bar__hint .ls-keys__sep) {
+    color: CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :where(.ls-bar) {
+    border-color: var(--ls-bar-fg);
+  }
+
+  :where(.ls-bar__label, .ls-bar__entry-label) {
+    color: var(--ls-bar-fg);
+    opacity: 1;
+  }
+
+  :where(.ls-bar__item + .ls-bar__item)::before {
+    color: var(--ls-bar-fg);
+  }
+
+  :where(.ls-bar--stacked .ls-bar__hint .ls-key) {
+    color: var(--ls-bar-fg);
+    border-color: var(--ls-bar-fg);
+  }
+
+  :where(.ls-bar--stacked .ls-bar__hint .ls-keys__sep) {
+    color: var(--ls-bar-fg);
+  }
+}

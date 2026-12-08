@@ -5,7 +5,14 @@ import { fileURLToPath } from "node:url";
  * a directory read would sort alphabetically and put `badge` before `hint`. A listed file that does not exist
  * throws. Each stage appends its own file here, in the same commit that adds the file.
  */
-export const STYLE_FILES: readonly string[] = ["base", "hint", "badge", "with-shortcut", "tooltip"];
+export const STYLE_FILES: readonly string[] = [
+  "base",
+  "hint",
+  "badge",
+  "with-shortcut",
+  "tooltip",
+  "bar",
+];
 
 /** Folder with the hand-written rules. */
 export const STYLES_DIR = fileURLToPath(new URL("../../src/styles/", import.meta.url));
