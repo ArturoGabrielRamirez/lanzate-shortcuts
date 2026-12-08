@@ -143,26 +143,26 @@ Commits:
 
 ## Stage 3: ShortcutHint and the styles build
 
-Status: pending
+Status: ready for manual QA
 Branch: `feature/shortcut-hint`
 Depends on: stage 2
 Goal: `ShortcutHint` renders platform-formatted `<kbd>` combinations, styled by `dist/styles.css` (built by `scripts/build-styles.ts`).
 
 Tasks:
 
-- [ ] `src/react/shared/join-class-names.ts`
-- [ ] `src/react/hint/types/` (one file each): `hint-content.ts`, `hint-size.ts`, `hint-variant.ts`, `hint-hide-below.ts`, `key-parts.ts`,
+- [x] `src/react/shared/join-class-names.ts`
+- [x] `src/react/hint/types/` (one file each): `hint-content.ts`, `hint-size.ts`, `hint-variant.ts`, `hint-hide-below.ts`, `key-parts.ts`,
       `shortcut-hint-props.ts`
-- [ ] `src/react/hint/constants/hint-defaults.ts` (content, size, variant, hideBelow)
-- [ ] `src/react/hint/use-key-parts.ts`: memoized parse, unconditional `usePlatform()`, separator rule (spec 4.1); returns `combinationLabel` ("Ctrl + K") for the badge
-- [ ] `src/react/hint/shortcut-hint.tsx` (`forwardRef`, `data-slot`, `data-hide-below`, `ls-*`, nested `kbd`, gap from CSS)
-- [ ] `src/styles/base.css`, `hint.css` (all selectors `:where`, only `--ls-*`, `[data-hide-below]` rules, forced-colors,
+- [x] `src/react/hint/constants/hint-defaults.ts` (content, size, variant, hideBelow)
+- [x] `src/react/hint/use-key-parts.ts`: memoized parse, unconditional `usePlatform()`, separator rule (spec 4.1); returns `combinationLabel` ("Ctrl + K") for the badge
+- [x] `src/react/hint/shortcut-hint.tsx` (`forwardRef`, `data-slot`, `data-hide-below`, `ls-*`, nested `kbd`, gap from CSS)
+- [x] `src/styles/base.css`, `hint.css` (all selectors `:where`, only `--ls-*`, `[data-hide-below]` rules, forced-colors,
       prefers-contrast) and `scripts/build-styles.ts` (`buildStyles()` concatenates the explicit ordered list
       `STYLE_FILES` from `scripts/constants/style-files.ts`, never a directory read; starts as `base`, `hint`; a listed missing
       file throws; writes `dist/styles.css`). Stages 4, 5 and 6 append `badge` and `with-shortcut`, `bar`, `toggle` in the same commit as the CSS file
-- [ ] `src/react/hint/use-key-parts.ts` takes a string only (the bar will pass `entry.keys`)
-- [ ] `package.json`: `exports["./styles.css"]`, `build:css` runs both scripts
-- [ ] `src/react/index.ts`: export `ShortcutHint`, `ShortcutHintProps` and the four option types
+- [x] `src/react/hint/use-key-parts.ts` takes a string only (the bar will pass `entry.keys`)
+- [x] `package.json`: `exports["./styles.css"]`, `build:css` runs both scripts
+- [x] `src/react/index.ts`: export `ShortcutHint`, `ShortcutHintProps` and the four option types
 
 Done criteria: SSR output has `Ctrl+K` and the client switches to `⌘K` on Mac without a hydration warning; invalid `keys` throws;
 `label-and-keys` with no label renders keys only; the hint renders in `disabled` mode; core entry size unchanged.
