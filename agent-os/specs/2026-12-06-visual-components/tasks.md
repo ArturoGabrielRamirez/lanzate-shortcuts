@@ -278,7 +278,7 @@ Commits:
 
 ## Stage 5: contextual bar
 
-Status: ready for manual QA
+Status: done (2026-12-08, bf351fa)
 Branch: `feature/shortcut-bar`
 Depends on: stage 4
 Goal: the bar lists the active shortcuts in `bar` mode and renders nothing in the other modes.
