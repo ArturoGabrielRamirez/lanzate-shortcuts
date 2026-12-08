@@ -19,6 +19,15 @@ const PAIRS: readonly Pair[] = [
     // 4.5:1 (2026-12-07). The value is overridable through `--ls-toggle-active-fg`.
     exception: { light: 3.11, dark: 2.88 },
   },
+  {
+    name: "tooltip text on tooltip",
+    fg: "--ls-tooltip-fg",
+    bg: "--ls-tooltip-bg",
+    min: 4.5,
+    // BRAND EXCEPTION: white text on the coral accent, as in the owner's app tooltip (decided 2026-12-07, spec 7).
+    // The value is overridable through `--ls-tooltip-fg` and `--ls-tooltip-bg`.
+    exception: { light: 3.11, dark: 2.88 },
+  },
   { name: "muted text on toggle tray", fg: "--ls-color-muted", bg: "--ls-toggle-bg", min: 4.5 },
   { name: "text on toggle tray (select)", fg: "--ls-color-text", bg: "--ls-toggle-bg", min: 4.5 },
   {
