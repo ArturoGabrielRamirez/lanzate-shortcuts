@@ -1,4 +1,4 @@
-/* Shared box model for every library element. Zero specificity, so any rule of the app wins. */
-:where(.ls-hint, .ls-hint *) {
+/* Shared box model for every library element (anything with an ls-* class). Zero specificity, so any rule of the app wins. */
+:where([class^="ls-"], [class*=" ls-"]) {
   box-sizing: border-box;
 }

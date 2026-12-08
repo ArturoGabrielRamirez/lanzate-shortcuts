@@ -1162,3 +1162,10 @@ Stage 3 (code review round 1, 2026-12-07):
 - `src/styles/base.css` scopes `box-sizing` to `:where(.ls-hint, .ls-hint *)`, not the generic `:where(.ls-*)` of 4.8 (`.ls-*` is not a valid selector). Review decision: make it generic now (for example `:where([class^="ls-"], [class*=" ls-"])`) so stages 4 to 6 do not have to remember to extend it; to be done with the first stage that adds a second component.
 - `./styles.css` is added to the `attw` exclusion (`check:package` is green with both `./theme.css` and `./styles.css` excluded).
 - `scripts/build-styles.ts` also exports `writeStyles()` (the direct-run writer) next to `buildStyles()`, like `build-tokens.ts`.
+
+Stage 4 (code review round 1, 2026-12-08):
+
+- `src/styles/base.css` is now the generic `:where([class^="ls-"], [class*=" ls-"])`, closing the stage 3 note above. Every library element carries an `ls-*` class, so nothing is lost.
+- The `end` margin rule is keyed by `[data-placement="end"]` (`:where(.ls-with-shortcut__hint[data-placement="end"])`), not by the bare `.ls-with-shortcut__hint` of 4.4, so a corner badge does not get the in-flow margin. The `pointer-events: none` is on the four corner rules only; the standalone badge keeps pointer events.
+- `ShortcutBadge` sets `aria-label` only when the caller gave neither `aria-label` nor `aria-labelledby` (4.3 said "wins"; this avoids two competing names). The default `title` (the combination) is set only when the caller gave no `title`, no `aria-label` and no `aria-labelledby`, so a caller name is never contradicted by the hover text.
+- A private type file `src/react/hint/types/with-shortcut-appearance.ts` holds `"hint" | "badge"` (not in the barrel; the public export count stays as in 3.1).

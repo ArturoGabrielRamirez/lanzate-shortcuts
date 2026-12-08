@@ -186,30 +186,30 @@ Commits:
 
 ## Stage 4: ShortcutBadge and WithShortcut
 
-Status: pending
+Status: done (2026-12-08, f9de8e6)
 Branch: `feature/with-shortcut`
 Depends on: stage 3
 Goal: a badge, and a `WithShortcut` that shows a hint after the child (`end`, fragment) or on a corner (wrapper) in `inline` mode; `end` leaves nothing otherwise.
 
 Tasks:
 
-- [ ] `src/react/hint/types/shortcut-badge-props.ts`, `with-shortcut-props.ts`, `with-shortcut-placement.ts` (`"end" | "top-start" | "top-end" | "bottom-start" | "bottom-end"`)
-- [ ] Corner placements (spec 4.4, Q8 option A): when `placement` is a corner, render `<span data-slot="with-shortcut" class="ls-with-shortcut" data-placement>{child}{hint}</span>`
+- [x] `src/react/hint/types/shortcut-badge-props.ts`, `with-shortcut-props.ts`, `with-shortcut-placement.ts` (`"end" | "top-start" | "top-end" | "bottom-start" | "bottom-end"`)
+- [x] Corner placements (spec 4.4, Q8 option A): when `placement` is a corner, render `<span data-slot="with-shortcut" class="ls-with-shortcut" data-placement>{child}{hint}</span>`
       with the wrapper present in every mode (child always first, so it never remounts); the hint is always a `ShortcutBadge` with `data-placement` and `ls-with-shortcut__hint`;
       `appearance` and `content` ignored for corners; `wrapperClassName` joined with `joinClassNames`; `aria-keyshortcuts` and `aria-describedby` clone logic shared with `end`;
       `placement="end"` keeps the fragment and leaves nothing in `bar` and `disabled`. Q8 is decided (option A); the wrapper stays inert
-- [ ] `src/react/hint/shortcut-badge.tsx` (`forwardRef`, main key only, `min-inline-size`, `role="img"` with `aria-label` and `title` = full combination, caller `aria-label` and `title` win; `hideBelow` default `"never"`)
-- [ ] `src/react/hint/with-shortcut.tsx`: fragment `<>{child}{showHint && <Hint/>}</>`, `useHintMode` gate, unconditional `useKeyParts`,
+- [x] `src/react/hint/shortcut-badge.tsx` (`forwardRef`, main key only, `min-inline-size`, `role="img"` with `aria-label` and `title` = full combination, caller `aria-label` and `title` win; `hideBelow` default `"never"`)
+- [x] `src/react/hint/with-shortcut.tsx`: fragment `<>{child}{showHint && <Hint/>}</>`, `useHintMode` gate, unconditional `useKeyParts`,
       `visible`, `appearance`, `aria-keyshortcuts` through `cloneElement` (single element only, no overwrite, `key` and `ref` kept),
       no `aria-hidden` on the hint (spec 4.4); `useId()` called unconditionally, passed as `id` to the hint, and the same clone
       adds `aria-describedby` (existing value + the hint id, appended, no duplicate) only when the hint is rendered; nothing added otherwise
-- [ ] `src/styles/badge.css`, `with-shortcut.css` (all `:where`; `end`: `.ls-with-shortcut__hint` `margin-inline-start: var(--ls-hint-offset)`, vertical alignment;
+- [x] `src/styles/badge.css`, `with-shortcut.css` (all `:where`; `end`: `.ls-with-shortcut__hint` `margin-inline-start: var(--ls-hint-offset)`, vertical alignment;
       corners: `.ls-with-shortcut { position: relative; display: inline-block }` and four `[data-placement="..."]` rules with `position: absolute`, logical insets from
       `--ls-hint-corner-offset`, `pointer-events: none`); append `badge` and `with-shortcut` to `STYLE_FILES` (after `hint`)
-- [ ] `tokens/tokens.json` (stage 2 file, small addition here): add `--ls-hint-corner-offset` if stage 2 did not already include it (spec 3.3)
-- [ ] `src/react/index.ts`: export `ShortcutBadge`, `ShortcutBadgeProps`, `WithShortcut`, `WithShortcutProps`, `WithShortcutPlacement`
-- [ ] Apply the decided Q1, Q2 (as changed 2026-12-07), Q3, Q5 and Q7 answers: `WithShortcut` `hideBelow` default `"touch"`, `placement` default `"end"`, fragment for `end`, badge name, standalone hint and badge always render
-- [ ] Document the block-child note (flex row) in the component comment; the README text comes in stage 7
+- [x] `tokens/tokens.json` (stage 2 file, small addition here): add `--ls-hint-corner-offset` if stage 2 did not already include it (spec 3.3)
+- [x] `src/react/index.ts`: export `ShortcutBadge`, `ShortcutBadgeProps`, `WithShortcut`, `WithShortcutProps`, `WithShortcutPlacement`
+- [x] Apply the decided Q1, Q2 (as changed 2026-12-07), Q3, Q5 and Q7 answers: `WithShortcut` `hideBelow` default `"touch"`, `placement` default `"end"`, fragment for `end`, badge name, standalone hint and badge always render
+- [x] Document the block-child note (flex row) in the component comment; the README text comes in stage 7
 
 Done criteria: the child keeps its DOM node, state and focus across mode changes (for `end` and for every corner); with `placement="end"`, `bar` and `disabled` output is exactly the child
 (no wrapper, no attribute); with a corner placement the only extra node in `bar` and `disabled` is the inert wrapper span (no hint, no ARIA, no id); `inline` shows the hint after it and adds `aria-keyshortcuts` and `aria-describedby` (pointing at the hint's id); with no hint there is no `aria-describedby` and no dangling id; a non-forwarding child still gets a readable hint.

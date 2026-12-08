@@ -5,3 +5,6 @@ node_modules/
 .env*
 .claude/
 *.claude-backup
+
+# Local-only notes (Spanish, not published)
+/agent-os/manual-checks-pending.md

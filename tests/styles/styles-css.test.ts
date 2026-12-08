@@ -142,13 +142,8 @@ describe("hint rules", () => {
 describe("base rules", () => {
   const base = rules.find((rule) => rule.declarations.includes("box-sizing: border-box"));
 
-  test("a box-sizing rule exists and covers the hint and its descendants", () => {
+  test("a box-sizing rule exists and matches every ls-* element, not one component", () => {
     expect(base).toBeDefined();
-    expect(base?.selector).toContain(".ls-hint");
+    expect(base?.selector).toBe(':where([class^="ls-"], [class*=" ls-"])');
   });
-
-  // Code review 1, finding 1: the selector must become generic before stage 4 adds a second component.
-  test.todo(
-    'base.css matches every ls-* element (":where([class^=\\"ls-\\"], [class*=\\" ls-\\"])")',
-  );
 });

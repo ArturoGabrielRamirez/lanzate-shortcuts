@@ -15,3 +15,8 @@ export type { HintContent } from "./hint/types/hint-content";
 export type { HintSize } from "./hint/types/hint-size";
 export type { HintVariant } from "./hint/types/hint-variant";
 export type { HintHideBelow } from "./hint/types/hint-hide-below";
+export { ShortcutBadge } from "./hint/shortcut-badge";
+export type { ShortcutBadgeProps } from "./hint/types/shortcut-badge-props";
+export { WithShortcut } from "./hint/with-shortcut";
+export type { WithShortcutProps } from "./hint/types/with-shortcut-props";
+export type { WithShortcutPlacement } from "./hint/types/with-shortcut-placement";
