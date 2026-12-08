@@ -1,0 +1,41 @@
+/* WithShortcut. Every selector is wrapped in :where() (specificity 0); only --ls-* variables carry visual values. */
+
+/* placement="end": the hint follows the element in flow. */
+:where(.ls-with-shortcut__hint[data-placement="end"]) {
+  margin-inline-start: var(--ls-hint-offset);
+  vertical-align: middle;
+}
+
+/* Corner placements: the wrapper is the positioning box of the element. */
+:where(.ls-with-shortcut) {
+  position: relative;
+  display: inline-block;
+}
+
+:where(.ls-with-shortcut__hint[data-placement="top-start"]),
+:where(.ls-with-shortcut__hint[data-placement="top-end"]),
+:where(.ls-with-shortcut__hint[data-placement="bottom-start"]),
+:where(.ls-with-shortcut__hint[data-placement="bottom-end"]) {
+  position: absolute;
+  pointer-events: none;
+}
+
+:where(.ls-with-shortcut__hint[data-placement="top-start"]) {
+  inset-block-start: var(--ls-hint-corner-offset);
+  inset-inline-start: var(--ls-hint-corner-offset);
+}
+
+:where(.ls-with-shortcut__hint[data-placement="top-end"]) {
+  inset-block-start: var(--ls-hint-corner-offset);
+  inset-inline-end: var(--ls-hint-corner-offset);
+}
+
+:where(.ls-with-shortcut__hint[data-placement="bottom-start"]) {
+  inset-block-end: var(--ls-hint-corner-offset);
+  inset-inline-start: var(--ls-hint-corner-offset);
+}
+
+:where(.ls-with-shortcut__hint[data-placement="bottom-end"]) {
+  inset-block-end: var(--ls-hint-corner-offset);
+  inset-inline-end: var(--ls-hint-corner-offset);
+}

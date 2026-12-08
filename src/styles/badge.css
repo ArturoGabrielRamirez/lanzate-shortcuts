@@ -1,0 +1,70 @@
+/* ShortcutBadge: a square chip with the main key only. Every selector is wrapped in :where() (specificity 0). */
+:where(.ls-badge) {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+:where(.ls-badge .ls-key) {
+  min-inline-size: var(--ls-badge-size);
+  block-size: var(--ls-badge-size);
+  padding-inline: var(--ls-key-gap);
+  font-size: var(--ls-font-size-sm);
+  font-weight: 700;
+  background: var(--ls-badge-bg);
+  color: var(--ls-color-text);
+  border-color: var(--ls-badge-border);
+  border-radius: var(--ls-badge-radius);
+  box-shadow: var(--ls-badge-shadow);
+}
+
+:where(.ls-badge--sm .ls-key) {
+  min-inline-size: var(--ls-key-height-sm);
+  block-size: var(--ls-key-height-sm);
+}
+
+:where(.ls-badge--outline .ls-key) {
+  background: var(--ls-key-outline-bg);
+  border-color: var(--ls-key-outline-border);
+  box-shadow: none;
+}
+
+/* Small screens. These rules come last so they win over `display` above at the same (zero) specificity. */
+@media (hover: none) and (pointer: coarse) {
+  :where(.ls-badge[data-hide-below="touch"]) {
+    display: none;
+  }
+}
+
+@media (max-width: 639.98px) {
+  :where(.ls-badge[data-hide-below="sm"]) {
+    display: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  :where(.ls-badge[data-hide-below="md"]) {
+    display: none;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  :where(.ls-badge[data-hide-below="lg"]) {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.ls-badge .ls-key) {
+    background: Canvas;
+    color: CanvasText;
+    border-color: ButtonBorder;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :where(.ls-badge .ls-key) {
+    color: var(--ls-color-text);
+    border-color: var(--ls-color-text);
+  }
+}
