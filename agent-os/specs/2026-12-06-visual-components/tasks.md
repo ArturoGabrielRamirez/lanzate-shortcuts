@@ -143,7 +143,7 @@ Commits:
 
 ## Stage 3: ShortcutHint and the styles build
 
-Status: ready for manual QA
+Status: done (2026-12-07, ea2f30c)
 Branch: `feature/shortcut-hint`
 Depends on: stage 2
 Goal: `ShortcutHint` renders platform-formatted `<kbd>` combinations, styled by `dist/styles.css` (built by `scripts/build-styles.ts`).
