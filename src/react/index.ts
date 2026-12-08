@@ -23,3 +23,8 @@ export type { WithShortcutPlacement } from "./hint/types/with-shortcut-placement
 export { ShortcutTooltip } from "./tooltip/shortcut-tooltip";
 export type { ShortcutTooltipProps } from "./tooltip/types/shortcut-tooltip-props";
 export type { ShortcutTooltipPlacement } from "./tooltip/types/shortcut-tooltip-placement";
+export { ShortcutBar } from "./bar/shortcut-bar";
+export type { ShortcutBarProps } from "./bar/types/shortcut-bar-props";
+export type { ShortcutBarPosition } from "./bar/types/shortcut-bar-position";
+export type { ShortcutBarLayout } from "./bar/types/shortcut-bar-layout";
+export type { ShortcutBarTone } from "./bar/types/shortcut-bar-tone";
