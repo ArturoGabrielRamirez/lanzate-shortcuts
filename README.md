@@ -21,6 +21,8 @@ away from the handlers.
 - Three hint modes, persisted: `bar` (contextual bar), `inline` (next to the element) and `disabled`.
 - `ShortcutTooltip`: a hover and focus tooltip with a title and an optional shortcut; works in every hint mode; CSS
   positioning only (no collision handling, no portal).
+- `ShortcutBar`: a floating contextual bar listing the active shortcuts in `bar` mode (nothing in the other modes);
+  four positions, `inline` or `stacked` layout, and a `tone` option for full-contrast text.
 - Plain React (18 and 19), no Next.js and no i18n library required. Text comes through props or an optional
   `resolveLabel`.
 - A framework-agnostic core (`lanzate-shortcuts`) and a React adapter (`lanzate-shortcuts/react`).
