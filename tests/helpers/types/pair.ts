@@ -7,6 +7,9 @@ export interface Pair {
   readonly fg: string;
   readonly bg: string;
   readonly min: number | null;
+  // Optional token holding an element opacity (a number from 0 to 1) applied to `fg` on top of its own alpha, for text
+  // that is dimmed with `opacity` instead of a translucent color (the bar's stacked entry labels).
+  readonly opacity?: string;
   // A documented brand exception: the ratio is asserted to be exactly the known measured value (2 decimals) per scheme
   // instead of meeting `min`, so any change to the pair is noticed.
   readonly exception?: Readonly<Record<TokenScheme, number>>;
