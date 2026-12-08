@@ -186,7 +186,7 @@ Commits:
 
 ## Stage 4: ShortcutBadge and WithShortcut
 
-Status: ready for manual QA
+Status: done (2026-12-08, f9de8e6)
 Branch: `feature/with-shortcut`
 Depends on: stage 3
 Goal: a badge, and a `WithShortcut` that shows a hint after the child (`end`, fragment) or on a corner (wrapper) in `inline` mode; `end` leaves nothing otherwise.
