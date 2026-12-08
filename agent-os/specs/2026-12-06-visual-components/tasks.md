@@ -35,7 +35,7 @@ Owner decision, split of stage 6 (2026-12-07): stage 6 is two stages and two PRs
 
 Owner decisions, third round (2026-12-07): (1) the active toggle text (`--ls-toggle-active-fg`) is **white**, as in the owner's app and variant A, replacing every "dark" decision; the pair is a documented brand exception to 4.5:1 (about 3.11:1 light, 2.88:1 dark), overridable by the variable, and the contrast test asserts the known value. (2) Light `--ls-color-muted` is `oklch(0.54 0.013 58.071)`. (3) `--ls-icon-stroke` is 2px. (4) Confirmed: corner offset -4px, stack gap 2px, icons 14px and 16px, toggle padding 4px, border 1px. The "Plan approved" line and all `Status` lines are untouched.
 
-Owner decision, fourth round (2026-12-07): a standalone **`ShortcutTooltip`** (hover and keyboard-focus tooltip: `label` always, `keys` optional as a `ShortcutHint`), its own component and its own **stage 4b** (branch `feature/shortcut-tooltip`, after stage 4, so stage 4 stays small). It does not read the hint mode: it shows in `bar`, `inline` and `disabled`. Pure CSS placement (`top`, `bottom`), no collision handling, no portal; apps with a full tooltip put a standalone `ShortcutHint` inside it. Eight components and 17 types in total; twenty-five `--ls-tooltip-*` variables (values read from the owner's app tooltip on 2026-12-07, T5 decided: coral, white, 4px, padding 6px 12px, 12px font, 10px arrow, z 150, delay 0; only the label-to-hint gap and key border are proposals; the offset and the motion were measured in Chrome on 2026-12-08); estimate +0.75 day; stage 7 depends on 4b and 6b. The "Plan approved" line and all `Status` lines are untouched.
+Owner decision, fourth round (2026-12-07): a standalone **`ShortcutTooltip`** (hover and keyboard-focus tooltip: `label` always, `keys` optional as a `ShortcutHint`), its own component and its own **stage 4b** (branch `feature/shortcut-tooltip`, after stage 4, so stage 4 stays small). It does not read the hint mode: it shows in `bar`, `inline` and `disabled`. Pure CSS placement (`top`, `bottom`), no collision handling, no portal; apps with a full tooltip put a standalone `ShortcutHint` inside it. Eight components and 18 types in total; twenty-five `--ls-tooltip-*` variables (values read from the owner's app tooltip on 2026-12-07, T5 decided: coral, white, 4px, padding 6px 12px, 12px font, 10px arrow, z 150, delay 0; only the label-to-hint gap and key border are proposals; the offset and the motion were measured in Chrome on 2026-12-08); estimate +0.75 day; stage 7 depends on 4b and 6b. The "Plan approved" line and all `Status` lines are untouched.
 
 Owner gates: the owner must first approve the whole plan. Stage 1 then ends with the owner picking a variant. Q1 to Q7 of spec section 11 are already
 decided (2026-12-07): `WithShortcut` has `placement` (`end` in flow by default, plus four corners, see the note above), and the standalone hint, badge and toggle render in
@@ -278,26 +278,27 @@ Commits:
 
 ## Stage 5: contextual bar
 
-Status: pending
+Status: ready for manual QA
 Branch: `feature/shortcut-bar`
 Depends on: stage 4
 Goal: the bar lists the active shortcuts in `bar` mode and renders nothing in the other modes.
 
 Tasks:
 
-- [ ] `src/react/bar/types/`: `shortcut-bar-props.ts`, `shortcut-bar-position.ts` (`"bottom" | "bottom-start" | "bottom-end" | "static"`), `shortcut-bar-layout.ts` (`"inline" | "stacked"`, spec Q9, decided), `select-bar-options.ts`
-- [ ] `src/react/bar/constants/bar-defaults.ts`
-- [ ] `src/react/bar/select-bar-entries.ts` (pure function: `scopes`, drop unlabeled, registry order)
-- [ ] `src/react/bar/shortcut-bar.tsx` (mode gate) and `shortcut-bar-content.tsx` (registry subscription, labels through
+- [x] `src/react/bar/types/`: `shortcut-bar-props.ts`, `shortcut-bar-position.ts` (`"bottom" | "bottom-start" | "bottom-end" | "static"`), `shortcut-bar-layout.ts` (`"inline" | "stacked"`, spec Q9, decided), `select-bar-options.ts`
+- [x] `src/react/bar/constants/bar-defaults.ts`
+- [x] `src/react/bar/select-bar-entries.ts` (pure function: `scopes`, drop unlabeled, registry order)
+- [x] `src/react/bar/shortcut-bar.tsx` (mode gate) and `shortcut-bar-content.tsx` (registry subscription, labels through
       `registry.getLabel`, `ShortcutHint` per entry with `keys={entry.keys}` (a string, not `entry.parsed`), `aria-labelledby` via `useId`)
-- [ ] `src/styles/bar.css`: placement as plain `:where([data-position="..."])` rules for `bottom` (fixed, centered), `bottom-start` and `bottom-end` (fixed, logical
+- [x] `src/styles/bar.css`: placement as plain `:where([data-position="..."])` rules for `bottom` (fixed, centered), `bottom-start` and `bottom-end` (fixed, logical
       `inset-inline-start` / `-end` from `--ls-bar-offset`), and **no positioning rule at all for `static`**; users override with their own className or `--ls-bar-*`;
       `[data-layout="stacked"]` rules (item as a column, key above label through `order`, `gap: var(--ls-bar-stack-gap)`); middle-dot separator through `--ls-bar-separator`,
       blur, forced-colors, hide-below; append `bar` to `STYLE_FILES`
-- [ ] `shortcut-bar.tsx`: `position` default `"bottom"`, `layout` default `"inline"`; emit `data-position`, `data-layout`, `ls-bar--<position>`, `ls-bar--stacked`
-- [ ] `tokens/tokens.json`: add `--ls-bar-stack-gap` if not already there (spec 3.3)
-- [ ] `src/react/index.ts`: export `ShortcutBar`, `ShortcutBarProps`, `ShortcutBarPosition`, `ShortcutBarLayout`
-- [ ] Apply the decided Q1 and Q6 answers: `hideBelow` default `"touch"`, no default heading text, entry labels only through `registry.getLabel` (so `resolveLabel` does i18n)
+- [x] `shortcut-bar.tsx`: `position` default `"bottom"`, `layout` default `"inline"`; emit `data-position`, `data-layout`, `ls-bar--<position>`, `ls-bar--stacked`
+- [x] `tokens/tokens.json`: add `--ls-bar-stack-gap` if not already there (spec 3.3)
+- [x] `src/react/index.ts`: export `ShortcutBar`, `ShortcutBarProps`, `ShortcutBarPosition`, `ShortcutBarLayout`, `ShortcutBarTone`
+- [x] Apply the decided Q1 and Q6 answers: `hideBelow` default `"touch"`, no default heading text, entry labels only through `registry.getLabel` (so `resolveLabel` does i18n)
+- [x] Owner decision 2026-12-08 (review 1, finding 1): `tone?: "subtle" | "normal"` (default `"subtle"`, the dimmed look as a documented brand exception) on `ShortcutBar`; emit `data-tone`; `src/react/bar/types/shortcut-bar-tone.ts`, default in `bar-defaults.ts`, `ShortcutBarTone` exported from the barrel; `bar.css` rule `:where(.ls-bar[data-tone="normal"])` reassigns the dimmed variables to the full muted color (4.5:1). Also finding 6: `bottom-start` and `bottom-end` `max-inline-size: calc(100% - 2 * var(--ls-bar-offset))`, finding 3: comment reworded
 
 Done criteria: the bar updates when a scope is pushed or a shortcut unregisters; `inline` and `disabled` render `null` and hold no
 registry subscription; empty selection renders `null`.
@@ -401,6 +402,7 @@ Tasks:
 - [ ] End-to-end test: provider, `useShortcut`, `WithShortcut`, bar, `ShortcutTooltip` and the three mode controls together, in the three modes (the tooltip behaves the same in all three)
 - [ ] Re-run the contrast test (both schemes) against the final tokens; adjust token values only if something changed since stage 2
 - [ ] Record bundle sizes before and after (`dist/core/index.js` unchanged; `dist/react/index.js` growth) in the stage report
+- [ ] README (en) and `README.es.md`, bar `tone` (owner, 2026-12-08): document `tone="subtle"` (default, dimmed look, a documented brand exception with ratios about 2.22:1 heading, 1.91:1 key caps, 1.56:1 stacked labels in light and 3.28:1, 2.63:1, 1.88:1 in dark) and `tone="normal"` (full muted color, 4.5:1), plus the bar `size="sm"` stacked note and the narrow-width wrap note
 - [ ] README (en) and `README.es.md`: a "Mode controls" section: the three controls (`ShortcutModeToggle`, `ShortcutModeCycle`, `ShortcutModeSelect`) with a short example each, their props (`modes`, `labels`, `value` / `onChange`, `icons` and `size` for the cycle button), that all three always render in `disabled`, the cycle accessible name from `labels`, and **how to build your own control with the public `useHintMode` and `HINT_MODES`** (`useModeControl` is private); the popover menu is planned for 0.2. Also: install, the two CSS imports, a short example of each component, the variables table (including the `--ls-toggle-*` and `--ls-icon-*` variables), the
       dark mode section (Q4: light by default; `.dark`, `data-ls-color-scheme="dark"` and `="auto"`; precedence explicit attribute > `.dark` > `auto`; no signal = light), the `touch` limitation (a tablet with a Bluetooth keyboard and no mouse may report a coarse pointer and stay hidden; `hideBelow="never"` fixes it; first-keydown detection is planned for 0.2), the i18n section (Q6: no built-in text; bar `label`, toggle `labels`, entry labels through `registry.getLabel` / `resolveLabel`), the block-child flex-row tip, the `placement` section (`end` vs corners, corner wrapper trace in `bar` and `disabled`, `wrapperClassName`, `overflow: hidden` clipping, keep `placement` static), a "Tooltip" section (`ShortcutTooltip`: props, always shows in every mode, label-only form, keyboard and Escape behavior, touch shows on focus only, **the CSS-only limit: no collision handling and no portal, so it can clip or overflow; if your app already has a full tooltip, put a standalone `ShortcutHint` inside its content, which also works in every mode**, the twenty-five `--ls-tooltip-*` variables, the arrow, the reduced-motion behavior and the default `delay` of 0, forward props to your root), the bar `position` values and how to override or drop the placement (zero-specificity CSS, `static`, `--ls-bar-*`), bar `layout`, "custom components must forward props to get `aria-keyshortcuts` and `aria-describedby`" (the hint is described by id; existing `aria-describedby` values are kept and the hint id appended; the shortcut is never in the accessible name; the final wording follows the stage 4 screen reader decision),
       deferred items (13, including first-keydown detection), known limits (fixed bar under transforms), and the layout shift note: a stored `inline` mode makes
