@@ -26,7 +26,7 @@ The owner saw the components in their real app and approved four changes. The "P
 4. **Toggle look**: the segmented control (neutral bordered container, active option filled with the accent) is the target look for `ShortcutModeToggle` (4.6, 6). A compact cycle icon button is a deferred idea (13).
 
 5. **Owner decisions of 2026-12-07 on the new questions (both ✅ decided, no open questions left).** Q8 = option A: the wrapper is always present while a corner placement is used, in every mode (`bar`, `inline`, `disabled`, `visible={false}`); "disabled leaves no trace" holds only for `placement="end"`, and the README documents it. Q9 = a typed `layout` prop on `ShortcutBar` (`"inline" | "stacked"`, default `"inline"`). The note stays that a later-chosen wrapper must be inert (no hint, no ARIA, no id, zero-specificity styles).
-6. **Design values (owner, 2026-12-07).** The active toggle text stays dark on the coral accent (contrast first, never white). Lanzate's buttons and toggle options use a 4px radius; this is a design value only (nothing is copied from Lanzate code) and applies to the toggle options and any button-like part, while the overall `--ls-radius` pick of stage 1 is unchanged.
+6. **Design values (owner, 2026-12-07).** **Superseded by item 14: the active toggle text is white.** (Was: dark on coral.) Lanzate's buttons and toggle options use a 4px radius; this is a design value only (nothing is copied from Lanzate code) and applies to the toggle options and any button-like part, while the overall `--ls-radius` pick of stage 1 is unchanged.
 
 Estimate impact: stage 4 +0.5 day, stage 5 +0.25 day.
 
@@ -44,6 +44,14 @@ Estimate impact: stage 6 +0.5 day (0.5 to 1 day); total 7.5 to 8.5 days (was 7 t
 
 12. **Stage 6 is split in two stages and two PRs (owner, 2026-12-07).** **Stage 6a**: the private hook `useModeControl` and `ShortcutModeToggle`, with the look rules recorded in `toggle.css` (branch `feature/shortcut-mode-toggle`). **Stage 6b**: `ShortcutModeCycle`, `ShortcutModeSelect` and the three drawn icons (branch `feature/shortcut-mode-cycle-select`, depends on 6a). Stage 7 depends on 6b. Stage numbers are not renumbered; total estimate stays about 7.5 to 8.5 days. Where this spec says "stage 6" for the toggle, the hook or `toggle.css`, read 6a; for the cycle, select and icons, read 6b.
 13. **Two look decisions confirmed by the owner.** (a) The cycle button in `disabled` mode uses Lanzate's destructive color (light `oklch(0.577 0.245 27.325)`, dark `oklch(0.704 0.191 22.216)`, exact values), through the new variable `--ls-cycle-disabled-fg` (3.3, 4.8). (b) The toggle options are square (radius 0, `--ls-toggle-option-radius`); key caps and button-like parts keep 4px.
+14. **Third round (owner, 2026-12-07): white active text, muted fix, icon stroke, confirmed values.** (a) `--ls-toggle-active-fg` is **white** (as in the owner's app and variant A), in both schemes; this replaces every earlier "dark" decision (3.3, 4.8, 6, 7, 11, 13). The pair is a **documented brand exception** to the 4.5:1 text rule (about 3.11:1 light, 2.88:1 dark); it stays overridable through the variable and the contrast test asserts the known value instead of 4.5:1. (b) Light `--ls-color-muted` is `oklch(0.54 0.013 58.071)` (the app's 0.55 gives 4.33:1 on its own tray; 0.54 passes 4.5:1). (c) `--ls-icon-stroke` is `2px`. (d) Values confirmed against the app: corner offset `-4px`, stack gap `2px`, icon sizes `14px` (sm) and `16px` (md), toggle padding `4px`, border `1px`.
+
+### Owner decisions of 2026-12-07 (fourth round: a standalone tooltip)
+
+The "Plan approved" line of `tasks.md` stays and no `Status` line is touched. Spec and task changes only; no library code.
+
+15. **New component `ShortcutTooltip`, its own thing, decoupled from the hint modes (new stage 4b, branch `feature/shortcut-tooltip`, after stage 4).** A hover and keyboard-focus tooltip with a title (`label`, always shown) and, when `keys` is given, the shortcut next to it as a `ShortcutHint`. It does **not** read the hint mode: it shows label and keys in `bar`, `inline` and `disabled` alike (owner decision: one tooltip at a time, not noisy; if an app does not want it, it does not render it). Pure CSS positioning (`top` or `bottom`), no collision handling, no portal; the limit is documented, and apps that already own a full tooltip (like the owner's app) put a standalone `ShortcutHint` inside their own tooltip content, which also works in every mode. Dismissible, hoverable and persistent (WCAG 1.4.13), `role="tooltip"` plus `aria-describedby`, `aria-keyshortcuts` on the child when `keys` is given. Touch: shows on focus only; `hideBelow` does not apply. Spec: 3.1, 3.3, 3.4, 4.10 (behavior), 4.8, 5, 6, 7, 8, 9, 10, 11 (T1 to T4), 12, 13. The library now has **eight** components and 17 exported types. Estimate impact: +0.75 day (stage 4b); total 8.25 to 9.25 days. Stage 7 depends on 4b and 6b.
+16. **Tooltip look values read from the owner's app (2026-12-07, closes T5).** The owner asked to read the real values instead of guessing (design values only, nothing copied): coral background, white text, radius 4px, padding `0.375rem 0.75rem`, font size `0.75rem` with balanced wrapping, an arrow (10px square rotated 45 degrees, 2px radius, same coral), z-index 150 as a variable, default hover delay 0, side offset 0, no shadow, enter with a small movement and a short fade, exit with a short fade, `prefers-reduced-motion: reduce` only a fade. This replaces the proposals of item 15 (delay 300, no arrow, smaller padding, z 60). Spec: 3.3, 4.8, 4.10, 10 (row 4b), 11 (T4, T5), 12, 13.
 
 ## Changes after review 2
 
@@ -69,11 +77,11 @@ Short version (the per-finding list is at the end, section "Changes from review 
 
 Built: a style comparison page (outside the package), `tokens/tokens.json` compiled by Style Dictionary into
 `theme.css` (`--ls-*` variables), hand-written component rules in `styles.css`, and five React components in
-`lanzate-shortcuts/react`: `ShortcutHint`, `ShortcutBadge`, `WithShortcut`, `ShortcutBar` and three mode controls
-(`ShortcutModeToggle`, `ShortcutModeCycle`, `ShortcutModeSelect`, seven components in total, style = variant A). The three controls share one private hook, `useModeControl`.
+`lanzate-shortcuts/react`: `ShortcutHint`, `ShortcutBadge`, `WithShortcut`, `ShortcutBar`, `ShortcutTooltip` (standalone hover and focus tooltip, independent of the hint mode) and three mode controls
+(`ShortcutModeToggle`, `ShortcutModeCycle`, `ShortcutModeSelect`, eight components in total, style = variant A). The three controls share one private hook, `useModeControl`.
 
 Not built: help dialog, SCSS / Tailwind / TS token outputs, `minimal` and `shadcn` themes, collision-aware
-positioning (no JS measuring, so corner badges can be clipped by `overflow: hidden` ancestors), arrow-key navigation, animations, built-in text or fonts, any runtime dependency.
+positioning (no JS measuring, so corner badges and tooltips can be clipped by `overflow: hidden` ancestors), a tooltip engine (collision, flip, portal, controlled `open`, rich content), arrow-key navigation, animations (except the tooltip fade), built-in text or fonts, any runtime dependency.
 
 The components only read the existing hooks (`useShortcuts`, `useHintMode`, `usePlatform`) and the existing formatters
 (`getKeyParts`, `getAriaKeyShortcuts`). The core (`src/core`) does not change. The `lanzate-shortcuts` entry does not grow.
@@ -99,6 +107,7 @@ The components only read the existing hooks (`useShortcuts`, `useHintMode`, `use
 | Lint: functions only, core cannot import React; flat config has no browser globals, `eslint .` lints every `.js` | `eslint.config.js:5-50` | Add `design/**` to `ignores` (stage 1). Scripts are linted too and must be function-only |
 | Prettier: only `dist` and `agent-os` are ignored; CI runs `format:check` (`ci.yml:32`) | `.prettierignore`, `.github/workflows/ci.yml:32` | Add `design` to `.prettierignore` (stage 1). `tokens/` and `scripts/` stay formatted |
 | DOM tests are opt-in (`setupDom` / `cleanupDom`), helpers exist for SSR and hydration | `tests/dom.ts:6-12`, `tests/helpers/*`, `tests/react/*-ssr.test.tsx` | Reused |
+| Variant A has only a demo tooltip (`.demo-tip::after`, dark text-colored background, hover and `:focus-within`), not a library one; it is not a source of values for the real tooltip | `design/style-comparison/variants/a-industrial.css:487-512` | The tooltip values come from the owner's real app tooltip (design values only, nothing copied; decision T5 in 11) and are listed in 3.3; only the label-to-hint gap, the key-cap border, the travel and the durations are still proposals |
 | Nothing visual exists: no CSS, no `design/`, no `scripts/`, no `tokens/` | repo root | New |
 
 ## 3. Public API
@@ -245,15 +254,42 @@ export interface ShortcutModeSelectProps
   labels?: Partial<Record<HintMode, string>> | undefined;
 }
 export const ShortcutModeSelect: ForwardRefExoticComponent<ShortcutModeSelectProps & RefAttributes<HTMLSelectElement>>;
+
+// ---- ShortcutTooltip (owner, 2026-12-07, stage 4b) ----
+/** "top" = above the element (default), "bottom" = below it. Pure CSS; no flip when there is no room (4.10). */
+export type ShortcutTooltipPlacement = "top" | "bottom";
+
+/**
+ * A hover and keyboard-focus tooltip for one element. It is independent of the hint mode: it never calls `useHintMode`,
+ * so it shows in `bar`, `inline` and `disabled` alike. It wraps the child in one positioned `<span data-slot="tooltip">` (4.10).
+ * No rest props and no ref (only `className` for the wrapper), like the corner wrapper of `WithShortcut`.
+ */
+export interface ShortcutTooltipProps {
+  /** Title text, always shown. Plain text from the app (no built-in text, Q6). */
+  label: string;
+  /** When present, the shortcut is shown next to the label as a standalone `ShortcutHint`, and the child gets `aria-keyshortcuts`.
+   * Absent (or `""`): label only, no hint and no `aria-keyshortcuts`. This is the "render without keys" form; there is no second prop.
+   * An invalid string throws (error boundary), as in `ShortcutHint`. */
+  keys?: string | undefined;
+  /** The element described: one React element that forwards `aria-describedby`, `aria-keyshortcuts` and its other props to its root. */
+  children: ReactElement;
+  placement?: ShortcutTooltipPlacement | undefined; // default "top"
+  /** Milliseconds before the tooltip opens on pointer hover. Keyboard focus opens it at once. Default 0 (instant, as the owner's app); a positive value delays it. Closing is immediate. */
+  delay?: number | undefined;
+  size?: HintSize | undefined; // default "md"; also the size of the inner hint
+  /** Class for the wrapper span (appended after `ls-tooltip`). */
+  className?: string | undefined;
+}
+export function ShortcutTooltip(props: ShortcutTooltipProps): ReactElement;
 ```
 
 The `...Props` types and the four option types (`HintContent`, `HintSize`, `HintVariant`, `HintHideBelow`) plus
-`ShortcutBarPosition`, `ShortcutBarLayout`, `WithShortcutPlacement` and `ShortcutModeIcons` are exported as types. Everything else is private (not in the barrel),
+`ShortcutBarPosition`, `ShortcutBarLayout`, `WithShortcutPlacement`, `ShortcutModeIcons` and `ShortcutTooltipPlacement` are exported as types. Everything else is private (not in the barrel),
 including `useModeControl` (4.6a). Apps that want their own control build it on the public `useHintMode` and `HINT_MODES` (stage 7 README).
-Export count: 7 components and 15 types (5 `...Props` before plus `ShortcutModeCycleProps` and `ShortcutModeSelectProps` = 7, the 4 option types, `ShortcutBarPosition`, `ShortcutBarLayout`, `WithShortcutPlacement`, `ShortcutModeIcons`; earlier drafts said "9", which undercounted the 12 that existed before this change). The native `size` attribute of `<select>` is omitted from `ShortcutModeSelectProps` on purpose (the select has no `HintSize`; the owner asked for none).
+Export count: 8 components and 17 types (5 `...Props` before the mode controls grew, plus `ShortcutModeCycleProps` and `ShortcutModeSelectProps` = 7, plus `ShortcutTooltipProps` = 8; the 4 option types; `ShortcutBarPosition`, `ShortcutBarLayout`, `WithShortcutPlacement`, `ShortcutModeIcons`, `ShortcutTooltipPlacement` = 5; 8 + 4 + 5 = 17; the previous 15 plus the two tooltip types). The native `size` attribute of `<select>` is omitted from `ShortcutModeSelectProps` on purpose (the select has no `HintSize`; the owner asked for none).
 
 Deferred (not in 0.1, listed in 13 so they are not forgotten): `platform` prop, bar `max` / `filter` / `includeUnlabeled`,
-`position="top"`, anchor-positioned corners without a wrapper, a custom popover menu for the mode (0.2). (The compact cycle button is no longer deferred: it is `ShortcutModeCycle`.)
+`position="top"`, anchor-positioned corners without a wrapper, a custom popover menu for the mode (0.2), a full tooltip engine (collision, flip, portal, controlled `open`, rich content, 0.2 or later). (The compact cycle button is no longer deferred: it is `ShortcutModeCycle`.)
 
 ### 3.2 New package files
 
@@ -275,10 +311,11 @@ Names are final-candidate; values come from the style the owner picks in stage 1
 | Base | `--ls-font-mono`, `--ls-font-size-sm`, `--ls-font-size-md`, `--ls-radius`, `--ls-radius-sm` |
 | Color (light and dark) | `--ls-color-surface`, `--ls-color-text`, `--ls-color-muted`, `--ls-color-border`, `--ls-color-accent`, `--ls-color-focus` |
 | Key cap | `--ls-key-bg`, `--ls-key-fg`, `--ls-key-border`, `--ls-key-height-sm`, `--ls-key-height-md`, `--ls-key-padding-x`, `--ls-key-gap`, `--ls-key-sep-color`, `--ls-key-outline-bg` |
-| Inline hint and badge | `--ls-hint-offset`, `--ls-hint-corner-offset` (how far a corner badge sits from the corner; may be negative so it overhangs, value from the owner's real-app look), `--ls-badge-size` |
-| Bar | `--ls-bar-bg`, `--ls-bar-fg`, `--ls-bar-border`, `--ls-bar-blur`, `--ls-bar-shadow`, `--ls-bar-offset`, `--ls-bar-z`, `--ls-bar-stack-gap` (space between key and label when `layout="stacked"`), `--ls-bar-separator` (a CSS string, value includes the quotes: `"\"·\""` in JSON) |
-| Toggle (also used by the cycle button and the select) | `--ls-toggle-bg` (the muted background, owner's tray), `--ls-toggle-active-bg`, `--ls-toggle-active-fg`, `--ls-toggle-gap` (4px), `--ls-toggle-padding` (4px), `--ls-toggle-border-width` (1px), `--ls-toggle-option-radius` (0, square options), `--ls-toggle-mark-size` (6px, the square mark before the selected label), `--ls-toggle-letter-spacing` (0.05em) |
-| Mode icons (cycle button) | `--ls-cycle-disabled-fg` (destructive color of the cycle icon and border while the mode is `disabled`; light `oklch(0.577 0.245 27.325)`, dark `oklch(0.704 0.191 22.216)`, owner 2026-12-07), `--ls-icon-size-sm`, `--ls-icon-size-md` (the drawn SVGs; `md` also sets the cycle button content), `--ls-icon-stroke` (stroke width of the SVGs, applied by CSS, so the app can change it) |
+| Inline hint and badge | `--ls-hint-offset`, `--ls-hint-corner-offset` (how far a corner badge sits from the corner; may be negative so it overhangs; default `-4px`, confirmed against the owner's app), `--ls-badge-size` |
+| Bar | `--ls-bar-bg`, `--ls-bar-fg`, `--ls-bar-border`, `--ls-bar-blur`, `--ls-bar-shadow`, `--ls-bar-offset`, `--ls-bar-z`, `--ls-bar-stack-gap` (space between key and label when `layout="stacked"`; `2px`), `--ls-bar-separator` (a CSS string, value includes the quotes: `"\"·\""` in JSON) |
+| Toggle (also used by the cycle button and the select) | `--ls-toggle-bg` (the muted background, owner's tray), `--ls-toggle-active-bg`, `--ls-toggle-active-fg` (**white** in both schemes, owner 2026-12-07; a documented brand exception to 4.5:1, see 7), `--ls-toggle-gap` (4px), `--ls-toggle-padding` (4px), `--ls-toggle-border-width` (1px), `--ls-toggle-option-radius` (0, square options), `--ls-toggle-mark-size` (6px, the square mark before the selected label), `--ls-toggle-letter-spacing` (0.05em) |
+| Mode icons (cycle button) | `--ls-cycle-disabled-fg` (destructive color of the cycle icon and border while the mode is `disabled`; light `oklch(0.577 0.245 27.325)`, dark `oklch(0.704 0.191 22.216)`, owner 2026-12-07), `--ls-icon-size-sm` (`14px`), `--ls-icon-size-md` (`16px`) (the drawn SVGs; `md` also sets the cycle button content), `--ls-icon-stroke` (`2px`, stroke width of the SVGs, applied by CSS, so the app can change it). Light `--ls-color-muted` is `oklch(0.54 0.013 58.071)` (owner 2026-12-07; passes 4.5:1 on the toggle tray) |
+| Tooltip (`ShortcutTooltip`, stage 4b; **values read from the owner's app tooltip on 2026-12-07 (T5 decided)**, design values only; four are still proposals, marked "proposal") | `--ls-tooltip-bg` (coral: **the same literal as `--ls-color-accent` in each scheme**; no token reference, the value is copied), `--ls-tooltip-fg` (**white**; same brand exception as the active toggle text, see 7), `--ls-tooltip-radius` (`0.25rem`, 4px), `--ls-tooltip-padding-x` (`0.75rem`, 12px), `--ls-tooltip-padding-y` (`0.375rem`, 6px), `--ls-tooltip-font-size` (`0.75rem`, 12px; used for every `size`, the `size` prop only scales the inner hint; text uses `text-wrap: balance`), `--ls-tooltip-offset` (`0`, side offset: the arrow provides the visual gap), `--ls-tooltip-arrow-size` (`10px`, side of the square arrow, rotated 45deg), `--ls-tooltip-arrow-radius` (`2px`), `--ls-tooltip-z` (`150`, `number`, the owner's app value; well above `--ls-bar-z` which is 50, so it is above everything the library renders), `--ls-tooltip-gap` (`0.5rem`, between the label and the hint, **proposal**), `--ls-tooltip-key-border` (a white at about 60% alpha, e.g. `oklch(1 0 0 / 60%)`, the border of the key caps on the coral background, **proposal**; the key background inside the tooltip is `transparent` and its text is `--ls-tooltip-fg`, set locally by `tooltip.css`), `--ls-tooltip-travel` (`0.25rem`, the small movement of the enter animation, **proposal**: the owner said "small movement"), `--ls-tooltip-duration` (`150ms`, the fade and movement time; the exit uses the same value, **proposal**: the owner said "short fade"). Fourteen variables in total. There is no tooltip shadow (owner) and the mono font stays on the key caps only |
 
 (`--ls-hint-z` is gone: the hint is in flow, it needs no z-index.)
 
@@ -314,6 +351,7 @@ One meaning per attribute name. `data-*` is public API from 0.1.0.
 | ShortcutModeToggle | `mode-toggle` | `data-active-mode` (the current mode of the group), `data-size` | `ls-toggle`, `ls-toggle--sm`; options `ls-toggle__option` (`mode-toggle-option`) with `data-option` (the mode this button selects) and `data-active` |
 | ShortcutModeCycle | `mode-cycle` (the `<button>` itself) | `data-active-mode` (the current mode), `data-size`; children: icon `data-slot="mode-cycle-icon"` (wrapper of the icon, `aria-hidden`), visually hidden name `data-slot="mode-cycle-label"` | `ls-cycle`, `ls-cycle--sm`; `ls-cycle__icon`, `ls-cycle__label`; built-in SVG class `ls-mode-icon` with `data-icon` (`bar`, `inline`, `disabled`); shared helper class `ls-visually-hidden` |
 | ShortcutModeSelect | `mode-select` (the `<select>` itself) | `data-active-mode` (the current mode); options carry `value` = the mode id | `ls-select` |
+| ShortcutTooltip | `tooltip` (the wrapper span); content `tooltip-content` (`role="tooltip"`, has the `hidden` attribute while closed); label `tooltip-label` | wrapper: `data-placement` (`top`, `bottom`), `data-state` (`open`, `closed`), `data-size`; content: `data-placement` too (so CSS can place it by the content alone) | `ls-tooltip`, `ls-tooltip--sm`; `ls-tooltip__content`, `ls-tooltip__label`, `ls-tooltip__hint` (extra class on the inner `ShortcutHint`, whose own root is still `data-slot="hint"`) |
 
 Small screens use **only** `data-hide-below` (no `ls-*--hide-below-*` class variants): CSS selects
 `:where([data-hide-below="md"])`. `data-mode` is not used anywhere (the bar renders only in `bar` mode, so the attribute carried no information).
@@ -510,7 +548,7 @@ Two components (private split, modeled on how `useHintMode` hydrates in an effec
   `<button type="button" data-slot="mode-toggle-option" data-option={m} data-active aria-pressed={active}>` per offered
   mode. Group accessible name comes from the caller's `aria-label` / `aria-labelledby` (no default text).
 - **Target look (owner, 2026-12-07): the segmented control.** A neutral bordered container (`--ls-toggle-bg`, `--ls-color-border`, `--ls-radius`)
-  holding the options side by side; the active option is filled with the accent (`--ls-toggle-active-bg` / `--ls-toggle-active-fg`),
+  holding the options side by side; the active option is filled with the accent (`--ls-toggle-active-bg` / `--ls-toggle-active-fg`, the latter **white**, owner 2026-12-07),
   the others are transparent with `--ls-color-muted` text. The markup above (a group of buttons) already fits it; only `toggle.css` carries the look.
   The compact cycle button is now `ShortcutModeCycle` (4.6b). **Owner look rules of 2026-12-07 (real toggle), added to the target look:** tray background is the muted background (`--ls-toggle-bg`),
   `gap: var(--ls-toggle-gap)` (4px), `border: var(--ls-toggle-border-width) solid var(--ls-color-border)` (1px), `padding: var(--ls-toggle-padding)` (4px), **square options**
@@ -562,14 +600,14 @@ Pure, no dependency (no `clsx`). Only used for the `ls-*` plus user `className` 
 
 ### 4.8 Styling rules (`src/styles/*.css`)
 
-- Hand-written, one file per component (`hint.css`, `badge.css`, `with-shortcut.css`, `bar.css`, `toggle.css`) plus
+- Hand-written, one file per component (`hint.css`, `badge.css`, `with-shortcut.css`, `tooltip.css`, `bar.css`, `toggle.css`) plus
   `base.css` (nothing but `:where(.ls-*) { box-sizing: border-box }`). `with-shortcut.css` also holds the corner rules:
   `:where(.ls-with-shortcut) { position: relative; display: inline-block }`, four selectors `:where(.ls-with-shortcut__hint[data-placement="top-start"])` and the other three corners, each with `position: absolute`, logical insets from `--ls-hint-corner-offset`, `pointer-events: none`.
   `bar.css` holds the `data-position` and `data-layout` rules (4.5). `buildStyles()` takes an explicit ordered list
-  (`STYLE_FILES` in `scripts/constants/style-files.ts`: `base`, `hint`, `badge`, `with-shortcut`, `bar`, `toggle`) and
+  (`STYLE_FILES` in `scripts/constants/style-files.ts`: `base`, `hint`, `badge`, `with-shortcut`, `tooltip`, `bar`, `toggle`) and
   concatenates exactly those into `dist/styles.css`. It never reads the directory (alphabetical order would put `badge`
   before `hint`) and it does not skip missing files: each stage appends its file to the list in the same commit that adds the
-  file (stage 3: `base`, `hint`; stage 4: `badge`, `with-shortcut`; stage 5: `bar`; stage 6a: `toggle`; stage 6b extends that file, no new entry). A listed file that does
+  file (stage 3: `base`, `hint`; stage 4: `badge`, `with-shortcut`; stage 4b: `tooltip`; stage 5: `bar`; stage 6a: `toggle`; stage 6b extends that file, no new entry). A listed file that does
   not exist throws, so a typo fails the build.
 - Every selector is wrapped in `:where(...)` so specificity is 0 and any user rule, Tailwind utility or later
   stylesheet wins without `!important`. No `@layer` (an unlayered user rule already wins, and layers add browser-support
@@ -582,8 +620,16 @@ Pure, no dependency (no `clsx`). Only used for the `ls-*` plus user `className` 
   documented; a user who needs other widths sets `hideBelow="never"` and writes a media query on `.ls-hint`.
 - `@media (forced-colors: active)`: use system colors (`CanvasText`, `Canvas`, `ButtonBorder`) and keep borders.
   `@media (prefers-contrast: more)`: raise border and text to full strength through the variables.
-  `@media (prefers-reduced-motion: no-preference)` is the only place a transition may be defined (0.1 defines none).
+  `@media (prefers-reduced-motion: no-preference)` is the only place a transition with movement may be defined. The one exception is the `ShortcutTooltip` fade (owner, 2026-12-07): its opacity transition is defined for every user, and only its movement lives in the `no-preference` block (see `tooltip.css` below). Nothing else in 0.1 animates.
 - Focus ring for the toggle options, the cycle button and the select: `:focus-visible { outline: 2px solid var(--ls-color-focus); outline-offset: 2px }`.
+- `tooltip.css` (stage 4b), every selector in `:where()`:
+  - `.ls-tooltip`: `position: relative; display: inline-block` (zero specificity, so `className` or a stylesheet can change it, for example to `display: block` or `inline-flex`).
+  - `.ls-tooltip__content`: `position: absolute; inline-size: max-content; max-inline-size: min(20rem, 90vw)`, `z-index: var(--ls-tooltip-z)`, `background: var(--ls-tooltip-bg)`, `color: var(--ls-tooltip-fg)`, `border-radius: var(--ls-tooltip-radius)`, padding from the two padding variables, `font-size: var(--ls-tooltip-font-size)` with `text-wrap: balance`, inline-flex layout done on an **inner** element, never by setting `display` on the content itself: the content uses the native `hidden` attribute while closed, and any author `display` rule would override the UA `[hidden]` rule. A guard `:where(.ls-tooltip__content[hidden]) { display: none }` is added so a user stylesheet that does set `display` cannot make a closed tooltip visible by accident. Placement: `[data-placement="top"]` puts it above (`inset-block-end: 100%`), `[data-placement="bottom"]` below (`inset-block-start: 100%`), both centered on the element with `inset-inline-start: 50%` and `translate: -50% 0` (logical, RTL-safe because the translate is symmetric).
+  - Hover bridge: `.ls-tooltip__content::before` is a transparent box on the side facing the element, `block-size: calc(var(--ls-tooltip-offset) + var(--ls-tooltip-arrow-size))` (the offset is `0` by default, so the bridge covers the arrow zone), full content width, so the pointer can travel from the element to the tooltip across the arrow without leaving the wrapper (WCAG 1.4.13 "hoverable"). The offset is the bridge, not a margin on the content. The arrow does not break it: the arrow is `::after` (pseudo-element of the content, so inside the wrapper) and the bridge is `::before`, two separate pseudo-elements, neither uses `pointer-events: none`.
+  - Arrow (owner, 2026-12-07): `.ls-tooltip__content::after` is a square of `--ls-tooltip-arrow-size` (10px) with `border-radius: var(--ls-tooltip-arrow-radius)` (2px), `background: var(--ls-tooltip-bg)` (same coral), `rotate: 45deg`, centered on the content edge that faces the element: `[data-placement="top"]` puts it on the bottom edge (`inset-block-end: 0`, `translate: -50% 50%`), `[data-placement="bottom"]` on the top edge (`inset-block-start: 0`, `translate: -50% -50%`), both with `inset-inline-start: 50%`. Half the square sits inside the bubble (same color, invisible), so the visible part is a triangle that points at the element; with offset `0` its tip may overlap the element's edge by a few pixels, as in the owner's app. No extra DOM node (the structure in 4.10 does not change). In `forced-colors` the arrow uses `Canvas` with a `ButtonBorder` border like the bubble.
+  - Inner layout (label then hint) uses `gap: var(--ls-tooltip-gap)`; the inner `ShortcutHint` gets local variable overrides on `.ls-tooltip__content`: `--ls-key-bg: transparent`, `--ls-key-fg: var(--ls-tooltip-fg)`, `--ls-key-border: var(--ls-tooltip-key-border)`, `--ls-key-sep-color: var(--ls-tooltip-fg)`, so the caps read on the coral background in both schemes; the app can still override them.
+  - Animation (owner, 2026-12-07): the content enters from the side it points at with a small movement and a short fade, and leaves with a short fade. Because the closed state is the native `hidden` attribute (`display: none`), the rules use `transition: opacity var(--ls-tooltip-duration), display var(--ls-tooltip-duration) allow-discrete` (with `transition-behavior: allow-discrete`) on the content, the `[hidden]` guard sets `opacity: 0` next to `display: none` (so the exit fades to it), and `@starting-style` gives the enter its first frame (`opacity: 0`). In a browser without `allow-discrete` or `@starting-style` the tooltip simply appears and disappears at once (graceful). The movement is only inside `@media (prefers-reduced-motion: no-preference)`: the starting `translate` is the centering translate plus `var(--ls-tooltip-travel)` toward the element (`top` placement starts lower, `bottom` starts higher), ending on the centering translate. `@media (prefers-reduced-motion: reduce)`: the opacity fade stays, no movement (the `translate` never changes). Every duration, distance and opacity is a variable or a keyword; no hard-coded value.
+  - `forced-colors`: system colors (`CanvasText` text on `Canvas` with a `ButtonBorder` border) so the tooltip stays readable. `prefers-contrast: more`: border on.
 - `toggle.css` holds all three mode controls (created in stage 6a with the toggle rules, extended in stage 6b with the cycle, select, icon and visually hidden rules), every selector in `:where()`:
   - `.ls-toggle`: tray with `background: var(--ls-toggle-bg)`, `gap: var(--ls-toggle-gap)`, `padding: var(--ls-toggle-padding)`, `border: var(--ls-toggle-border-width) solid var(--ls-color-border)`, `border-radius: var(--ls-radius)`.
   - `.ls-toggle__option`: `border-radius: var(--ls-toggle-option-radius)` (square), `letter-spacing: var(--ls-toggle-letter-spacing)`, muted text, transparent background. `[data-active]` fills with `--ls-toggle-active-bg` / `--ls-toggle-active-fg` and shows `::before { content: ""; inline-size: var(--ls-toggle-mark-size); block-size: var(--ls-toggle-mark-size); background: currentColor; margin-inline-end: ... }` (the 6px mark).
@@ -628,11 +674,56 @@ Pure, no dependency (no `clsx`). Only used for the `ls-*` plus user `className` 
 - Style Dictionary is a build-time devDependency; nothing from it ships. `dist/theme.css` and `dist/styles.css` are
   generated and git-ignored with the rest of `dist`.
 
+### 4.10 `ShortcutTooltip` (stage 4b)
+
+Closest analogs: the corner wrapper of `WithShortcut` (4.4: an always-present positioned wrapper that never remounts the child, `useId` wiring through `cloneElement`) and the standalone `ShortcutHint` (4.2) for the keys. No analog in the code for open/close state: it is a small `useState` component, the only stateful visual component besides the mode controls. Files: `src/react/tooltip/shortcut-tooltip.tsx`, `use-tooltip-state.ts` (private hook: open state, timers, Escape listener), `types/`, `constants/` (4.10 "Files" below).
+
+**It does not know about the hint mode.** It never calls `useHintMode`, reads no registry and registers nothing. In `bar`, `inline` and `disabled` it behaves the same. It calls `usePlatform` only through the inner `ShortcutHint`.
+
+**Structure** (always the same tree, closed or open, server or client):
+
+```html
+<span data-slot="tooltip" class="ls-tooltip [className]" data-placement="top" data-state="closed" data-size="md">
+  <!-- the child, first, cloned with aria-describedby and (when keys is given) aria-keyshortcuts -->
+  <span data-slot="tooltip-content" class="ls-tooltip__content" role="tooltip" id="{useId}" data-placement="top" hidden>
+    <span data-slot="tooltip-label" class="ls-tooltip__label">Save</span>
+    <!-- only when keys is given: a standalone ShortcutHint (content="keys", hideBelow="never", class ls-tooltip__hint) -->
+  </span>
+</span>
+```
+
+- **Rendered always, hidden with the native `hidden` attribute while closed** (decision T2). Reasons: (1) `aria-describedby` always points at an element that exists, so there is no dangling reference and no id that appears only after hover; a hidden element is still valid for `aria-describedby`, so a screen reader user hears the description on focus even though the bubble is not painted; (2) the server markup and the first client render are identical (state starts closed), so there is no hydration difference and no `useId` timing issue; (3) `hidden` works even if `styles.css` is not loaded (a headless user does not get a permanently visible tooltip). Cost: one extra span and one `ShortcutHint` (when `keys` is given) per tooltip instance in the DOM while closed; acceptable for toolbars, and documented. The alternative (render only when open) was rejected because it breaks the description for assistive tech.
+- The child is always the wrapper's first child at a fixed position, so it never remounts and focus and state survive open and close. The wrapper is the one exception to "no trace" and is not tied to any mode (the tooltip has no `disabled` behavior at all).
+- `id` comes from `useId()`, called unconditionally at the top. It goes on the content, and the child is cloned with `aria-describedby` set to that id: appended after a space to an existing value, never overwritten, not duplicated. When `keys` is given and the child has no `aria-keyshortcuts` of its own, the clone also gets `aria-keyshortcuts={getAriaKeyShortcuts(keys, { platform })}` (computed as in "Hooks order" below, not through `useKeyParts`, which needs a string). `key` and `ref` of the child are kept (`cloneElement`). If `children` is not a single valid element (text, Fragment), nothing is injected; the tooltip still opens on hover and focus through the wrapper and shows its text, but it is not tied to the element (documented, tested).
+- Non-forwarding custom child: `aria-describedby` and `aria-keyshortcuts` are dropped silently; the tooltip still shows on hover and focus (events come from the wrapper by bubbling, not from the child). Documented with the same "forward props to your root" note as `WithShortcut`.
+- **Hooks order**: the sub-part that formats keys is the inner `ShortcutHint` (only mounted when `keys` is given). For `aria-keyshortcuts` the component needs the platform formatting too, so `ShortcutTooltip` always calls `usePlatform()` unconditionally and, when `keys` is a non-empty string, calls `getAriaKeyShortcuts(keys, { platform })` inside a `useMemo` keyed on `keys` and `platform`. No conditional hook.
+
+**Open and close (state in `use-tooltip-state.ts`, three booleans: `hovered`, `focused`, `dismissed`; `open = (hovered || focused) && !dismissed`):**
+
+| Event (handlers on the wrapper, so they also cover the tooltip content) | Effect |
+|---|---|
+| `onPointerEnter`, `event.pointerType !== "touch"` | `dismissed = false`; after `delay` ms (default 0; `0` sets it at once) `hovered = true`. The timer is stored in a ref |
+| `onPointerLeave` | Clear the timer; `hovered = false` at once. Because the content is a descendant of the wrapper, moving the pointer from the element onto the tooltip does not fire a leave, so the tooltip is **hoverable** and **persistent** while the pointer is over it (WCAG 1.4.13); the CSS bridge (4.8) covers the gap between them |
+| `onFocus` (React's focus event bubbles, so a focused child or a focusable descendant counts) | If the target matches `:focus-visible`: `dismissed = false`, `focused = true` at once (no delay). The check is `try { target.matches(":focus-visible") } catch { true }`, and treats an engine without support as "yes", so a mouse click on a button does not leave the tooltip stuck open after the pointer leaves, while keyboard focus always opens it |
+| `onBlur` | If `relatedTarget` is outside the wrapper (or null): `focused = false`. Moving focus between two focusable nodes inside the wrapper keeps it open |
+| `Escape` `keydown` | A `keydown` listener on `document` is added **only while `open`** (effect with cleanup) and removed on close and on unmount. On `Escape`: `dismissed = true`. It calls neither `preventDefault` nor `stopPropagation`, so another Escape handler (a dialog, an app shortcut) still runs; pressing Escape with a tooltip open may therefore also trigger that other handler (documented). The tooltip reopens on the next pointer enter or focus |
+| Unmount | The effect cleanup clears the hover timer and removes the `document` listener. No listener or timer outlives the component |
+
+- `data-state` is `open` or `closed` on the wrapper; the content has `hidden` exactly while closed. Only one tooltip at a time is a property of use (it opens on hover or focus of one element), not enforced by a global store: moving from one element to the next closes the first by `pointerleave` or `blur`, and with two focus/hover sources at once two tooltips can be open (documented, not prevented in 0.1).
+- **Touch**: pointer events with `pointerType === "touch"` are ignored, so a tap does not open (and does not stick). The tooltip shows through keyboard focus only (for example a Bluetooth keyboard on a tablet). `hideBelow` does not apply: there is no such prop. Pen and mouse behave as hover.
+- **Mode independence, stated for the owner**: the tooltip is the one place the library shows a shortcut regardless of the hint mode. An app that wants hints off in `disabled` does not render it; an app that already has a full tooltip puts a standalone `ShortcutHint` (which also ignores the mode, 4.2) inside its own tooltip content.
+- **Positioning limits, documented in the component comment and the README**: placement is two CSS values (`top`, `bottom`), centered on the element. There is **no collision handling and no flip**: near a viewport edge the tooltip can overflow it or be clipped by an ancestor with `overflow: hidden` or `contain`, and a `transform` ancestor changes nothing here (no fixed positioning). There is **no portal**, so a tooltip inside a clipped container is clipped with it. Long labels wrap at `max-inline-size` (20rem). A full engine (measuring, flip, portal) is deferred to 0.2 or later (13).
+- Errors and warnings: an invalid `keys` throws in render (same contract as `ShortcutHint`). A negative or non-finite `delay` is treated as `0`. No console warning.
+- Server render: the closed tree above. Nothing reads `window` or `document` during render; the `document` listener and timers exist only after mount and only while open (8).
+- `size` goes to `data-size`, `ls-tooltip--sm` and the inner `ShortcutHint` `size`. There are no `variant` or `content` options: the inner hint is always `content="keys"`, `variant="solid"` (the local variable overrides in 4.8 make it read on the coral background).
+
+Files (each type or constant in its own file, kebab-case; logic files hold only functions): `src/react/tooltip/shortcut-tooltip.tsx`, `use-tooltip-state.ts`, `types/shortcut-tooltip-props.ts`, `types/shortcut-tooltip-placement.ts`, `types/use-tooltip-state-result.ts`, `constants/tooltip-defaults.ts` (placement `"top"`, size `"md"`, `delay` 0). `src/styles/tooltip.css`. Barrel: `ShortcutTooltip`, `ShortcutTooltipProps`, `ShortcutTooltipPlacement`.
+
 ## 5. Changes to existing code
 
 | File | Change | Why / paths checked |
 |---|---|---|
-| `src/react/index.ts` | Add 7 component exports and 15 type exports (3.1; `useModeControl`, `ModeIcon` and the icon shapes stay private) | Only barrel touched; stage 6a adds the toggle, 6b the cycle, the select and `ShortcutModeIcons`. `tests/dist/shared-core.test.ts` and CI import `dist/react/index.*`; the new exports are additive |
+| `src/react/index.ts` | Add 8 component exports and 17 type exports (3.1; `useModeControl`, `ModeIcon`, the icon shapes and `useTooltipState` stay private) | Only barrel touched; stage 4b adds `ShortcutTooltip`, `ShortcutTooltipProps` and `ShortcutTooltipPlacement`, stage 6a the toggle, 6b the cycle, the select and `ShortcutModeIcons`. The tooltip reads `usePlatform` and the key formatters only; it reads no registry, no hint-mode store and no storage, so none of those paths can break. `tests/dist/shared-core.test.ts` and CI import `dist/react/index.*`; the new exports are additive |
 | `package.json` | `exports` (+2 CSS, plain strings), `scripts` (`build:css`, `build`, and `check:package` with the CSS exclusion if needed, see below), `devDependencies` (+`style-dictionary`) | `files` already ships all of `dist`. `sideEffects: ["**/*.css"]` is correct as is, bundlers keep the CSS imports |
 | `check:package` (in `package.json`) | Starts as is. If `attw --pack . --profile node16` flags the two `.css` subpaths (it expects JS or types), the fallback is decided in stage 2: add `--exclude-entrypoints ./theme.css ./styles.css`. publint is expected to pass | Packaging proof, spec 12 |
 | `tsconfig.test.json` | `include` + `scripts` | Typecheck the scripts |
@@ -654,8 +745,12 @@ design/style-comparison/            (stage 1; NOT shipped: not in package.json "
   index.html, compare.css, variants/*.css, compare.js (tiny, theme and width switches), README.md
 tokens/tokens.json                  (stage 2)
 scripts/build-tokens.ts, build-styles.ts
-src/styles/base.css, hint.css, badge.css, with-shortcut.css, bar.css, toggle.css
+src/styles/base.css, hint.css, badge.css, with-shortcut.css, tooltip.css, bar.css, toggle.css
 src/react/shared/join-class-names.ts
+src/react/tooltip/                  (stage 4b)
+  shortcut-tooltip.tsx, use-tooltip-state.ts
+  types/ shortcut-tooltip-props.ts shortcut-tooltip-placement.ts use-tooltip-state-result.ts
+  constants/ tooltip-defaults.ts
 src/react/hint/
   shortcut-hint.tsx, shortcut-badge.tsx, with-shortcut.tsx, use-key-parts.ts
   types/ hint-content.ts hint-size.ts hint-variant.ts hint-hide-below.ts
@@ -680,6 +775,7 @@ tests/helpers/oklch.ts              (stage 2, oklch to sRGB and contrast ratio)
 
 ## 6. UI and styling
 
+- `ShortcutTooltip` is outside the three hint modes: label (and keys) show on hover and focus in `bar`, `inline` and `disabled` alike. Empty states: no `keys` means label only (no hint node); empty `label` is the app's mistake (an empty bubble would show; no warning in 0.1). The wrapper span and the hidden content stay in the DOM in every mode (4.10), so "disabled leaves nothing" does not apply to it by design (owner decision).
 - Three hint modes: `bar` (the bar shows, `WithShortcut` is just the child), `inline` (`WithShortcut` adds a hint after the
   child, the bar renders `null`), `disabled` (neither renders anything; the toggle still shows; standalone hints and badges still
   render because the app placed them: Q7 option (a), decided; the cycle button and the select follow the same rule as the toggle).
@@ -709,6 +805,7 @@ tests/helpers/oklch.ts              (stage 2, oklch to sRGB and contrast ratio)
   and described by id from the child exactly as for `end`. It overlaps the element's corner, so it must not cover the element's own
   text or focus ring: the offset is a variable and the manual check looks at it at 200% zoom. The wrapper is not focusable and has no role.
   Because the badge is a visual overlay on a focusable element, its contrast pair is the same as the badge key cap (already listed).
+- Tooltip (4.10): WCAG 1.4.13 content on hover or focus: **dismissible** (Escape closes it without moving focus or pointer), **hoverable** (the pointer can move onto the tooltip and it stays, thanks to the wrapper and the CSS bridge), **persistent** (stays open while hovered or focused until the pointer or focus leaves, or Escape). `role="tooltip"` on the content, `aria-describedby` on the child pointing at its `useId` id (content hidden or not, the description is available to assistive tech), `aria-keyshortcuts` on the child when `keys` is given (and the keys are also in the description text, a mild duplicate like the one noted for `WithShortcut`; the manual check in stage 4b settles whether to keep both). The tooltip never takes focus, is not a dialog and has no interactive content. Keyboard-only use: focus the element by Tab and the tooltip shows at once (no delay), Escape dismisses. Keyboard focus only (`:focus-visible`) opens it, so a mouse click does not leave it stuck. Contrast: the pair `--ls-tooltip-fg` on `--ls-tooltip-bg` (white on coral) is the same documented brand exception as the active toggle text (about 3.11:1 light, 2.88:1 dark; the tooltip text is small, so it is not "large text" under WCAG and sits below 4.5:1 by owner choice), asserted at the known values by the stage 4b contrast test and overridable through `--ls-tooltip-fg` and `--ls-tooltip-bg`. The key caps inside it use white text on the coral background (same pair) with a translucent white border (non-text, asserted at 3:1 or documented as decorative, as the key border). `forced-colors` switches to system colors.
 - Bar `layout="stacked"` changes visual order only (key above label) while the DOM keeps label then keys; items are not focusable, so there is no
   focus-order mismatch.
 - Badge (Q5): `role="img"` with `aria-label` holding the full combination ("Ctrl + K") and the same `title`; the visible square shows only the main key. A caller `aria-label` wins.
@@ -716,7 +813,7 @@ tests/helpers/oklch.ts              (stage 2, oklch to sRGB and contrast ratio)
 - Toggle: native buttons with `aria-pressed`, visible `:focus-visible` ring, keyboard-only use through Tab, Enter, Space.
 - Cycle button: a native `<button>`, keyboard through Tab, Enter, Space. Its accessible name is the app-provided label of the current mode (hidden text, falls back to the mode id), a caller `aria-label` wins. The name change is announced through an `aria-live="polite"` region inside the button; real support is checked in the NVDA and VoiceOver pass (stage 7). The icon wrapper is `aria-hidden` and the SVG has `focusable="false"`, so neither the built-in nor an overriding icon is read. No `aria-pressed`. Icon contrast: `currentColor` on `--ls-toggle-bg` is covered by the same pair as the toggle text, and the icon is a non-text graphic (3:1).
 - Select: native `<select>`; the name must come from the app (`aria-label`, `aria-labelledby` or `<label>`), the library adds none. Keyboard (arrows, typeahead, Space, Enter) and the screen reader list are native, and the native control follows `color-scheme`.
-- Contrast pairs added for the stage 2 test: `--ls-toggle-active-fg` on `--ls-toggle-active-bg` (already listed), muted text on `--ls-toggle-bg` (toggle options, text 4.5:1), `--ls-color-text` on `--ls-toggle-bg` (select text, 4.5:1), `--ls-color-border` on `--ls-color-surface` for the tray border (non-text, 3:1 or documented as decorative).
+- Contrast pairs added for the stage 2 test: `--ls-toggle-active-fg` on `--ls-toggle-active-bg` (already listed; brand exception, white), muted text on `--ls-toggle-bg` (toggle options, text 4.5:1), `--ls-color-text` on `--ls-toggle-bg` (select text, 4.5:1), `--ls-color-border` on `--ls-color-surface` for the tray border (non-text, 3:1 or documented as decorative).
 - Contrast pairs (the list the test in stage 2 covers, each in **both schemes** (light values and the dark values from `$extensions`, which the three dark selectors print), read from `tokens.json`):
 
   | Pair | Kind | Min |
@@ -725,13 +822,13 @@ tests/helpers/oklch.ts              (stage 2, oklch to sRGB and contrast ratio)
   | `--ls-key-fg` on `--ls-color-surface` (outline variant: transparent background, so it sits on the surface) | text | 4.5:1 |
   | `--ls-bar-fg` on `--ls-bar-bg` | text | 4.5:1 |
   | `--ls-color-muted` on `--ls-bar-bg` (bar label and entry labels) | text | 4.5:1 |
-  | `--ls-toggle-active-fg` on `--ls-toggle-active-bg` | text | 4.5:1 |
+  | `--ls-toggle-active-fg` on `--ls-toggle-active-bg` | text | **brand exception**: white on coral, asserted at the known values (about 3.11:1 light, 2.88:1 dark), not 4.5:1 |
   | `--ls-color-focus` on `--ls-color-surface` | non-text | 3:1 |
   | `--ls-cycle-disabled-fg` on `--ls-toggle-bg` (cycle icon and border, graphic) | non-text | 3:1, both schemes; if it fails, report the ratio to the owner instead of changing the owner's value |
   | `--ls-key-border` on `--ls-color-surface` and `--ls-bar-border` on `--ls-color-surface` | non-text | 3:1 (or documented as decorative if the owner's pick has a border below it, since the key text carries the meaning) |
 
-  The risky pair is `--ls-toggle-active-fg` on the coral accent (about `oklch(0.68 0.18 35)`): white on it is near 3:1, so
-  the active foreground is **dark (owner decision, 2026-12-07: the active toggle text stays dark on coral, contrast first)**; stage 2 fixes the value, not stage 7. The bar background is
+  The risky pair is `--ls-toggle-active-fg` on the coral accent (about `oklch(0.68 0.18 35)`): white on it is about 3.11:1 in light and 2.88:1 in dark.
+  The active foreground is **white (owner decision, 2026-12-07, as in the owner's app and variant A)**, a **documented brand exception** to the 4.5:1 text rule; it stays overridable through `--ls-toggle-active-fg`, the README states the ratios, and the stage 2 contrast test asserts the known values (about 3.11:1 light, 2.88:1 dark, with a small tolerance) for this pair instead of 4.5:1. All other text pairs keep 4.5:1. The bar background is
   translucent (blur): `tests/helpers/oklch.ts` provides `compositeOver(fg, alpha, bg)` and the test composites `--ls-bar-bg`
   over `--ls-color-surface` (the worst case is the page surface; a busy backdrop under the blur is not testable and is
   documented as a limit). The coral accent is used for borders, the focus ring and the active toggle background (non-text, 3:1), not for small
@@ -752,6 +849,7 @@ tests/helpers/oklch.ts              (stage 2, oklch to sRGB and contrast ratio)
 | `ShortcutModeToggle` | Options with the default mode active | Follows stored mode |
 | `ShortcutModeCycle` | Button with the default mode's icon and label | Icon and name follow the stored mode |
 | `ShortcutModeSelect` | Select with the default mode selected | Follows stored mode |
+| `ShortcutTooltip` | The closed tree: wrapper (`data-state="closed"`), the child with `aria-describedby` (and `aria-keyshortcuts` `Control+K`, for `keys`) and the hidden content with its `useId` id, label and (with `keys`) the `Ctrl+K` hint. The `useId` id is stable between server and hydration | Nothing changes at mount: no effect runs until the first open. Opening sets state and, while open, adds one `document` keydown listener. On Mac the hint becomes `⌘K` and `aria-keyshortcuts` becomes `Meta+K` after mount (same `usePlatform` path as the hint). Never reads storage or the hint mode |
 | `theme.css` / `styles.css` | Static files, no JS | Light by default; dark through `.dark`, `data-ls-color-scheme="dark"`, or `="auto"` plus the OS preference |
 
 Nothing reads `window`, `document`, `navigator`, `matchMedia` or storage during render: small-screen behavior and dark mode are CSS
@@ -800,8 +898,23 @@ with the same helpers as `state-hooks-hydration.test.tsx`).
 | Select: `value` not in `modes` | Browser shows the first option; `data-active-mode` shows `value` | 4.6d |
 | Select: native event value is not a mode | Ignored (`isHintMode`), no `onChange` call | 4.6d |
 | Any of the three controls in `disabled` mode | Still rendered | 4.6, 4.6b, 4.6d (Q7) |
+| `ShortcutTooltip` in `bar`, `inline` or `disabled` mode | Same behavior in all three: label and keys on hover and focus. It never reads the mode | 4.10 (T1) |
+| Tooltip with no `keys` (or `keys=""`) | Label only; no hint node, no `aria-keyshortcuts`; `aria-describedby` still set | 4.10 |
+| Tooltip `keys` invalid | `ShortcutParseError` in render, like `ShortcutHint` | 4.10 |
+| Tooltip: pointer moves from the element onto the tooltip | Stays open (descendant of the wrapper plus the CSS bridge over the gap) | 4.8, 4.10 |
+| Tooltip: Escape while open | Closes and stays closed until the next pointer enter or focus; no `preventDefault`, other Escape handlers still run | 4.10 |
+| Tooltip: element focused by mouse click | `:focus-visible` is false, so focus does not open it; hover still does | 4.10 |
+| Tooltip: touch tap | Ignored (`pointerType "touch"`); only keyboard focus opens it | 4.10 |
+| Tooltip: unmount while open or while the hover timer runs | Cleanup clears the timer and removes the `document` listener | 4.10 |
+| Tooltip near a viewport edge or inside `overflow: hidden` | Can overflow or be clipped; no collision handling, no portal (documented limit; apps with a full tooltip use a standalone `ShortcutHint` inside it) | 4.10, 13 |
+| Tooltip child is text, a Fragment or a non-forwarding component | Opens and shows by the wrapper events; `aria-describedby` and `aria-keyshortcuts` are not added (not tied to the element) | 4.10 |
+| Tooltip around `WithShortcut`, or `WithShortcut` around a tooltip | Not supported: neither is a DOM element that forwards the injected props, so the wiring of the outer one is lost. Use one of the two on an element | 4.4, 4.10 |
+| Child already has `aria-describedby` | The tooltip id is appended after a space; no duplicate | 4.10 |
+| Two tooltips on nested hover and focus sources | Both may be open (no global "one at a time" store in 0.1) | 4.10 |
+| RTL | `inset-inline-start: 50%` with a symmetric translate: centered either way; `top` and `bottom` do not flip | 4.8 |
+| Several providers | The tooltip reads no registry, so providers do not matter | 4.10 |
 | Several providers | Each component reads its own registry through `useShortcutRegistry()` | 4.5 |
-| Unmount while mode changes | No effects or timers in the components, nothing to clean | 4.2 to 4.6 |
+| Unmount while mode changes | No effects or timers in the hint, badge, `WithShortcut`, bar or mode controls, nothing to clean (the tooltip is the exception: its cleanup is in 4.10) | 4.2 to 4.6 |
 | Key repeat | Not related (hints never handle keys) | none |
 | `oklch` through Style Dictionary color transforms | Rewritten or rejected. Avoided: no value transforms (4.9). A string-exact test asserts `oklch(95% 0.024 83)`-style values survive | 4.9, stage 2 test |
 | `--ls-bar-separator` without quotes | Invalid inside `content: var(...)`. The token carries its quotes; a test asserts the generated line | 4.9, stage 2 test |
@@ -819,9 +932,10 @@ must keep passing; no existing test is edited.
 | 2 | All new tests must pass under a plain `bun test` on a clean checkout (CI runs `bun test` before `bun run build`, `ci.yml:30-32`): tests in `tests/tokens/` and `tests/styles/` call `buildTheme()` and `buildStyles()` in process and never read `dist/`; every new `tests/dist/*` file skips itself with a message when its `dist/` file is missing (same `existsSync` pattern as `tests/dist/shared-core.test.ts`), and the pack check also skips when the packer is missing. `tests/tokens/build-theme.test.ts` (no DOM): expected `--ls-*` names with the leading `--`, `oklch(` values unchanged (string-exact, `95%` form), the quoted `--ls-bar-separator` line, the three dark selector forms (`.dark`, `[data-ls-color-scheme="dark"]`, `[data-ls-color-scheme="auto"]` inside the `prefers-color-scheme: dark` media query) with identical dark declarations, the `[data-ls-color-scheme="light"]` block, block order, **no bare `@media (prefers-color-scheme)` block and no `:root:not` rule** (the media query appears only wrapping the `auto` selector), `color-scheme` in each block, the header comment, no unresolved `{...}` reference in the output; `tests/styles/contrast.test.ts` with `tests/helpers/oklch.ts` (oklch to sRGB, alpha compositing, contrast ratio; the pair list of section 7, both schemes, from `tokens.json`); `tests/dist/theme-css.test.ts` (reads built file; skips without `dist/`; runs for real under `bun run test:dist`) and the pack check that `theme.css` is in the pack output; the SD5 build logs no warning. Also confirm in this stage that `bun scripts/build-tokens.ts` works and that `check:package` passes (with the attw exclusion if needed) |
 | 3 | `tests/react/hint/shortcut-hint.test.tsx` (DOM): nested `kbd` structure, `Ctrl+K` / `⌘K` with a platform stub (`tests/helpers/stub-platform.ts`), `label-and-keys`, no label, size/variant `data-*` and classes, `data-hide-below`, className and rest props, ref, invalid keys throw, renders in `disabled` mode; `shortcut-hint-ssr.test.tsx` (`renderToString`, no DOM, `Ctrl` on the server, hydration without mismatch); `tests/styles/styles-css.test.ts` (in process: calls `buildTheme()` and `buildStyles()`, not `dist/`): every selector is `:where`-wrapped, every `var(--ls-*)` used exists in the `buildTheme()` output; `buildStyles` concatenation follows `STYLE_FILES` order (stage 3: `base` then `hint`) and throws on a listed missing file; styles.css pack check (skips without `dist/` or the packer) |
 | 4 | `tests/react/hint/shortcut-badge.test.tsx` (main key only, long key name, same hooks; `aria-label` and `title` hold the full combination, `Ctrl + K` with the platform stub and `⌘ + K` on Mac, a caller `aria-label` wins, `role="img"`; renders in `disabled`); `tests/react/hint/with-shortcut.test.tsx`: output is exactly the child in `bar` and `disabled` (innerHTML equal to a render of the bare child, no wrapper), hint as the following sibling only in `inline`, `visible={false}`, **corner placements** (`top-start`, `top-end`, `bottom-start`, `bottom-end`: wrapper `span[data-slot="with-shortcut"]` with `data-placement`, child is its first child, hint is a badge with `data-placement` and `ls-with-shortcut__hint`; the wrapper stays and the hint is absent in `bar`, `disabled` and `visible={false}`; the child keeps the same DOM node, input value and focus across all three modes; `aria-keyshortcuts` and `aria-describedby` behave as for `end`; `appearance` and `content` ignored; `wrapperClassName` applied; `end` still renders no wrapper in every mode; SSR/hydration of the wrapper with no mismatch), CSS check that the corner rules and the bar position rules are all `:where`-wrapped (in the `tests/styles/styles-css.test.ts` of stage 3 extended with the new files), child not remounted on mode change (same DOM node, input value and focus kept), `aria-keyshortcuts` injection and non-overwrite, `aria-describedby` injection (points at the hint's id, which exists in the DOM; merge with an existing value appends and keeps the old ids; no duplicate id; caller-provided `ariaKeyShortcuts={false}` skips it; absent in `bar`, `disabled` and `visible={false}` with no id left in the DOM), stable `useId` id between `renderToString` and hydration (same id on server and client, no mismatch warning), non-element child, non-forwarding custom child (hint present and not `aria-hidden`), badge appearance, hook order stable when props flip; SSR/hydration with a stored `inline` mode |
+| 4b | Folder `tests/react/tooltip/`. `shortcut-tooltip.test.tsx` (DOM; timers through the test runner's fake timers or a short real `delay`): structure (wrapper `data-slot="tooltip"`, child first, content `role="tooltip"` with `hidden` while closed); opens on `pointerenter` after `delay` and at once with `delay={0}`; closes on `pointerleave`; opens on keyboard focus at once and closes on blur; focus moving between two nodes inside the wrapper keeps it open; Escape closes (listener present only while open, removed after close and on unmount: spy on `document.addEventListener` and `removeEventListener`); no `preventDefault` on Escape; reopens on the next enter; hoverable: leave events from the child onto the content do not close; a `touch` pointer event is ignored; mouse-click focus (`:focus-visible` false) does not open; `aria-describedby` equals the content id and the id exists in the DOM; merge appends to an existing value without duplicates; `aria-keyshortcuts` only with `keys`, not overwritten, `Control+K` and `Meta+K` with the platform stub; label only without `keys` (no hint node, no `aria-keyshortcuts`); with `keys` the content has a `ShortcutHint` with `Ctrl+K` / `⌘K`; `placement` `top` and `bottom` set `data-placement` on wrapper and content; `size` reaches the wrapper and the inner hint; `className` on the wrapper; invalid `keys` throws; non-element child and a non-forwarding child still open and show; the child keeps its DOM node, input value and focus across open and close; **mode independence**: the same assertions run in `bar`, `inline` and `disabled` (store set before render), and the component never calls `useHintMode` (checked by rendering it with no provider at all and by the same output in the three modes); timer cleanup on unmount (no state update warning). `shortcut-tooltip-ssr.test.tsx` (`renderToString`, no DOM): closed tree with `hidden`, `Ctrl+K`, `Control+K`, stable `useId` id server and hydration, hydration without mismatch warning. `tests/styles/styles-css.test.ts` extended (in process): `tooltip.css` rules are all `:where`-wrapped, every `var(--ls-*)` used exists in `buildTheme()` (including the fourteen `--ls-tooltip-*`), the `[hidden]` guard rule is present, `.ls-tooltip__content` has no `display` declaration outside that guard, the hover bridge rule exists and its `block-size` uses `--ls-tooltip-arrow-size` (the arrow does not break the hoverable bridge: `::before` bridge and `::after` arrow are separate rules, the bridge is not `pointer-events: none`, and the arrow adds no DOM node), the arrow rules exist for `top` and `bottom` with the rotate, the radius and the same background variable as the bubble, placement rules for `top` and `bottom`, **reduced motion**: a `@media (prefers-reduced-motion: reduce)` or `no-preference` split exists such that the `opacity` transition is outside the `no-preference` block and every `translate` / `--ls-tooltip-travel` movement rule is inside it (so with `reduce` only a fade remains), `text-wrap: balance` is present; `STYLE_FILES` order now has `tooltip` after `with-shortcut`. `tests/styles/contrast.test.ts` extended: `--ls-tooltip-fg` on `--ls-tooltip-bg` asserted at the known ratios (about 3.11:1 light, 2.88:1 dark, small tolerance, same values as the active toggle pair), both schemes. `tests/tokens/build-theme.test.ts` extended: the `--ls-tooltip-*` lines exist with the stated values (padding `0.75rem` / `0.375rem`, font size `0.75rem`, offset `0`, arrow size `10px`, arrow radius `2px`, z `150`), `--ls-tooltip-bg` equals `--ls-color-accent` in both schemes, `--ls-tooltip-z` is greater than `--ls-bar-z`. The delay test also asserts the default: `pointerenter` opens at once with no `delay` prop. Existing tests unchanged |
 | 5 | `tests/react/bar/select-bar-entries.test.ts` (no DOM); `shortcut-bar.test.tsx`: `data-position` for `bottom`, `bottom-start`, `bottom-end`, `static`; `data-layout` and `ls-bar--stacked` for `layout`; `bar.css` check (in process): the position and layout rules are `:where`-wrapped, `static` has no positioning declaration, only `--ls-*` variables used; renders only in `bar` mode, labeled entries, `scopes`, updates when a scope is pushed or a shortcut unregisters (live registry), empty state `null`, no subscription in `inline`, `aria-labelledby`, two providers; SSR test |
 | 6a, 6b | Folder `tests/react/mode/`. **6a** runs `use-mode-control.test.tsx`, `shortcut-mode-toggle.test.tsx`, the toggle SSR case and the `toggle.css` checks; **6b** runs the cycle, select, icons and SSR tests, the three-control sync test and the cycle, select and icon CSS checks (including `--ls-cycle-disabled-fg` on `[data-active-mode="disabled"]`). Full list: `use-mode-control.test.tsx` (the private hook through a probe, like `tests/helpers/platform-probe.tsx`): uncontrolled `select` writes the store and persists through the storage adapter, controlled does not touch the store, `onChange` called in both, `modes` default order, unknown and duplicate ids dropped, `next()` wraps `bar -> inline -> disabled -> bar`, `next()` from a mode not in `modes`, one-mode case. `shortcut-mode-toggle.test.tsx`: `modes`, `labels` fallback, `aria-pressed`, `data-active-mode` and `data-option`, keyboard activation (Enter, Space), stays rendered in `disabled`. `shortcut-mode-cycle.test.tsx`: default order and wrap through repeated clicks, controlled and uncontrolled, custom `modes` order, current icon shown (`data-icon` of the built-in SVG), `icons` override for one mode (others keep defaults), icon wrapper and SVG `aria-hidden`, accessible name from `labels` for the current mode and mode-id fallback, name changes after click, the label span has `aria-live="polite"`, caller `aria-label` wins, `data-slot="mode-cycle"`, `data-active-mode`, `data-size`, rest props and ref on the button, renders in `disabled`, `modes=[]` renders nothing. `shortcut-mode-select.test.tsx`: one `<option>` per mode in `modes` order, text from `labels` with mode-id fallback, `data-slot="mode-select"` and `data-active-mode`, change event calls `onChange(mode)` and writes the store when uncontrolled, controlled `value`, rest props and ref on the select, renders in `disabled`, `modes=[]` renders nothing. `tests/styles/styles-css.test.ts` extended in process: `toggle.css` rules are `:where`-wrapped, every `var(--ls-*)` used (including `--ls-toggle-*` and `--ls-icon-*`) exists in `buildTheme()`, `.ls-visually-hidden` does not use `display: none`, the tray, square-option and mark declarations are present. Icons test: `ModeIcon` renders an SVG with `aria-hidden="true"` and `focusable="false"` for each of the three modes. SSR test (`renderToString`, hydration without mismatch) for the three controls |
-| 7 (after 6b) | `tests/dist/` checks: `exports` resolves both CSS files and the react entry exports the 7 components; end-to-end test with `ShortcutProvider`, `useShortcut`, `WithShortcut`, `ShortcutBar` and the three mode controls together (a change in one is reflected in the others) in the three modes; bundle size record |
+| 7 (after 6b) | `tests/dist/` checks: `exports` resolves both CSS files and the react entry exports the 8 components (and not `useModeControl` or `useTooltipState`); end-to-end test with `ShortcutProvider`, `useShortcut`, `WithShortcut`, `ShortcutBar` and the three mode controls together (a change in one is reflected in the others) in the three modes; bundle size record |
 
 Also run in every stage: `bun run typecheck`, `bun run lint`, `bun run format:check`; from stage 2 `bun run build` and `bun run check:package`.
 
@@ -858,6 +972,7 @@ Also run in every stage: `bun run typecheck`, `bun run lint`, `bun run format:ch
   className or the `--ls-bar-*` variables (4.5). No JS positioning.
 - ✅ The segmented control (neutral bordered container, active option filled with the accent) is the target look of `ShortcutModeToggle` (4.6), with the look rules of the owner's real toggle (muted tray, 4px gap, 1px border, 4px padding, square options, 6px square mark on the selected option, 0.05em letter-spacing; owner, 2026-12-07).
 - ✅ **Variant A is the chosen style** (owner, 2026-12-07).
+- ✅ **Active toggle text is white** (owner, 2026-12-07; as in the owner's app and variant A). Documented brand exception to 4.5:1 (about 3.11:1 light, 2.88:1 dark), overridable by `--ls-toggle-active-fg`, asserted at the known value by the contrast test. Light `--ls-color-muted` is `oklch(0.54 0.013 58.071)`, `--ls-icon-stroke` is `2px`; corner offset `-4px`, stack gap `2px`, icons `14px`/`16px`, toggle padding `4px`, border `1px` confirmed.
 - ✅ **Three mode controls on one private hook** (`useModeControl`, own file): `ShortcutModeToggle`, `ShortcutModeCycle`, `ShortcutModeSelect`. One place for the controlled rule, `modes` and the cycle order. Not exported in 0.1; custom controls use `useHintMode` (owner, 2026-12-07).
 - ✅ Default cycle icons are drawn by us (no icon set, no dependency), SVG by CSS size and stroke variables, `aria-hidden`, overridable by `icons`. Eye (not scan) for `inline`: it reads as "hints visible" and is easy to draw; the owner sees it in the stage 6 manual check and can ask for a change before 0.1.0.
 - ✅ `ShortcutModeSelect` is a native `<select>` with plain-text `labels` (an `<option>` cannot hold elements) and no `size` prop (native `size` omitted); the popover menu waits for 0.2 (`createPopup` of the UI SDK is a reference only, not a dependency).
@@ -901,12 +1016,20 @@ Also run in every stage: `bun run typecheck`, `bun run lint`, `bun run format:ch
 - ✅ **Q7, `disabled` mode.** Option (a): standalone hint, badge and toggle always render, including in `disabled`. Only `WithShortcut` and
   the bar obey the mode. The toggle `modes` prop stays. **Extended 2026-12-07: the cycle button and the select always render too** (all three mode controls).
 
+Tooltip decisions (fourth round, 2026-12-07):
+
+- ✅ **T1, the tooltip is its own component, independent of the hint mode (owner).** `ShortcutTooltip` never reads the mode and shows label and keys in `bar`, `inline` and `disabled`. Reason (owner): it is a separate thing, one tooltip at a time, not noisy. It is not folded into `WithShortcut` (which obeys the mode and describes through a hint) and it is not an option of `ShortcutHint`.
+- ✅ **T2, always rendered and hidden with the `hidden` attribute, not mounted on open.** Safest for SSR and accessibility: identical server and client trees, `aria-describedby` never dangles, the description reaches screen readers on focus, and a missing `styles.css` cannot leave a tooltip visible. Cost: one extra span (plus a hint when `keys` is given) per instance, documented.
+- ✅ **T3, pure CSS positioning (`top`, `bottom`), no collision handling, no portal, no dependency (owner).** The limit is documented. Apps that already have a full tooltip (the owner's app) put a standalone `ShortcutHint` inside their own tooltip content; the hint also ignores the mode, so that works in every mode. A full engine (measuring, flip, portal) is deferred (13).
+- ✅ **T4, interaction rules.** Opens on pointer hover (after `delay`, default 0 ms, instant, as the owner's app) and on keyboard `:focus-visible` (at once); closes on leave, blur and Escape; Escape neither prevents default nor stops propagation; touch pointers are ignored (focus only); `hideBelow` does not exist on it. Hoverable and persistent by DOM structure (descendant content) plus a CSS bridge. "Render without keys" is simply omitting `keys` (no extra prop).
+- ✅ **T5, tooltip look values, decided from the owner's app (2026-12-07).** The owner asked to read the real values instead of guessing; they were read from the app's tooltip (design values only, nothing copied). Background = the brand coral (same literal as `--ls-color-accent`); text white (the same documented brand exception as the toggle, about 3.11:1 light and 2.88:1 dark); radius 4px; padding 6px vertical and 12px horizontal (`0.375rem 0.75rem`); font size 12px (`0.75rem`) with balanced text wrapping; an **arrow**: a 10px square rotated 45 degrees with a 2px radius, same coral, centered on the side that points to the element; z-index 150 (a variable, above the bar's 50 and everything the library renders); hover delay 0 (instant; default `delay` is 0, not 300); side offset 0 (the arrow provides the gap); no shadow; animation: enters from the side it points at with a small movement and a short fade, leaves with a short fade; with `prefers-reduced-motion: reduce` only a fade, no movement. Replaces the earlier proposal (padding `0.25rem 0.5rem`, offset `0.5rem`, z 60, no arrow, delay 300). Still proposals, because the owner gave no number: the label-to-hint gap (`0.5rem`), the key-cap border (white at about 60% alpha, transparent key background), `max-inline-size` 20rem, the enter movement (`0.25rem`) and the duration (`150ms`); each is one variable, a one-line edit in `tokens.json` after the stage 4b manual check. Added variables: arrow size, arrow radius, font size, travel and duration (fourteen in total).
+
 ## 12. Coordination with the plan
 
 - Phase 3 of `agent-os/plan.md` ("Components + `tokens.json` to `theme.css`"), scope of 0.1.0 option 1: `ShortcutHint`,
   `ShortcutBadge`, `WithShortcut`, contextual bar, toggle, industrial `theme.css`. Decisions C4 (one theme, `industrial`,
   minimal variables) and the "Styling: layers" section apply.
-- Semver: additive, `0.x`, no breaking change. Public surface added: 7 components, 15 types (including `WithShortcutPlacement`, `ShortcutBarLayout`, `ShortcutModeIcons`), 2 CSS subpaths, the `--ls-*`
+- Semver: additive, `0.x`, no breaking change. Public surface added: 8 components, 17 types (including `WithShortcutPlacement`, `ShortcutBarLayout`, `ShortcutModeIcons`, `ShortcutTooltipPlacement`), 2 CSS subpaths, the `--ls-*`
   variables, `data-slot` values and `ls-*` classes (3.3, 3.4).
 - Packaging: two new `exports` entries (`./theme.css`, `./styles.css`, plain string values, no `types` condition); `files` unchanged
   (`dist`); `sideEffects: ["**/*.css"]` already covers CSS; one new devDependency (`style-dictionary`); `peerDependencies`
@@ -915,6 +1038,7 @@ Also run in every stage: `bun run typecheck`, `bun run lint`, `bun run format:ch
   `npm pack` output. Bundle: components enter only the `react` entry (React is external); the `core` entry is unchanged; CSS is a
   separate opt-in file. Record the `dist/react/index.js` size before and after in stage 7 (target: no `core` growth). The three drawn SVGs are a few hundred bytes of path data; no icon dependency is added. `data-slot` values `mode-cycle` and `mode-select` and the `ls-cycle`, `ls-select`, `ls-mode-icon`, `ls-visually-hidden` classes are public from 0.1.0.
 - Stage split: stage 6 is delivered as two PRs, 6a (hook and toggle) and 6b (cycle, select, icons); each leaves the library building, and the barrel grows additively in each. Semver and packaging impact are the same as for a single stage. Stage 7 depends on 6b.
+- Tooltip stage: `ShortcutTooltip` is its own stage 4b and PR (branch `feature/shortcut-tooltip`, after stage 4) so stage 4 stays small. It belongs to phase 3, scope item "contextual hints" of 0.1.0 option 1, as an addition decided by the owner on 2026-12-07; it needs no new plan decision beyond this spec. Semver: additive (a new export, 3 new type names, 14 new `--ls-tooltip-*` variables, new `data-slot` values `tooltip`, `tooltip-content`, `tooltip-label` and classes `ls-tooltip*`, all public from 0.1.0). Packaging: no `exports`, `peerDependencies` or `files` change; the CSS goes into the existing `styles.css`; the new component adds a few hundred bytes to `dist/react/index.js` and no dependency. Stage 7 depends on 4b and 6b.
 - Phase 4 (demo) and phase 5 (publish, versioning in `dev` with a tag) are untouched. The comparison page may later seed the demo
   (kept outside `src/`).
 - Privacy: nothing from the plan's privacy list is used. The look is rewritten from design values only (colors, radii, sizes) with
@@ -925,7 +1049,7 @@ Also run in every stage: `bun run typecheck`, `bun run lint`, `bun run format:ch
 ## 13. Out of scope
 
 Help dialog; SCSS, Tailwind v4 `@theme` and `tokens.ts` outputs; `minimal` and `shadcn` themes (the comparison page only draws
-them, as options); collision detection or portals; animations and enter/exit transitions; roving tabindex or arrow-key
+them, as options); collision detection or portals (including for `ShortcutTooltip`: a full tooltip engine with measuring, flip, portal, controlled `open`, rich content, a global "one open at a time" rule and a mode-aware option is deferred to 0.2 or later; the arrow is part of 0.1 (owner, 2026-12-07) but fixed to the CSS placement; apps that own a full tooltip put a standalone `ShortcutHint` inside it); animations and enter/exit transitions (except the `ShortcutTooltip` fade and small movement, owner 2026-12-07); roving tabindex or arrow-key
 navigation in the bar and toggle; registering shortcuts from `WithShortcut`; built-in text or fonts; i18n; a bare `prefers-color-scheme` block that darkens the page without an app signal (Q4); the demo site and GIFs (phase 4); registry changes of any kind; Vue or Svelte adapters.
 
 Deferred from 0.1 (candidates for 0.2, each is purely additive): `platform` prop on the components, bar `max`, `filter` and
@@ -1007,3 +1131,28 @@ T-1. Stage 6 split into 6a (hook and toggle, `feature/shortcut-mode-toggle`) and
 T-2. Disabled cycle look uses the destructive color through the new `--ls-cycle-disabled-fg`, with the exact light and dark values (owner changes item 13, 3.3, 4.8, 7).
 T-3. Square toggle options (radius 0) confirmed; key caps and button-like parts keep 4px (owner changes item 13).
 T-4. Estimate: 6a 0.5 day, 6b 0.5 day; total stays about 7.5 to 8.5 days.
+
+## Changes from owner decision, third round (2026-12-07)
+
+W-1. Active toggle text is white, replacing every "dark" decision (owner changes items 6 and 14, 3.3, 4.8, 7, 11); brand exception to 4.5:1, test asserts the known ratio.
+W-2. Light `--ls-color-muted` is `oklch(0.54 0.013 58.071)` (3.3, 14b).
+W-3. `--ls-icon-stroke` is 2px (3.3).
+W-4. Confirmed values: corner offset -4px, stack gap 2px, icons 14px and 16px, toggle padding 4px, border 1px (3.3).
+
+## Changes from owner decision, fourth round (2026-12-07)
+
+H-1. New component `ShortcutTooltip`, independent of the hint modes (owner changes item 15, 1, 3.1, 4.10, 11 T1).
+H-2. API: `label`, optional `keys`, single-element `children`, `placement` `top` or `bottom`, `delay`, `size`, `className`; counts now 8 components and 17 types (3.1, 5, 12).
+H-3. Always rendered and hidden with `hidden`, for SSR and `aria-describedby` safety (4.10, 8, 11 T2).
+H-4. Pure CSS placement, no collision, no portal, limit documented, standalone `ShortcutHint` inside an app's own tooltip as the alternative (4.8, 4.10, 11 T3, 13).
+H-5. WCAG 1.4.13 rules, Escape listener only while open, touch ignored, `:focus-visible` gate (4.10, 7, 9, 11 T4).
+H-6. `--ls-tooltip-*` variables (first nine, now fourteen, see H-7); `tooltip.css` added to `STYLE_FILES` (4.8); tests (10); stage 4b and stage 7 dependency (`tasks.md`, 12).
+H-7. T5 closed with the values read from the owner's app tooltip (2026-12-07): padding `0.375rem 0.75rem`, font size `0.75rem` with balanced wrapping, arrow (10px square, 45 degrees, 2px radius, same coral), z 150, default `delay` 0, offset 0, no shadow, enter and exit animation with a reduced-motion rule (fade only). Variables go from nine to fourteen (added arrow size, arrow radius, font size, travel, duration); bridge, animation and reduced-motion rules in 4.8; tests in 10; defaults in 3.3, 4.10, 11 (T4, T5), 12, 13.
+
+## What changed during implementation
+
+Stage 2 (code review round 1, 2026-12-07):
+
+- Dimensions in `tokens.json` use `rem` (4px is `0.25rem`, 6px is `0.375rem`, 2px stack gap is `0.125rem`), as variant A does; only `--ls-toggle-border-width` and `--ls-icon-stroke` are `px`. Same rendered size at the default font size; 3.3 lists the px values for readability.
+- `scripts/build-tokens.ts` also exports `writeTheme()` (the direct-run writer) next to `buildTheme()`, and Style Dictionary warnings are configured to fail the build (`log.warnings: "error"`).
+- The `attw` exclusion was needed and is applied: without it attw reports `NoResolution` for `./theme.css`. Only `./theme.css` is excluded for now; stage 3 adds `./styles.css`. publint passes with no exclusion.
