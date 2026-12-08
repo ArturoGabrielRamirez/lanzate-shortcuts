@@ -1,11 +1,6 @@
 import { cloneElement, Fragment, isValidElement } from "react";
 import type { ReactNode } from "react";
-
-/** Appends `id` to a space-separated id list without repeating it. */
-function appendId(existing: unknown, id: string): string {
-  if (typeof existing !== "string" || existing.trim() === "") return id;
-  return existing.split(/\s+/).includes(id) ? existing : `${existing} ${id}`;
-}
+import { appendId } from "../shared/append-id";
 
 /**
  * Puts `aria-keyshortcuts` and `aria-describedby` on a single React element child. Anything else (text, several nodes,

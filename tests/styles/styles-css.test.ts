@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildStyles } from "../../scripts/build-styles";
 import { buildTheme } from "../../scripts/build-tokens";
@@ -146,4 +146,30 @@ describe("base rules", () => {
     expect(base).toBeDefined();
     expect(base?.selector).toBe(':where([class^="ls-"], [class*=" ls-"])');
   });
+});
+
+describe("pseudo-elements", () => {
+  const sheets: Record<string, string> = { "buildStyles()": styles };
+  const distPath = join(import.meta.dir, "..", "..", "dist", "styles.css");
+  if (existsSync(distPath)) sheets["dist/styles.css"] = readFileSync(distPath, "utf8");
+
+  for (const [name, css] of Object.entries(sheets)) {
+    test(`${name}: no :where() contains a pseudo-element (the browser would drop the rule)`, () => {
+      const offenders = readCssRules(css).flatMap((rule) =>
+        splitSelectors(rule.selector).filter((selector) => /:where\([^)]*::/.test(selector)),
+      );
+      expect(offenders).toEqual([]);
+    });
+
+    test(`${name}: every pseudo-element rule is :where(...)::name`, () => {
+      const pseudo = readCssRules(css).flatMap((rule) =>
+        splitSelectors(rule.selector).filter((selector) => selector.includes("::")),
+      );
+      expect(pseudo.length).toBeGreaterThan(0);
+      const offenders = pseudo.filter(
+        (selector) => !(isWhereWrapped(selector) && /\)::[a-z-]+$/.test(selector)),
+      );
+      expect(offenders).toEqual([]);
+    });
+  }
 });

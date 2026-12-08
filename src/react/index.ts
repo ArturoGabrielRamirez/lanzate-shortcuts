@@ -20,3 +20,6 @@ export type { ShortcutBadgeProps } from "./hint/types/shortcut-badge-props";
 export { WithShortcut } from "./hint/with-shortcut";
 export type { WithShortcutProps } from "./hint/types/with-shortcut-props";
 export type { WithShortcutPlacement } from "./hint/types/with-shortcut-placement";
+export { ShortcutTooltip } from "./tooltip/shortcut-tooltip";
+export type { ShortcutTooltipProps } from "./tooltip/types/shortcut-tooltip-props";
+export type { ShortcutTooltipPlacement } from "./tooltip/types/shortcut-tooltip-placement";
