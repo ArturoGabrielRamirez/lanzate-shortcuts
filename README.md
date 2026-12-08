@@ -19,6 +19,8 @@ away from the handlers.
 - `useShortcut(keys, handler, { label, scope, enabled })`: registers the shortcut and publishes it to the registry.
 - Scopes with priorities and conflict detection (for example, an open modal wins over the page).
 - Three hint modes, persisted: `bar` (contextual bar), `inline` (next to the element) and `disabled`.
+- `ShortcutTooltip`: a hover and focus tooltip with a title and an optional shortcut; works in every hint mode; CSS
+  positioning only (no collision handling, no portal).
 - Plain React (18 and 19), no Next.js and no i18n library required. Text comes through props or an optional
   `resolveLabel`.
 - A framework-agnostic core (`lanzate-shortcuts`) and a React adapter (`lanzate-shortcuts/react`).

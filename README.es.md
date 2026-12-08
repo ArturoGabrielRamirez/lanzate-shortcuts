@@ -19,6 +19,8 @@ se desfasan de los handlers.
 - `useShortcut(keys, handler, { label, scope, enabled })`: registra el atajo y lo publica en el registro.
 - Scopes con prioridades y detección de conflictos (por ejemplo, un modal abierto gana sobre la página).
 - Tres modos de ayuda, persistidos: `bar` (barra contextual), `inline` (junto al elemento) y `disabled`.
+- `ShortcutTooltip`: un tooltip de hover y foco con un título y un atajo opcional; funciona en todos los modos de
+  ayuda; se posiciona solo con CSS (sin manejo de colisiones ni portal).
 - React plano (18 y 19), sin Next.js ni librería de i18n. El texto entra por props o por un `resolveLabel`
   opcional.
 - Un core agnóstico del framework (`lanzate-shortcuts`) y un adaptador de React (`lanzate-shortcuts/react`).
