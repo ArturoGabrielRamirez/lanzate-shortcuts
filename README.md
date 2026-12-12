@@ -23,6 +23,8 @@ away from the handlers.
   positioning only (no collision handling, no portal).
 - `ShortcutBar`: a floating contextual bar listing the active shortcuts in `bar` mode (nothing in the other modes);
   four positions, `inline` or `stacked` layout, and a `tone` option for full-contrast text.
+- `ShortcutModeToggle`: a segmented control to switch the hint mode; it stays visible in `disabled`, works controlled
+  or uncontrolled, and has no built-in text (`labels` prop).
 - Plain React (18 and 19), no Next.js and no i18n library required. Text comes through props or an optional
   `resolveLabel`.
 - A framework-agnostic core (`lanzate-shortcuts`) and a React adapter (`lanzate-shortcuts/react`).
