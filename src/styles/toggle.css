@@ -1,4 +1,4 @@
-/* ShortcutModeToggle. Every selector is wrapped in :where() (specificity 0); only --ls-* variables carry visual values. */
+/* The mode controls: ShortcutModeToggle, ShortcutModeCycle and ShortcutModeSelect. Every selector is wrapped in :where() (specificity 0); only --ls-* variables carry visual values. */
 
 /* The tray: muted background, 1px border, 4px padding and gap. */
 :where(.ls-toggle) {
@@ -99,6 +99,127 @@
   }
 
   :where(.ls-toggle__option:not([data-active])) {
+    border-color: var(--ls-color-text);
+  }
+}
+
+/* ShortcutModeCycle: one square button with the tray look. */
+:where(.ls-cycle) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--ls-cycle-size);
+  min-block-size: var(--ls-cycle-size);
+  padding: var(--ls-toggle-padding);
+  background: var(--ls-toggle-bg);
+  color: var(--ls-color-text);
+  border: var(--ls-toggle-border-width) solid var(--ls-color-border);
+  border-radius: var(--ls-cycle-radius);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The small size drops the minimum box, so the button hugs the smaller icon. */
+:where(.ls-cycle--sm) {
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+:where(.ls-cycle__icon) {
+  display: inline-flex;
+}
+
+@media (hover: hover) {
+  :where(.ls-cycle:hover) {
+    border-color: var(--ls-color-text);
+  }
+}
+
+/* Disabled mode: icon and border turn destructive. The struck-through icon and the label keep color from being the only signal. */
+:where(.ls-cycle[data-active-mode="disabled"]) {
+  color: var(--ls-cycle-disabled-fg);
+  border-color: var(--ls-cycle-disabled-fg);
+}
+
+:where(.ls-cycle:focus-visible) {
+  outline: 2px solid var(--ls-color-focus);
+  outline-offset: 2px;
+}
+
+/* The drawn icons: size, stroke and rounding come from variables; the color is currentColor. */
+:where(.ls-mode-icon) {
+  flex-shrink: 0;
+  inline-size: var(--ls-icon-size-md);
+  block-size: var(--ls-icon-size-md);
+  stroke-width: var(--ls-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:where(.ls-cycle--sm .ls-mode-icon) {
+  inline-size: var(--ls-icon-size-sm);
+  block-size: var(--ls-icon-size-sm);
+}
+
+/* ShortcutModeSelect: a native select with the tray look. The native arrow is left alone. */
+:where(.ls-select) {
+  padding: var(--ls-toggle-option-padding-y) var(--ls-toggle-option-padding-x);
+  background: var(--ls-toggle-bg);
+  color: var(--ls-color-text);
+  border: var(--ls-toggle-border-width) solid var(--ls-color-border);
+  border-radius: var(--ls-toggle-option-radius);
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-sm);
+  letter-spacing: var(--ls-toggle-letter-spacing);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :where(.ls-select:hover) {
+    border-color: var(--ls-color-text);
+  }
+}
+
+:where(.ls-select:focus-visible) {
+  outline: 2px solid var(--ls-color-focus);
+  outline-offset: 2px;
+}
+
+/* Clip pattern: out of sight but still in the accessibility tree (never display: none). */
+:where(.ls-visually-hidden) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (pointer: coarse) {
+  :where(.ls-cycle),
+  :where(.ls-select) {
+    min-block-size: var(--ls-toggle-touch-size);
+  }
+
+  :where(.ls-cycle) {
+    min-inline-size: var(--ls-toggle-touch-size);
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.ls-cycle),
+  :where(.ls-select) {
+    background: Canvas;
+    color: ButtonText;
+    border-color: ButtonBorder;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :where(.ls-cycle:not([data-active-mode="disabled"])),
+  :where(.ls-select) {
     border-color: var(--ls-color-text);
   }
 }
