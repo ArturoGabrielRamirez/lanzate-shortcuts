@@ -37,12 +37,13 @@ const EXIT_TRANSITION =
   "transition: opacity var(--ls-tooltip-exit-duration) ease-in, translate var(--ls-tooltip-exit-duration) ease-in, scale var(--ls-tooltip-exit-duration) ease-in, display var(--ls-tooltip-exit-duration) allow-discrete";
 
 describe("tooltip.css registration", () => {
-  test("tooltip comes after with-shortcut and before bar in the list, and the built sheet follows that order", () => {
+  test("tooltip comes after with-shortcut and before bar, and bar before toggle, and the built sheet follows that order", () => {
     const at = (name: string) => STYLE_FILES.indexOf(name);
     expect(at("tooltip")).toBeGreaterThan(at("with-shortcut"));
     expect(at("bar")).toBeGreaterThan(at("tooltip"));
-    expect(STYLE_FILES.at(-1)).toBe("bar");
+    expect(at("toggle")).toBeGreaterThan(at("bar"));
     const css = buildStyles();
+    expect(css.indexOf(":where(.ls-bar)")).toBeLessThan(css.indexOf(":where(.ls-toggle)"));
     expect(css.indexOf(":where(.ls-with-shortcut)")).toBeLessThan(
       css.indexOf(":where(.ls-tooltip)"),
     );
