@@ -319,7 +319,7 @@ Commits:
 
 ## Stage 6a: shared hook and ShortcutModeToggle
 
-Status: ready for manual QA
+Status: done (2026-12-12, c3a2f7c)
 Branch: `feature/shortcut-mode-toggle`
 Depends on: stage 5
 Goal: the private hook `useModeControl` and the segmented `ShortcutModeToggle`, controlled or uncontrolled, visible in `disabled`, with the owner's look rules in `toggle.css`.
