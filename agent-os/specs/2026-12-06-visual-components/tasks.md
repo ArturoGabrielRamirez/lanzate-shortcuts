@@ -354,7 +354,7 @@ Commits:
 
 ## Stage 6b: ShortcutModeCycle, ShortcutModeSelect and the drawn icons
 
-Status: ready for manual QA
+Status: done (2026-12-12, 577ae1d)
 Branch: `feature/shortcut-mode-cycle-select`
 Depends on: stage 6a
 Goal: the cycle button with three drawn icons and the native select, on the hook from 6a, all visible in `disabled`, in sync with the toggle.
