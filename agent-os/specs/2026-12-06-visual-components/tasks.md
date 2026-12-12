@@ -319,7 +319,7 @@ Commits:
 
 ## Stage 6a: shared hook and ShortcutModeToggle
 
-Status: pending
+Status: ready for manual QA
 Branch: `feature/shortcut-mode-toggle`
 Depends on: stage 5
 Goal: the private hook `useModeControl` and the segmented `ShortcutModeToggle`, controlled or uncontrolled, visible in `disabled`, with the owner's look rules in `toggle.css`.
@@ -328,13 +328,13 @@ Split note (owner, 2026-12-07): the old single stage 6 (about 16 source files) i
 
 Tasks:
 
-- [ ] `src/react/mode/types/`: `use-mode-control-options.ts`, `use-mode-control-result.ts`, `shortcut-mode-toggle-props.ts` (one file each); `src/react/mode/constants/mode-control-defaults.ts`
-- [ ] `src/react/mode/use-mode-control.ts`: private hook (spec 4.6a): unconditional `useHintMode()`, `modes` resolution (default `HINT_MODES`, `isHintMode`, no duplicates), controlled `value` wins, `select(mode)` and `next()` (wraps, first mode when current is outside `modes`), `onChange` in both cases. `next()` is built here although only 6b uses it, so the hook is written and tested once. Not exported from the barrel
-- [ ] `src/react/mode/shortcut-mode-toggle.tsx` on the hook (native buttons with `aria-pressed`, `data-active-mode`, `data-option`, `data-active`, `modes`, `labels` fallback to the mode id)
-- [ ] `src/styles/toggle.css` (spec 4.8), toggle part only: segmented control with the owner's look rules recorded here: tray `--ls-toggle-bg`, `--ls-toggle-gap` 4px, `--ls-toggle-border-width` 1px, `--ls-toggle-padding` 4px, **square options (radius 0) through `--ls-toggle-option-radius`, confirmed by the owner**, `letter-spacing: var(--ls-toggle-letter-spacing)` 0.05em, 6px square mark `::before` on `[data-active]` (the mark stays); key caps and button-like parts elsewhere keep the 4px radius; focus ring; forced-colors; every selector `:where()`; append `toggle` to `STYLE_FILES` in the same commit
-- [ ] `tokens/tokens.json`: confirm the toggle variables added in stage 2 (spec 3.3), including `--ls-toggle-active-fg` white (the active option text is white, owner 2026-12-07); add any that are missing
-- [ ] Q7 option (a), decided: the toggle always renders, including in `disabled`; no built-in text, `labels` with mode-id fallback (Q6)
-- [ ] `src/react/index.ts`: export `ShortcutModeToggle` and `ShortcutModeToggleProps`
+- [x] `src/react/mode/types/`: `use-mode-control-options.ts`, `use-mode-control-result.ts`, `shortcut-mode-toggle-props.ts` (one file each); `src/react/mode/constants/mode-control-defaults.ts`
+- [x] `src/react/mode/use-mode-control.ts`: private hook (spec 4.6a): unconditional `useHintMode()`, `modes` resolution (default `HINT_MODES`, `isHintMode`, no duplicates), controlled `value` wins, `select(mode)` and `next()` (wraps, first mode when current is outside `modes`), `onChange` in both cases. `next()` is built here although only 6b uses it, so the hook is written and tested once. Not exported from the barrel
+- [x] `src/react/mode/shortcut-mode-toggle.tsx` on the hook (native buttons with `aria-pressed`, `data-active-mode`, `data-option`, `data-active`, `modes`, `labels` fallback to the mode id)
+- [x] `src/styles/toggle.css` (spec 4.8), toggle part only: segmented control with the owner's look rules recorded here: tray `--ls-toggle-bg`, `--ls-toggle-gap` 4px, `--ls-toggle-border-width` 1px, `--ls-toggle-padding` 4px, **square options (radius 0) through `--ls-toggle-option-radius`, confirmed by the owner**, `letter-spacing: var(--ls-toggle-letter-spacing)` 0.05em, 6px square mark `::before` on `[data-active]` (the mark stays); key caps and button-like parts elsewhere keep the 4px radius; focus ring; forced-colors; every selector `:where()`; append `toggle` to `STYLE_FILES` in the same commit
+- [x] `tokens/tokens.json`: confirm the toggle variables added in stage 2 (spec 3.3), including `--ls-toggle-active-fg` white (the active option text is white, owner 2026-12-07); add any that are missing
+- [x] Q7 option (a), decided: the toggle always renders, including in `disabled`; no built-in text, `labels` with mode-id fallback (Q6)
+- [x] `src/react/index.ts`: export `ShortcutModeToggle` and `ShortcutModeToggleProps`
 
 Done criteria: the toggle renders in all modes, writes the persisted store when uncontrolled and does not touch it when controlled; `useModeControl` is not in the barrel; `toggle.css` has no hard-coded values, every selector is `:where`-wrapped, options are square and the selected option shows the 6px mark; the library builds and all earlier tests pass.
 
