@@ -30,3 +30,8 @@ export type { ShortcutBarLayout } from "./bar/types/shortcut-bar-layout";
 export type { ShortcutBarTone } from "./bar/types/shortcut-bar-tone";
 export { ShortcutModeToggle } from "./mode/shortcut-mode-toggle";
 export type { ShortcutModeToggleProps } from "./mode/types/shortcut-mode-toggle-props";
+export { ShortcutModeCycle } from "./mode/shortcut-mode-cycle";
+export type { ShortcutModeCycleProps } from "./mode/types/shortcut-mode-cycle-props";
+export type { ShortcutModeIcons } from "./mode/types/shortcut-mode-icons";
+export { ShortcutModeSelect } from "./mode/shortcut-mode-select";
+export type { ShortcutModeSelectProps } from "./mode/types/shortcut-mode-select-props";

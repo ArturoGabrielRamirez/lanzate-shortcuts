@@ -25,6 +25,9 @@ se desfasan de los handlers.
   posiciones, distribución `inline` o `stacked` y una opción `tone` para texto de contraste completo.
 - `ShortcutModeToggle`: un control segmentado para cambiar el modo de ayuda; sigue visible en `disabled`, funciona
   controlado o no, y no trae texto propio (prop `labels`).
+- `ShortcutModeCycle` y `ShortcutModeSelect`: el mismo control de modo como un botón (íconos de teclado, ojo y teclado
+  tachado dibujados para esta librería, `icons` para reemplazarlos) y como un select nativo; los tres quedan
+  sincronizados.
 - React plano (18 y 19), sin Next.js ni librería de i18n. El texto entra por props o por un `resolveLabel`
   opcional.
 - Un core agnóstico del framework (`lanzate-shortcuts`) y un adaptador de React (`lanzate-shortcuts/react`).

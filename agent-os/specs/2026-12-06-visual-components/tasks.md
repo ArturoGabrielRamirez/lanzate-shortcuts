@@ -354,7 +354,7 @@ Commits:
 
 ## Stage 6b: ShortcutModeCycle, ShortcutModeSelect and the drawn icons
 
-Status: pending
+Status: done (2026-12-12, 577ae1d)
 Branch: `feature/shortcut-mode-cycle-select`
 Depends on: stage 6a
 Goal: the cycle button with three drawn icons and the native select, on the hook from 6a, all visible in `disabled`, in sync with the toggle.
@@ -363,14 +363,14 @@ Size note: about 9 source files (2 components, 3 type files, icons: 1 component,
 
 Tasks:
 
-- [ ] `src/react/mode/types/`: `shortcut-mode-cycle-props.ts`, `shortcut-mode-select-props.ts`, `shortcut-mode-icons.ts` (one file each)
-- [ ] `src/react/mode/shortcut-mode-cycle.tsx` (spec 4.6b): one `<button type="button" data-slot="mode-cycle">`, `data-active-mode`, `data-size`, current mode icon (`icons?.[mode] ?? <ModeIcon/>`) in an `aria-hidden` wrapper, visually hidden `aria-live="polite"` label from `labels[mode]` (fallback: mode id) as the accessible name, caller `aria-label` wins, `forwardRef`, no `aria-pressed`, `modes` default order `bar -> inline -> disabled -> bar`
-- [ ] `src/react/mode/shortcut-mode-select.tsx` (spec 4.6d): native `<select data-slot="mode-select">` with one `<option>` per mode, text from `labels` (string) or the mode id, internal event handling with `isHintMode`, `onChange(mode)`, `forwardRef`; native `size` omitted from the props
-- [ ] `src/react/mode/icons/`: `mode-icon.tsx` (function component), `types/icon-shape.ts`, `constants/icon-shapes.ts`; three hand-drawn 16-grid SVGs (keyboard, eye, struck-through keyboard), `aria-hidden="true"`, `focusable="false"`, `currentColor`, size and stroke from CSS; **drawn here, not copied from lucide or any set**; private
-- [ ] `src/styles/toggle.css` (same file as 6a, new rules): `.ls-cycle`, `.ls-mode-icon`, `.ls-select`, `.ls-visually-hidden` (clip pattern, not `display: none`), focus ring, forced-colors; every selector `:where()`. **Disabled cycle look (owner, confirmed 2026-12-07):** when `data-active-mode="disabled"` the cycle button icon and border use Lanzate's destructive color through `--ls-cycle-disabled-fg` (light `oklch(0.577 0.245 27.325)`, dark `oklch(0.704 0.191 22.216)`, exact values from the owner, variable defined in stage 2 and confirmed here); no other mode changes color; the icon stays `aria-hidden` and the name still comes from the label, so color is never the only signal (the struck-through icon also shows it). Key caps and button-like parts keep the 4px radius; only toggle options are square
-- [ ] `tokens/tokens.json`: confirm the icon variables (`--ls-icon-size-sm` 14px, `--ls-icon-size-md` 16px, `--ls-icon-stroke` 2px) and `--ls-cycle-disabled-fg` added in stage 2; add any that are missing
-- [ ] Q7 option (a), decided: cycle and select always render, including in `disabled`; no built-in text, `labels` with mode-id fallback (Q6)
-- [ ] `src/react/index.ts`: export `ShortcutModeCycle`, `ShortcutModeSelect`, their two props types and `ShortcutModeIcons`
+- [x] `src/react/mode/types/`: `shortcut-mode-cycle-props.ts`, `shortcut-mode-select-props.ts`, `shortcut-mode-icons.ts` (one file each)
+- [x] `src/react/mode/shortcut-mode-cycle.tsx` (spec 4.6b): one `<button type="button" data-slot="mode-cycle">`, `data-active-mode`, `data-size`, current mode icon (`icons?.[mode] ?? <ModeIcon/>`) in an `aria-hidden` wrapper, visually hidden `aria-live="polite"` label from `labels[mode]` (fallback: mode id) as the accessible name, caller `aria-label` wins, `forwardRef`, no `aria-pressed`, `modes` default order `bar -> inline -> disabled -> bar`
+- [x] `src/react/mode/shortcut-mode-select.tsx` (spec 4.6d): native `<select data-slot="mode-select">` with one `<option>` per mode, text from `labels` (string) or the mode id, internal event handling with `isHintMode`, `onChange(mode)`, `forwardRef`; native `size` omitted from the props
+- [x] `src/react/mode/icons/`: `mode-icon.tsx` (function component), `types/icon-shape.ts`, `constants/icon-shapes.ts`; three hand-drawn 24-grid SVGs (keyboard, eye, struck-through keyboard), `aria-hidden="true"`, `focusable="false"`, `currentColor`, size and stroke from CSS; **drawn here, not copied from lucide or any set**; private
+- [x] `src/styles/toggle.css` (same file as 6a, new rules): `.ls-cycle`, `.ls-mode-icon`, `.ls-select`, `.ls-visually-hidden` (clip pattern, not `display: none`), focus ring, forced-colors; every selector `:where()`. **Disabled cycle look (owner, confirmed 2026-12-07):** when `data-active-mode="disabled"` the cycle button icon and border use Lanzate's destructive color through `--ls-cycle-disabled-fg` (light `oklch(0.577 0.245 27.325)`, dark `oklch(0.704 0.191 22.216)`, exact values from the owner, variable defined in stage 2 and confirmed here); no other mode changes color; the icon stays `aria-hidden` and the name still comes from the label, so color is never the only signal (the struck-through icon also shows it). Key caps and button-like parts keep the 4px radius; only toggle options are square
+- [x] `tokens/tokens.json`: confirm the icon variables (`--ls-icon-size-sm` 14px, `--ls-icon-size-md` 16px, `--ls-icon-stroke` 2px) and `--ls-cycle-disabled-fg` added in stage 2; add any that are missing
+- [x] Q7 option (a), decided: cycle and select always render, including in `disabled`; no built-in text, `labels` with mode-id fallback (Q6)
+- [x] `src/react/index.ts`: export `ShortcutModeCycle`, `ShortcutModeSelect`, their two props types and `ShortcutModeIcons`
 
 Done criteria: the cycle and the select render in all modes, write the persisted store when uncontrolled and do not touch it when controlled; a change in one of the three controls shows in the others; the cycle button follows `bar -> inline -> disabled -> bar` and shows the icon of the current mode, in the destructive color in `disabled`; icons are `aria-hidden`; `useModeControl` and `ModeIcon` are not in the barrel; `toggle.css` has no hard-coded values and every selector is `:where`-wrapped.
 
@@ -400,6 +400,7 @@ Tasks:
 
 - [ ] `tests/dist/` checks: `exports` resolves `./theme.css`, `./styles.css`; the react entry exports the eight components (and not `useModeControl` or `useTooltipState`)
 - [ ] End-to-end test: provider, `useShortcut`, `WithShortcut`, bar, `ShortcutTooltip` and the three mode controls together, in the three modes (the tooltip behaves the same in all three)
+- [ ] `src/styles/toggle.css` (deferred from stage 6b review 1, 2026-12-12): wrap the toggle option hover rule `:where(.ls-toggle__option:hover:not([data-active]))` in `@media (hover: hover)` like the cycle and select hover rules, and update the toggle CSS test that expects it unwrapped
 - [ ] Re-run the contrast test (both schemes) against the final tokens; adjust token values only if something changed since stage 2
 - [ ] Record bundle sizes before and after (`dist/core/index.js` unchanged; `dist/react/index.js` growth) in the stage report
 - [ ] README (en) and `README.es.md`, bar `tone` (owner, 2026-12-08): document `tone="subtle"` (default, dimmed look, a documented brand exception with ratios about 2.22:1 heading, 1.91:1 key caps, 1.56:1 stacked labels in light and 3.28:1, 2.63:1, 1.88:1 in dark) and `tone="normal"` (full muted color, 4.5:1), plus the bar `size="sm"` stacked note and the narrow-width wrap note
