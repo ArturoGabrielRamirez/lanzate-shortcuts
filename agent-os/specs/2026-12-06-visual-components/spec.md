@@ -589,8 +589,8 @@ Two components (private split, modeled on how `useHintMode` hydrates in an effec
 
 ### 4.6c Default mode icons (drawn by us)
 
-- Three inline SVGs, hand-drawn on a 16 by 16 grid with simple strokes: `bar` = a keyboard (rounded rectangle with two rows of key dots and a space bar line), `inline` = an eye (almond outline plus a pupil circle), `disabled` = the keyboard with one diagonal stroke across it. **Not copied or traced from lucide or any icon set**; the shapes are plain geometry written for this library.
-- Shape data is a constant (path strings, one entry per mode, plus the shared `viewBox`) in `src/react/mode/icons/constants/icon-shapes.ts`; its type in `src/react/mode/icons/types/icon-shape.ts`. `src/react/mode/icons/mode-icon.tsx` is the only logic file: `ModeIcon({ mode })` returns `<svg class="ls-mode-icon" data-icon={mode} viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">` with the paths. Stroke width, size and rounding come from CSS (`--ls-icon-stroke`, `--ls-icon-size-*`, `stroke-linecap: round`), so they follow the theme and the `size` prop; color is `currentColor`.
+- Three inline SVGs, hand-drawn on a 24 by 24 grid (so the owner-confirmed `--ls-icon-stroke` of 2px renders as light as in the reference app, about 1.33px at 16px; a first 16-grid draft looked too heavy, owner 2026-12-12) with simple strokes: `bar` = a keyboard (rounded rectangle with a row of four key dots, a row of three and a space bar line), `inline` = an eye inside four rounded scan corners (almond outline plus a pupil dot), `disabled` = the keyboard with one diagonal stroke from the top start corner to the bottom end corner. The composition follows the owner's app (owner 2026-12-12: keyboard, scan-eye and struck-through keyboard); only the composition is shared, the coordinates are written for this library. **Not copied or traced from lucide or any icon set**; the shapes are plain geometry written for this library.
+- Shape data is a constant (path strings, one entry per mode, plus the shared `viewBox`) in `src/react/mode/icons/constants/icon-shapes.ts`; its type in `src/react/mode/icons/types/icon-shape.ts`. `src/react/mode/icons/mode-icon.tsx` is the only logic file: `ModeIcon({ mode })` returns `<svg class="ls-mode-icon" data-icon={mode} viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">` with the paths. Stroke width, size and rounding come from CSS (`--ls-icon-stroke`, `--ls-icon-size-*`, `stroke-linecap: round`), so they follow the theme and the `size` prop; color is `currentColor`.
 - Private (not exported). Apps override through `icons`.
 
 ### 4.6d `ShortcutModeSelect`
@@ -775,7 +775,7 @@ src/react/mode/                     (stages 6a and 6b; the three mode controls m
   shortcut-mode-toggle.tsx (6a), shortcut-mode-cycle.tsx, shortcut-mode-select.tsx (6b)
   types/ 6a: shortcut-mode-toggle-props.ts use-mode-control-options.ts use-mode-control-result.ts
          6b: shortcut-mode-cycle-props.ts shortcut-mode-select-props.ts shortcut-mode-icons.ts
-  constants/ mode-control-defaults.ts      (default cycle order is HINT_MODES, size default)
+  constants/ default-control-modes.ts, default-toggle-size.ts, default-cycle-size.ts  (split in 6b)
   icons/                            (6b)
     mode-icon.tsx                   (function component, only logic file here)
     types/ icon-shape.ts
@@ -1212,3 +1212,12 @@ Stage 6a (code review round 1, 2026-12-08):
 - The tray uses `--ls-toggle-radius` (`0`, variant A) instead of `--ls-radius` (4.8). Pending owner confirmation through a Chrome comparison; if the owner wants rounded trays, only the token value changes.
 - Six new tokens (`--ls-toggle-option-padding-x/-y`, `-sm` pair, `--ls-toggle-option-gap`, `--ls-toggle-touch-size`) so `toggle.css` has no literal values (3.3). The mark spacing is the flex `gap` (`--ls-toggle-option-gap`), not `margin-inline-end` on `::before` (4.8); same result, and the mark never overlaps the text.
 - `DEFAULT_TOGGLE_SIZE` lives in `src/react/mode/constants/mode-control-defaults.ts` next to `DEFAULT_CONTROL_MODES`.
+
+Stage 6b (code review round 1, 2026-12-12):
+
+- The caller `onClick` of `ShortcutModeCycle` runs first; `event.preventDefault()` in it skips the cycle (accepted, 4.6b). This is how an app vetoes a change.
+- Icon files: two private extras next to the planned ones, `src/react/mode/icons/types/mode-icon-props.ts` (props of `ModeIcon`) and `src/react/mode/icons/constants/icon-view-box.ts` (the shared `"0 0 24 24"`, which 4.6c had inside `icon-shapes.ts`). Neither is exported (4.6c, 11).
+- `src/react/mode/constants/mode-control-defaults.ts` is split into three one-concept files: `default-control-modes.ts`, `default-toggle-size.ts`, `default-cycle-size.ts` (the project rule is one file per concept; 11 tree and 4.6a updated by this note).
+- `.ls-visually-hidden` also uses `1px` for its box (clip pattern); the "no literal length" test must allow it next to the 2px focus ring.
+- The toggle option hover rule is still not wrapped in `@media (hover: hover)` (the cycle and select hover rules are). Deferred to stage 7 with a test tweak (added to the stage 7 tasks).
+- `--ls-cycle-disabled-fg` on `--ls-toggle-bg` measures 4.24:1 light and 5.54:1 dark (needed 3:1); the row already exists in `tests/styles/contrast.test.ts`, no exception needed.
