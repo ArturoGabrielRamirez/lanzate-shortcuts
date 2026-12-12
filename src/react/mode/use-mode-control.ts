@@ -1,7 +1,7 @@
 import { isHintMode } from "../../core/hint-mode/is-hint-mode";
 import type { HintMode } from "../../core/hint-mode/types/hint-mode";
 import { useHintMode } from "../use-hint-mode";
-import { DEFAULT_CONTROL_MODES } from "./constants/mode-control-defaults";
+import { DEFAULT_CONTROL_MODES } from "./constants/default-control-modes";
 import type { UseModeControlOptions } from "./types/use-mode-control-options";
 import type { UseModeControlResult } from "./types/use-mode-control-result";
 

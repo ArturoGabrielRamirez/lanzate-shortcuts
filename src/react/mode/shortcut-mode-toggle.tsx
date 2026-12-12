@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 import { joinClassNames } from "../shared/join-class-names";
-import { DEFAULT_TOGGLE_SIZE } from "./constants/mode-control-defaults";
+import { DEFAULT_TOGGLE_SIZE } from "./constants/default-toggle-size";
 import type { ShortcutModeToggleProps } from "./types/shortcut-mode-toggle-props";
 import { useModeControl } from "./use-mode-control";
 
