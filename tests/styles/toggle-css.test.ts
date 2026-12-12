@@ -16,7 +16,9 @@ import {
 const source = readFileSync(join(STYLES_DIR, "toggle.css"), "utf8");
 const code = source.replace(/\/\*[\s\S]*?\*\//g, "");
 const rules = readCssRules(source);
-const built = readCssRules(buildStyles()).filter((rule) => rule.selector.includes(".ls-toggle"));
+// The file also holds the cycle, select, icon and visually hidden rules (stage 6b), so the built sheet is matched on all of them.
+const OWN_SELECTOR = /\.ls-(toggle|cycle|select|mode-icon|visually-hidden)/;
+const built = readCssRules(buildStyles()).filter((rule) => OWN_SELECTOR.test(rule.selector));
 
 const rule = (selector: string, atRule?: string) =>
   rules.find(
@@ -34,7 +36,7 @@ const OPTION = ":where(.ls-toggle__option)";
 const ACTIVE = ":where(.ls-toggle__option[data-active])";
 
 describe("toggle.css registration and selectors", () => {
-  test("toggle is the last style file, after bar, and the built sheet carries every toggle rule", () => {
+  test("toggle is the last style file, after bar, and the built sheet carries every rule of the file", () => {
     expect(STYLE_FILES.at(-1)).toBe("toggle");
     expect(STYLE_FILES.indexOf("toggle")).toBeGreaterThan(STYLE_FILES.indexOf("bar"));
     expect(rules.length).toBeGreaterThan(10);
@@ -110,7 +112,16 @@ describe("tray, option and mark declarations", () => {
     ]);
     const tokens = readFileSync(join(STYLES_DIR, "../../tokens/tokens.json"), "utf8");
     expect(tokens).toContain('"mark-size"');
-    expect(code).not.toMatch(/position\s*:\s*absolute/);
+    // The only absolutely positioned rule in the file is the visually hidden clip pattern (stage 6b).
+    const absolute = rules
+      .filter((r) => r.declarations.includes("position: absolute"))
+      .map((r) => r.selector);
+    expect(absolute).toEqual([":where(.ls-visually-hidden)"]);
+    expect(
+      rules
+        .filter((r) => r.selector.includes(".ls-toggle"))
+        .some((r) => r.declarations.some((line) => line.startsWith("position"))),
+    ).toBe(false);
   });
 
   test("the mark has no radius of its own, so it stays square", () => {
@@ -215,10 +226,21 @@ describe("variables and hard-coded values", () => {
     }
   });
 
-  test("no literal length except the 2px focus ring", () => {
+  test("no literal length except the 2px focus rings and the 1px of the clip pattern", () => {
     const length = /-?\d*\.?\d+(px|rem|em|ch|vw|vh)\b/;
-    const offenders = rules.flatMap((r) => r.declarations.filter((line) => length.test(line)));
-    expect(offenders).toEqual(["outline: 2px solid var(--ls-color-focus)", "outline-offset: 2px"]);
+    const offenders = rules.flatMap((r) =>
+      r.declarations.filter((line) => length.test(line)).map((line) => `${r.selector} { ${line} }`),
+    );
+    expect(offenders).toEqual([
+      ":where(.ls-toggle__option:focus-visible) { outline: 2px solid var(--ls-color-focus) }",
+      ":where(.ls-toggle__option:focus-visible) { outline-offset: 2px }",
+      ":where(.ls-cycle:focus-visible) { outline: 2px solid var(--ls-color-focus) }",
+      ":where(.ls-cycle:focus-visible) { outline-offset: 2px }",
+      ":where(.ls-select:focus-visible) { outline: 2px solid var(--ls-color-focus) }",
+      ":where(.ls-select:focus-visible) { outline-offset: 2px }",
+      ":where(.ls-visually-hidden) { inline-size: 1px }",
+      ":where(.ls-visually-hidden) { block-size: 1px }",
+    ]);
   });
 
   test("sizing declarations come from variables (the bare 0 radius lives in the token, not here)", () => {

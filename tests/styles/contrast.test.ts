@@ -122,3 +122,19 @@ describe.each<TokenScheme>(["light", "dark"])("bar tone normal, %s scheme", (sch
     expect(ratio).toBeCloseTo(KNOWN[scheme], 2);
   });
 });
+
+// The destructive color of the cycle button in disabled mode (owner decision 2026-12-07) is a real pair, not an exception:
+// it meets the 3:1 minimum for UI components. The row in PAIRS asserts the minimum; this one pins the known values.
+describe.each<TokenScheme>(["light", "dark"])("cycle disabled color, %s scheme", (scheme) => {
+  const tokens = readThemeTokens(scheme);
+  const KNOWN: Record<TokenScheme, number> = { light: 4.24, dark: 5.54 };
+
+  test("--ls-cycle-disabled-fg on the toggle tray matches the documented ratio and clears 3:1", () => {
+    const surface = solid(tokens, "--ls-color-surface", { r: 1, g: 1, b: 1 });
+    const background = solid(tokens, "--ls-toggle-bg", surface);
+    const foreground = solid(tokens, "--ls-cycle-disabled-fg", background);
+    const ratio = contrastRatio(foreground, background);
+    expect(ratio).toBeGreaterThanOrEqual(3);
+    expect(ratio).toBeCloseTo(KNOWN[scheme], 2);
+  });
+});
