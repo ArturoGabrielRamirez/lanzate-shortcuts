@@ -12,6 +12,7 @@ export const STYLE_FILES: readonly string[] = [
   "with-shortcut",
   "tooltip",
   "bar",
+  "toggle",
 ];
 
 /** Folder with the hand-written rules. */

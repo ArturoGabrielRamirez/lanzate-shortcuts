@@ -23,6 +23,8 @@ se desfasan de los handlers.
   ayuda; se posiciona solo con CSS (sin manejo de colisiones ni portal).
 - `ShortcutBar`: una barra contextual flotante con los atajos activos en modo `bar` (nada en los otros modos); cuatro
   posiciones, distribución `inline` o `stacked` y una opción `tone` para texto de contraste completo.
+- `ShortcutModeToggle`: un control segmentado para cambiar el modo de ayuda; sigue visible en `disabled`, funciona
+  controlado o no, y no trae texto propio (prop `labels`).
 - React plano (18 y 19), sin Next.js ni librería de i18n. El texto entra por props o por un `resolveLabel`
   opcional.
 - Un core agnóstico del framework (`lanzate-shortcuts`) y un adaptador de React (`lanzate-shortcuts/react`).

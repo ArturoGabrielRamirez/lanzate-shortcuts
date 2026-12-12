@@ -1,0 +1,104 @@
+/* ShortcutModeToggle. Every selector is wrapped in :where() (specificity 0); only --ls-* variables carry visual values. */
+
+/* The tray: muted background, 1px border, 4px padding and gap. */
+:where(.ls-toggle) {
+  display: inline-flex;
+  align-items: center;
+  inline-size: fit-content;
+  gap: var(--ls-toggle-gap);
+  padding: var(--ls-toggle-padding);
+  background: var(--ls-toggle-bg);
+  border: var(--ls-toggle-border-width) solid var(--ls-color-border);
+  border-radius: var(--ls-toggle-radius);
+  font-family: var(--ls-font-mono);
+  font-size: var(--ls-font-size-sm);
+}
+
+/* Square options (radius from a variable). The border is always there, transparent, so the active fill never shifts the layout. */
+:where(.ls-toggle__option) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ls-toggle-option-gap);
+  padding: var(--ls-toggle-option-padding-y) var(--ls-toggle-option-padding-x);
+  background: transparent;
+  color: var(--ls-color-muted);
+  border: var(--ls-toggle-border-width) solid transparent;
+  border-radius: var(--ls-toggle-option-radius);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: var(--ls-toggle-letter-spacing);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+:where(.ls-toggle--sm .ls-toggle__option) {
+  padding: var(--ls-toggle-option-padding-y-sm) var(--ls-toggle-option-padding-x-sm);
+}
+
+:where(.ls-toggle__option:hover:not([data-active])) {
+  color: var(--ls-color-text);
+  border-color: var(--ls-color-border);
+}
+
+:where(.ls-toggle__option[data-active]) {
+  background: var(--ls-toggle-active-bg);
+  border-color: var(--ls-toggle-active-bg);
+  color: var(--ls-toggle-active-fg);
+}
+
+/* The 6px square mark before the selected label. It is an in-flow flex item, so it never overlaps the text. */
+:where(.ls-toggle__option[data-active])::before {
+  content: "";
+  flex-shrink: 0;
+  inline-size: var(--ls-toggle-mark-size);
+  block-size: var(--ls-toggle-mark-size);
+  background: currentColor;
+}
+
+:where(.ls-toggle__option:focus-visible) {
+  outline: 2px solid var(--ls-color-focus);
+  outline-offset: 2px;
+}
+
+/* Touch targets. */
+@media (pointer: coarse) {
+  :where(.ls-toggle__option) {
+    min-block-size: var(--ls-toggle-touch-size);
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.ls-toggle) {
+    background: Canvas;
+    color: CanvasText;
+    border-color: ButtonBorder;
+  }
+
+  :where(.ls-toggle__option) {
+    color: ButtonText;
+    border-color: ButtonBorder;
+  }
+
+  :where(.ls-toggle__option[data-active]) {
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :where(.ls-toggle) {
+    border-color: var(--ls-color-text);
+  }
+
+  :where(.ls-toggle__option) {
+    color: var(--ls-color-text);
+  }
+
+  :where(.ls-toggle__option:not([data-active])) {
+    border-color: var(--ls-color-text);
+  }
+}

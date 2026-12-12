@@ -28,3 +28,5 @@ export type { ShortcutBarProps } from "./bar/types/shortcut-bar-props";
 export type { ShortcutBarPosition } from "./bar/types/shortcut-bar-position";
 export type { ShortcutBarLayout } from "./bar/types/shortcut-bar-layout";
 export type { ShortcutBarTone } from "./bar/types/shortcut-bar-tone";
+export { ShortcutModeToggle } from "./mode/shortcut-mode-toggle";
+export type { ShortcutModeToggleProps } from "./mode/types/shortcut-mode-toggle-props";
