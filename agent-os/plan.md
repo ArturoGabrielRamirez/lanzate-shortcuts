@@ -102,7 +102,7 @@ Findings from reading the Lanzate code; each one is a design decision for the li
 
 1. Repo and skeleton: strict TypeScript, bun, tests, `tsup` build, exports, license, README (en + es).
 2. Headless core + tests (registry, scopes, conflicts, modes, SSR-safe persistence).
-3. Components + `tokens.json` to `theme.css` (industrial theme).
+3. Components + `tokens.json` to `theme.css` (industrial theme). **Done on `feature/visual-polish` (2026-12-12, merge pending), see "Phase 3 notes".**
 4. Demo (Next or Vite) with the three modes and GIFs for the README.
 5. Publish `0.1.0` to npm with provenance; reserve the name earlier with `0.0.1` if needed.
 6. Lanzate consumes the library (own branch in that repo).
@@ -165,6 +165,34 @@ Commit message, and each branch is a small, reviewable unit (see "Proposed next 
 - Prettier is in (its own commit). `publint` and `@arethetypeswrong/cli` run with `bun run check:package`.
 - `engines.node` is `>=22`. CI should run on Node 22 and 24 (phase 5).
 - Copyright holder in `LICENSE` is the author only. Confirm with the co-founder before `0.1.0`.
+
+## Phase 3 notes (2026-12-12)
+
+Done: eight components in `lanzate-shortcuts/react` (`ShortcutHint`, `ShortcutBadge`, `WithShortcut`, `ShortcutTooltip`,
+`ShortcutBar`, `ShortcutModeToggle`, `ShortcutModeCycle`, `ShortcutModeSelect`), `tokens/tokens.json` compiled by Style
+Dictionary into `theme.css`, hand-written `styles.css`, and both READMEs updated. The detail is in
+`agent-os/specs/2026-12-06-visual-components/`. Decisions taken on the way:
+
+- **Hint modes and `disabled`**: only what the library places by itself (`WithShortcut`, the bar) obeys the mode. The
+  standalone hint, the badge, the tooltip and the three mode controls always render, so `disabled` can be undone from
+  the page. `WithShortcut` with the default `end` placement leaves no trace; a corner placement keeps one inert
+  wrapper span in every mode.
+- **Bar `tone`**: `subtle` (default, dimmed brand look) is a documented exception to the 4.5:1 text rule, `normal`
+  meets 4.5:1. The ratios are in the README and asserted by the contrast test.
+- **Icons**: three mode icons (keyboard, eye, struck-through keyboard) drawn for this library on a 24-unit grid, not
+  copied from any icon set, replaceable with the `icons` prop.
+- **Tooltip (stage 4b)**: `ShortcutTooltip` is independent of the hint mode and CSS only (no collision handling, no
+  portal). Apps with a full tooltip put a standalone `ShortcutHint` inside it.
+- **Toggle, cycle and select**: three controls over one private hook (`useModeControl`); apps build their own on the
+  public `useHintMode` and `HINT_MODES`. A popover menu is planned for 0.2.
+- **Brand contrast exceptions**: white on coral (tooltip and active toggle option) is about 3.11:1 in light and 2.88:1
+  in dark, overridable by variables, and asserted by the test instead of 4.5:1.
+- **Color scheme**: light by default, dark only with `.dark`, `data-ls-color-scheme="dark"` or `="auto"` (no bare
+  `prefers-color-scheme` block).
+- Deferred to 0.2: first-keydown detection for touch-first devices, a full tooltip engine, the popover menu and the
+  rest of the list in the README ("Deferred").
+
+Versioning has not started: the package is still `0.0.0` and `private`. Phase 5 is unchanged.
 
 ## To adapt in the copied toolkit
 
