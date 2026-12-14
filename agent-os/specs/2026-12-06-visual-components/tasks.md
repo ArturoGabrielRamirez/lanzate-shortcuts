@@ -391,7 +391,7 @@ Commits:
 
 ## Stage 7: polish, packaging proof and docs
 
-Status: ready for owner approval
+Status: done (2026-12-14, 9e523dd)
 Branch: `feature/visual-polish`
 Depends on: stage 6b (which needs 6a) and stage 4b
 Goal: packaging proven end to end, the three modes work together, README documents the components.
