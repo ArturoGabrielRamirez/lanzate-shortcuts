@@ -38,9 +38,11 @@
   padding: var(--ls-toggle-option-padding-y-sm) var(--ls-toggle-option-padding-x-sm);
 }
 
-:where(.ls-toggle__option:hover:not([data-active])) {
-  color: var(--ls-color-text);
-  border-color: var(--ls-color-border);
+@media (hover: hover) {
+  :where(.ls-toggle__option:hover:not([data-active])) {
+    color: var(--ls-color-text);
+    border-color: var(--ls-color-border);
+  }
 }
 
 :where(.ls-toggle__option[data-active]) {

@@ -131,7 +131,11 @@ describe("tray, option and mark declarations", () => {
   });
 
   test("hover only touches the inactive options, and the focus ring uses the focus color", () => {
-    expect(rule(":where(.ls-toggle__option:hover:not([data-active]))")?.declarations).toEqual([
+    const HOVER_RULE = ":where(.ls-toggle__option:hover:not([data-active]))";
+    // Inside @media (hover: hover) only, so a touch device gets no sticky hover (like the cycle and the select).
+    expect(rule(HOVER_RULE)).toBeUndefined();
+    expect(rule(HOVER_RULE, "@media (hover: hover)")?.atRules).toEqual(["@media (hover: hover)"]);
+    expect(rule(HOVER_RULE, "@media (hover: hover)")?.declarations).toEqual([
       "color: var(--ls-color-text)",
       "border-color: var(--ls-color-border)",
     ]);

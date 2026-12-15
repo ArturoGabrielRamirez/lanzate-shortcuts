@@ -1221,3 +1221,9 @@ Stage 6b (code review round 1, 2026-12-12):
 - `.ls-visually-hidden` also uses `1px` for its box (clip pattern); the "no literal length" test must allow it next to the 2px focus ring.
 - The toggle option hover rule is still not wrapped in `@media (hover: hover)` (the cycle and select hover rules are). Deferred to stage 7 with a test tweak (added to the stage 7 tasks).
 - `--ls-cycle-disabled-fg` on `--ls-toggle-bg` measures 4.24:1 light and 5.54:1 dark (needed 3:1); the row already exists in `tests/styles/contrast.test.ts`, no exception needed.
+
+Stage 7 (code review round 1, 2026-12-12):
+
+- The toggle option hover rule is now inside `@media (hover: hover)` (the 6b deferral); the toggle CSS test was updated by the tester.
+- The tooltip has 26 `--ls-tooltip-*` variables (the task text said 25, before the `--ls-tooltip-max-inline-size` token); the README documents 26. The whole table (111 variables) was recomputed from `dist/theme.css`.
+- README fixes found in review: the React public exports list now includes the eight components and their types; the badge `title` only replaces the hover text (the name comes from `aria-label` or `aria-labelledby`, or the combination); the dimmed key caps of `tone="subtle"` are a `stacked` layout detail, so the contrast row says "Key caps (stacked)"; the layout shift note says to pass the registry to `ShortcutProvider`; the deferred list also names the mode-aware tooltip option (spec section 13).
