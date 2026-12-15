@@ -92,6 +92,7 @@ Each stage has a `Status:` line with one of these values:
 - `in review`
 - `in tests`
 - `ready for manual QA`
+- `ready for owner approval` (reviewed and tested; waiting for the owner before the commits)
 - `done (<date>, <commit>)`
 
 Task checkboxes (`- [ ]` / `- [x]`) are ticked by the implementer. The reviewer verifies them.
